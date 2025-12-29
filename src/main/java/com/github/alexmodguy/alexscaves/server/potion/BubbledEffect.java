@@ -6,7 +6,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -20,7 +19,8 @@ public class BubbledEffect extends MobEffect {
     }
 
     public void applyEffectTick(LivingEntity entity, int tick) {
-        if (entity.canBreatheUnderwater() || entity.getMobType() == MobType.WATER) {
+        // MobType removed in 1.21 - using canBreatheUnderwater() instead of MobType.WATER check
+        if (entity.canBreatheUnderwater()) {
             if (!entity.getType().is(ACTagRegistry.RESISTS_BUBBLED)) {
                 entity.setAirSupply(entity.getMaxAirSupply());
                 if (!entity.onGround()) {

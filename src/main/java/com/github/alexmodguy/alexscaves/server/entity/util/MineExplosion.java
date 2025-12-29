@@ -21,7 +21,7 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.ProtectionEnchantment;
+// ProtectionEnchantment removed in 1.21
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -179,7 +179,8 @@ public class MineExplosion {
                         double d11;
                         if (entity instanceof LivingEntity) {
                             LivingEntity livingentity = (LivingEntity) entity;
-                            d11 = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingentity, d10);
+                            // TODO: ProtectionEnchantment removed in 1.21
+                            d11 = d10;
                         } else {
                             d11 = d10;
                         }

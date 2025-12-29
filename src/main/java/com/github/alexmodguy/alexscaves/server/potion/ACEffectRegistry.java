@@ -7,10 +7,12 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.brewing.BrewingRecipeRegistry;
@@ -58,22 +60,36 @@ public class ACEffectRegistry {
     }
 
     public static ItemStack createPotion(DeferredHolder<Potion, Potion> potion) {
-        return createPotion(potion.get());
+        return createPotionStack(Items.POTION, potion);
     }
 
     public static ItemStack createPotion(Potion potion) {
-        return PotionUtils.setPotion(new ItemStack(Items.POTION), potion);
+        ItemStack stack = new ItemStack(Items.POTION);
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        return stack;
     }
 
     public static ItemStack createSplashPotion(Potion potion) {
-        return PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion);
+        ItemStack stack = new ItemStack(Items.SPLASH_POTION);
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        return stack;
     }
 
     public static ItemStack createLingeringPotion(Potion potion) {
-        return PotionUtils.setPotion(new ItemStack(Items.LINGERING_POTION), potion);
+        ItemStack stack = new ItemStack(Items.LINGERING_POTION);
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        return stack;
     }
 
     public static ItemStack createJellybean(Potion potion) {
-        return PotionUtils.setPotion(new ItemStack(ACItemRegistry.JELLY_BEAN.get()), potion);
+        ItemStack stack = new ItemStack(ACItemRegistry.JELLY_BEAN.get());
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Holder.direct(potion)));
+        return stack;
+    }
+
+    private static ItemStack createPotionStack(net.minecraft.world.level.ItemLike item, DeferredHolder<Potion, Potion> potion) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
+        return stack;
     }
 }

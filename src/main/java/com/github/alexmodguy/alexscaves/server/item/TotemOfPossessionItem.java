@@ -38,7 +38,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public class TotemOfPossessionItem extends Item implements Vanishable, UpdatesStackTags {
+// Vanishable marker interface removed in 1.21 - vanishing curse handled via enchantment tags
+public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
     public TotemOfPossessionItem() {

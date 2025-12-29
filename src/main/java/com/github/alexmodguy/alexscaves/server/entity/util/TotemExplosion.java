@@ -21,7 +21,7 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.ProtectionEnchantment;
+// ProtectionEnchantment removed in 1.21 - protection is now data-driven
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -173,7 +173,9 @@ public class TotemExplosion {
                         double d11;
                         if (entity instanceof LivingEntity) {
                             LivingEntity livingentity = (LivingEntity) entity;
-                            d11 = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingentity, d10);
+                            // TODO: ProtectionEnchantment.getExplosionKnockbackAfterDampener removed in 1.21
+                            // Protection knockback reduction is now handled via enchantment effects
+                            d11 = d10; // For now, no protection reduction applied
                         } else {
                             d11 = d10;
                         }

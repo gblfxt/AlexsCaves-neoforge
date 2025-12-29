@@ -67,11 +67,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.overlay.ForgeGui;
-import net.neoforged.neoforge.client.gui.overlay.VanillaGuiOverlay;
-import net.neoforged.neoforge.common.MinecraftForge;
-import net.neoforged.neoforge.event.TickEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -297,8 +294,8 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void clientLivingTick(LivingEvent.LivingTickEvent event) {
-        LivingEntity entity = event.getEntity();
+    public void clientLivingTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity entity)) return;
         if (!entity.level().isClientSide) {
             return;
         }
@@ -332,16 +329,11 @@ public class ClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public void onPreRenderGuiOverlay(RenderGuiOverlayEvent.Pre event) {
-        Entity player = Minecraft.getInstance().getCameraEntity();
-        if (player instanceof PossessesCamera && (event.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id()) || event.getOverlay().id().equals(VanillaGuiOverlay.EXPERIENCE_BAR.id()) || event.getOverlay().id().equals(VanillaGuiOverlay.JUMP_BAR.id()) || event.getOverlay().id().equals(VanillaGuiOverlay.ITEM_NAME.id()))) {
-            event.setCanceled(true);
-        }
-        if (player != null && player.getVehicle() instanceof RidingMeterMount dinosaur && dinosaur.hasRidingMeter() && event.getOverlay().id().equals(VanillaGuiOverlay.EXPERIENCE_BAR.id())) {
-            event.setCanceled(true);
-        }
-    }
+    // TODO: RenderGuiOverlayEvent was renamed to RenderGuiLayerEvent in NeoForge 1.21
+    // @SubscribeEvent
+    // public void onPreRenderGuiOverlay(RenderGuiLayerEvent.Pre event) {
+    //     // Need to update VanillaGuiOverlay to VanillaGuiLayers
+    // }
 
     @SubscribeEvent
     @OnlyIn(Dist.CLIENT)
@@ -564,135 +556,19 @@ public class ClientEvents {
         }
     }
 
+    // TODO: RenderGuiOverlayEvent.Post renamed to RenderGuiLayerEvent.Post in NeoForge 1.21
+    // VanillaGuiOverlay renamed to VanillaGuiLayers, ForgeGui removed
+    // This entire method needs rewriting for the new overlay system
+    /*
     @SubscribeEvent
-    public void onPostRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
-        Player player = AlexsCaves.PROXY.getClientSidePlayer();
-        int hudY = 0;
-        if (event.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id()) && player.getVehicle() instanceof RidingMeterMount mount && mount.hasRidingMeter()) {
-            int screenWidth = event.getWindow().getGuiScaledWidth();
-            int screenHeight = event.getWindow().getGuiScaledHeight();
-            int forgeGuiY = Minecraft.getInstance().gui instanceof ForgeGui forgeGui ? Math.max(forgeGui.leftHeight, forgeGui.rightHeight) : 0;
-            if (player.getArmorValue() > 0 && mount instanceof SubterranodonEntity) {
-                forgeGuiY += 25;
-            }
-            if (forgeGuiY < 53) {
-                forgeGuiY = 53;
-            }
-            int j = screenWidth / 2 - AlexsCaves.CLIENT_CONFIG.subterranodonIndicatorX.get();
-            int k = screenHeight - forgeGuiY - AlexsCaves.CLIENT_CONFIG.subterranodonIndicatorY.get();
-            float f = mount.getMeterAmount();
-            float invProgress = 1 - f;
-            int uOffset = 0;
-            int vOffset = 0;
-            int dinoHeight = 31;
-            if (mount instanceof TremorsaurusEntity) {
-                vOffset = 63;
-                k += 5;
-                hudY = 20;
-            } else if (mount instanceof AtlatitanEntity) {
-                vOffset = 126;
-                dinoHeight = 32;
-                k += 3;
-                hudY = 40;
-            } else if (mount instanceof TremorzillaEntity tremorzilla) {
-                vOffset = 193;
-                if (tremorzilla.isPowered() && !tremorzilla.isFiring() && tremorzilla.getSpikesDownAmount() > 0) {
-                    if (tremorzilla.tickCount / 2 % 2 == 1) {
-                        vOffset = 251;
-                    }
-                    invProgress = 1F;
-                }
-                dinoHeight = 29;
-                k += 5;
-                hudY = 20;
-            } else if (mount instanceof CandicornEntity) {
-                vOffset = 280;
-                dinoHeight = 25;
-                hudY = 40;
-                k += 4;
-            } else {
-                hudY = 40;
-            }
-            event.getGuiGraphics().pose().pushPose();
-            event.getGuiGraphics().blit(DINOSAUR_HUD_OVERLAYS, j, k, 50, uOffset, vOffset + dinoHeight, 43, dinoHeight, 128, 512);
-            event.getGuiGraphics().blit(DINOSAUR_HUD_OVERLAYS, j, k, 50, uOffset, vOffset, 43, (int) Math.floor(dinoHeight * invProgress), 128, 512);
-            event.getGuiGraphics().pose().popPose();
-        }
-        if (event.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id()) && DarknessArmorItem.hasMeter(player)) {
-            ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
-            int screenWidth = event.getWindow().getGuiScaledWidth();
-            int screenHeight = event.getWindow().getGuiScaledHeight();
-            int forgeGuiY = Minecraft.getInstance().gui instanceof ForgeGui forgeGui ? Math.max(forgeGui.leftHeight, forgeGui.rightHeight) : 0;
-            if (forgeGuiY < 53) {
-                forgeGuiY = 53;
-            }
-            int j = screenWidth / 2 - AlexsCaves.CLIENT_CONFIG.subterranodonIndicatorX.get() + 13;
-            int k = screenHeight - forgeGuiY - AlexsCaves.CLIENT_CONFIG.subterranodonIndicatorY.get() + 9 - hudY;
-            float f = DarknessArmorItem.getMeterProgress(stack);
-            float invProgress = 1 - f;
-            int uvOffset = DarknessArmorItem.canChargeUp(stack) && f >= 1.0F ? 0 : 18;
-            event.getGuiGraphics().pose().pushPose();
-            event.getGuiGraphics().blit(ARMOR_HUD_OVERLAYS, j, k, 50, uvOffset, 19, 18, 19, 128, 128);
-            event.getGuiGraphics().blit(ARMOR_HUD_OVERLAYS, j, k, 50, 0, 0, 18, (int) Math.floor(19 * invProgress), 128, 128);
-            event.getGuiGraphics().pose().popPose();
-        }
-        if (event.getOverlay().id().equals(VanillaGuiOverlay.PLAYER_HEALTH.id()) && Minecraft.getInstance().gameMode.canHurtPlayer() && Minecraft.getInstance().getCameraEntity() instanceof Player && player.hasEffect(ACEffectRegistry.IRRADIATED.get())) {
-            int leftHeight = 39;
-            int width = event.getWindow().getGuiScaledWidth();
-            int height = event.getWindow().getGuiScaledHeight();
-            int health = Mth.ceil(player.getHealth());
-            int forgeGuiTick = Minecraft.getInstance().gui instanceof ForgeGui forgeGui ? forgeGui.getGuiTicks() : 0;
-            AttributeInstance attrMaxHealth = player.getAttribute(Attributes.MAX_HEALTH);
-            float healthMax = (float) attrMaxHealth.getValue();
-            float absorb = Mth.ceil(player.getAbsorptionAmount());
-
-            int healthRows = Mth.ceil((healthMax + absorb) / 2.0F / 10.0F);
-            int rowHeight = Math.max(10 - (healthRows - 2), 3);
-
-            ClientProxy.random.setSeed(forgeGuiTick * 312871L);
-            int left = width / 2 - 91;
-            int top = height - leftHeight;
-            int regen = -1;
-            if (player.hasEffect(MobEffects.REGENERATION)) {
-                regen = forgeGuiTick % Mth.ceil(healthMax + 5.0F);
-            }
-            final int heartV = player.level().getLevelData().isHardcore() ? 9 : 0;
-            int heartU = 0;
-            float absorbRemaining = absorb;
-            event.getGuiGraphics().pose().pushPose();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, POTION_EFFECT_HUD_OVERLAYS);
-            for (int i = Mth.ceil((healthMax + absorb) / 2.0F) - 1; i >= 0; --i) {
-                int row = Mth.ceil((float) (i + 1) / 10.0F) - 1;
-                int x = left + i % 10 * 8;
-                int y = top - row * rowHeight;
-                if (health <= 4) {
-                    y += ClientProxy.random.nextInt(2);
-                }
-                if (i == regen) {
-                    y -= 2;
-                }
-                event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV + 18, 9, 9, 32, 32);
-                if (absorbRemaining > 0.0F) {
-                    if (absorbRemaining == absorb && absorb % 2.0F == 1.0F) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU + 9, heartV, 9, 9, 32, 32);
-                        absorbRemaining -= 1.0F;
-                    } else {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV, 9, 9, 32, 32);
-                        absorbRemaining -= 2.0F;
-                    }
-                } else {
-                    if (i * 2 + 1 < health) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV, 9, 9, 32, 32);
-                    } else if (i * 2 + 1 == health) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU + 9, heartV, 9, 9, 32, 32);
-                    }
-                }
-            }
-            event.getGuiGraphics().pose().popPose();
-        }
+    public void onPostRenderGuiOverlay(RenderGuiLayerEvent.Post event) {
+        // Disabled - needs porting to NeoForge 1.21 overlay system
+        // Key changes needed:
+        // - VanillaGuiOverlay.CROSSHAIR -> VanillaGuiLayers.CROSSHAIR
+        // - ForgeGui.leftHeight/rightHeight -> need new approach
+        // - event.getOverlay() API changed
     }
+    */
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void renderBossOverlay(CustomizeGuiOverlayEvent.BossEventProgress event) {
@@ -950,9 +826,9 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
-            Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+    public void onClientTick(ClientTickEvent.Post event) {
+        // In NeoForge 1.21, ClientTickEvent.Post replaces TickEvent.ClientTickEvent with Phase.END
+        Entity cameraEntity = Minecraft.getInstance().cameraEntity;
             float partialTicks = AlexsCaves.PROXY.getPartialTicks();
             if (ClientProxy.shaderLoadAttemptCooldown > 0) {
                 ClientProxy.shaderLoadAttemptCooldown--;
@@ -1044,9 +920,8 @@ public class ClientEvents {
                     int k = cameraBlockPos.getZ() + level.random.nextInt(dist) - level.random.nextInt(dist);
                     trySpawnParticleBlockPos.set(i, j, k);
                     BlockState blockstate = level.getBlockState(trySpawnParticleBlockPos);
-                    if (!blockstate.isCollisionShapeFullBlock(level, trySpawnParticleBlockPos)) {
-                        level.addParticle(ParticleTypes.ASH, (double) trySpawnParticleBlockPos.getX() + level.random.nextDouble(), (double) trySpawnParticleBlockPos.getY() + level.random.nextDouble(), (double) trySpawnParticleBlockPos.getZ() + level.random.nextDouble(), 0.0D, 0.0D, 0.0D);
-                    }
+                if (!blockstate.isCollisionShapeFullBlock(level, trySpawnParticleBlockPos)) {
+                    level.addParticle(ParticleTypes.ASH, (double) trySpawnParticleBlockPos.getX() + level.random.nextDouble(), (double) trySpawnParticleBlockPos.getY() + level.random.nextDouble(), (double) trySpawnParticleBlockPos.getZ() + level.random.nextDouble(), 0.0D, 0.0D, 0.0D);
                 }
             }
         }

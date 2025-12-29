@@ -38,16 +38,16 @@ public class DinosaurEggBlock extends Block {
 
     private final VoxelShape voxelShape;
 
-    private final DeferredHolder<EntityType, EntityType> births;
+    private final DeferredHolder<EntityType<?>, ? extends EntityType<?>> births;
 
-    public DinosaurEggBlock(Properties properties, RegistryObject births, VoxelShape voxelShape) {
+    public DinosaurEggBlock(Properties properties, DeferredHolder<EntityType<?>, ? extends EntityType<?>> births, VoxelShape voxelShape) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(HATCH, Integer.valueOf(0)).setValue(NEEDS_PLAYER, false));
         this.births = births;
         this.voxelShape = voxelShape;
     }
 
-    public DinosaurEggBlock(Properties properties, RegistryObject births, int widthPx, int heightPx) {
+    public DinosaurEggBlock(Properties properties, DeferredHolder<EntityType<?>, ? extends EntityType<?>> births, int widthPx, int heightPx) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(HATCH, Integer.valueOf(0)).setValue(NEEDS_PLAYER, false));
         this.births = births;

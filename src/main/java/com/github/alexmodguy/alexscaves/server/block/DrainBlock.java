@@ -26,7 +26,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 import java.util.List;
 import java.util.Queue;
 
-public class DrainBlock extends AbstractGlassBlock {
+public class DrainBlock extends TransparentBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     private static final int MAXIMUM_BLOCKS_DRAINED = 64;
     public static final int MAX_FLUID_SPREAD = 10;

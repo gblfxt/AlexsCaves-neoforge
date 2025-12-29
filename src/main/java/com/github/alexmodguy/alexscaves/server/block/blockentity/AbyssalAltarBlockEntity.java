@@ -28,14 +28,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+// Capability system removed in NeoForge 1.21 - needs capability registration
 
 import javax.annotation.Nullable;
 import java.util.UUID;
 
 public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
 
-    net.neoforged.neoforge.common.util.LazyOptional<? extends net.neoforged.neoforge.items.IItemHandler>[] handlers = net.neoforged.neoforge.items.wrapper.SidedInvWrapper.create(this, Direction.UP, Direction.DOWN);
+    // TODO: Register capability via capability system in mod initialization
     private NonNullList<ItemStack> stacks = NonNullList.withSize(1, ItemStack.EMPTY);
 
     private ItemStack displayCopyStack = ItemStack.EMPTY;
@@ -355,16 +355,7 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
         return true;
     }
 
-    @Override
-    public <T> net.neoforged.neoforge.common.util.LazyOptional<T> getCapability(net.neoforged.neoforge.capabilities.Capability<T> capability, @Nullable Direction facing) {
-        if (!this.remove && facing != null && capability == ForgeCapabilities.ITEM_HANDLER) {
-            if (facing == Direction.DOWN)
-                return handlers[0].cast();
-            else
-                return handlers[1].cast();
-        }
-        return super.getCapability(capability, facing);
-    }
+    // TODO: Capability exposed via RegisterCapabilitiesEvent in NeoForge 1.21
 
     private void markUpdated() {
         this.setChanged();

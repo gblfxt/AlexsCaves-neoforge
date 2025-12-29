@@ -21,14 +21,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.Vanishable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
-public class OrtholanceItem extends Item implements Vanishable {
+// Vanishable marker interface removed in 1.21 - vanishing curse handled via enchantment tags
+public class OrtholanceItem extends Item {
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
     public OrtholanceItem(Item.Properties properties) {
