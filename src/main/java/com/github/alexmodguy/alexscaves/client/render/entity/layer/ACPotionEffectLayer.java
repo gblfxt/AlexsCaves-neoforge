@@ -64,17 +64,17 @@ public class ACPotionEffectLayer extends RenderLayer {
         if (translate) {
             float f7 = -p110726.player.getYRot() / 64.0F;
             float f8 = p110726.player.getXRot() / 64.0F;
-            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(4.0F + f7, 4.0F + f8).endVertex();
-            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(0.0F + f7, 4.0F + f8).endVertex();
-            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).uv(0.0F + f7, 0.0F + f8).endVertex();
-            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).uv(4.0F + f7, 0.0F + f8).endVertex();
+            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(4.0F + f7, 4.0F + f8);
+            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(0.0F + f7, 4.0F + f8);
+            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(0.0F + f7, 0.0F + f8);
+            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(4.0F + f7, 0.0F + f8);
         } else {
             float min = -0.5F;
             float max = 1.5F;
-            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(max, max).endVertex();
-            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(min, max).endVertex();
-            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).uv(min, min).endVertex();
-            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).uv(max, min).endVertex();
+            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(max, max);
+            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(min, max);
+            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(min, min);
+            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(max, min);
 
         }
         BufferUploader.drawWithShader(bufferbuilder.end());
@@ -120,7 +120,7 @@ public class ACPotionEffectLayer extends RenderLayer {
 
     private static void renderBubble(LivingEntity entity, float partialTicks, PoseStack poseStack, VertexConsumer consumer, float size, int packedLight, float textureScaleXZ, float textureScaleY, float uvOffset, boolean water) {
         Matrix4f cubeAt = poseStack.last().pose();
-        Matrix3f matrix3f = poseStack.last().normal();
+        Matrix3f matrix3f = poseStack.last().setNormal();
         float cubeStart = size * -0.5F;
         float cubeEnd = size * 0.5F;
         renderCubeFace(entity, cubeAt, matrix3f, consumer, packedLight, cubeStart, cubeEnd, cubeStart, cubeEnd, cubeEnd, cubeEnd, cubeEnd, cubeEnd, textureScaleXZ, textureScaleY, uvOffset, water);
@@ -143,9 +143,9 @@ public class ACPotionEffectLayer extends RenderLayer {
             colorG = waterColorAt >> 8 & 255;
             colorB = waterColorAt & 255;
         }
-        vertexConsumer.addVertex(matrix4f, f1, f3, f5).color(colorR, colorG, colorB, colorA).uv((float) 0, (float) textureScaleY + uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
-        vertexConsumer.addVertex(matrix4f, f2, f3, f6).color(colorR, colorG, colorB, colorA).uv((float) textureScaleXZ, (float) textureScaleY + uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
-        vertexConsumer.addVertex(matrix4f, f2, f4, f7).color(colorR, colorG, colorB, colorA).uv((float) textureScaleXZ, (float) uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
-        vertexConsumer.addVertex(matrix4f, f1, f4, f8).color(colorR, colorG, colorB, colorA).uv((float) 0, (float) uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
+        vertexConsumer.addVertex(matrix4f, f1, f3, f5).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f2, f3, f6).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f2, f4, f7).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f1, f4, f8).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
     }
 }

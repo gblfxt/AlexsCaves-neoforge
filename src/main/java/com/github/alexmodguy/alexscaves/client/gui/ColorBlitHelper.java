@@ -36,10 +36,10 @@ public class ColorBlitHelper {
         Matrix4f matrix4f = guiGraphics.pose().last().pose();
         BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
         bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        bufferbuilder.addVertex(matrix4f, (float) startX, (float) startY, (float) zLevel).color(r, g, b, a).uv(u0, v0).endVertex();
-        bufferbuilder.addVertex(matrix4f, (float) startX, (float) endY, (float) zLevel).color(r, g, b, a).uv(u0, v1).endVertex();
-        bufferbuilder.addVertex(matrix4f, (float) endX, (float) endY, (float) zLevel).color(r, g, b, a).uv(u1, v1).endVertex();
-        bufferbuilder.addVertex(matrix4f, (float) endX, (float) startY, (float) zLevel).color(r, g, b, a).uv(u1, v0).endVertex();
+        bufferbuilder.addVertex(matrix4f, (float) startX, (float) startY, (float) zLevel).setColor(r, g, b, a).setUv(u0, v0);
+        bufferbuilder.addVertex(matrix4f, (float) startX, (float) endY, (float) zLevel).setColor(r, g, b, a).setUv(u0, v1);
+        bufferbuilder.addVertex(matrix4f, (float) endX, (float) endY, (float) zLevel).setColor(r, g, b, a).setUv(u1, v1);
+        bufferbuilder.addVertex(matrix4f, (float) endX, (float) startY, (float) zLevel).setColor(r, g, b, a).setUv(u1, v0);
         BufferUploader.drawWithShader(bufferbuilder.end());
         RenderSystem.disableBlend();
     }

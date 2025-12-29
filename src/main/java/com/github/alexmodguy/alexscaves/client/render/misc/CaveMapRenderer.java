@@ -306,11 +306,11 @@ public class CaveMapRenderer {
         }
         Matrix4f matrix4f = poseStack.last().pose();
         VertexConsumer vertexconsumer = multiBufferSource.getBuffer(this.renderType);
-        vertexconsumer.addVertex(matrix4f, 0.0F, 128.0F, -0.01F).color(255, 255, 255, 255).uv(0.0F, 1.0F).uv2(light).endVertex();
-        vertexconsumer.addVertex(matrix4f, 128.0F, 128.0F, -0.01F).color(255, 255, 255, 255).uv(1.0F, 1.0F).uv2(light).endVertex();
-        vertexconsumer.addVertex(matrix4f, 128.0F, 0.0F, -0.01F).color(255, 255, 255, 255).uv(1.0F, 0.0F).uv2(light).endVertex();
-        vertexconsumer.addVertex(matrix4f, 0.0F, 0.0F, -0.01F).color(255, 255,
-                255, 255).uv(0.0F, 0.0F).uv2(light).endVertex();
+        vertexconsumer.addVertex(matrix4f, 0.0F, 128.0F, -0.01F).setColor(255, 255, 255, 255).setUv(0.0F, 1.0F).setLight(light);
+        vertexconsumer.addVertex(matrix4f, 128.0F, 128.0F, -0.01F).setColor(255, 255, 255, 255).setUv(1.0F, 1.0F).setLight(light);
+        vertexconsumer.addVertex(matrix4f, 128.0F, 0.0F, -0.01F).setColor(255, 255, 255, 255).setUv(1.0F, 0.0F).setLight(light);
+        vertexconsumer.addVertex(matrix4f, 0.0F, 0.0F, -0.01F).setColor(255, 255,
+                255, 255).setUv(0.0F, 0.0F).setLight(light);
 
 
         renderLabels(poseStack, multiBufferSource, light);
@@ -336,10 +336,10 @@ public class CaveMapRenderer {
 
     private void renderDetail(VertexConsumer vertexconsumer1, PoseStack poseStack, int yOffset, int light, float scale) {
         Matrix4f matrix4f1 = poseStack.last().pose();
-        vertexconsumer1.addVertex(matrix4f1, -1.0F * scale, 1.0F * scale, (float) yOffset * -0.001F).color(255, 255, 255, 255).uv(0.0F, 1.0F).uv2(light).endVertex();
-        vertexconsumer1.addVertex(matrix4f1, 1.0F * scale, 1.0F * scale, (float) yOffset * -0.001F).color(255, 255, 255, 255).uv(1.0F, 1.0F).uv2(light).endVertex();
-        vertexconsumer1.addVertex(matrix4f1, 1.0F * scale, -1.0F * scale, (float) yOffset * -0.001F).color(255, 255, 255, 255).uv(1.0F, 0.0F).uv2(light).endVertex();
-        vertexconsumer1.addVertex(matrix4f1, -1.0F * scale, -1.0F * scale, (float) yOffset * -0.001F).color(255, 255, 255, 255).uv(0.0F, 0.0F).uv2(light).endVertex();
+        vertexconsumer1.addVertex(matrix4f1, -1.0F * scale, 1.0F * scale, (float) yOffset * -0.001F).setColor(255, 255, 255, 255).setUv(0.0F, 1.0F).setLight(light);
+        vertexconsumer1.addVertex(matrix4f1, 1.0F * scale, 1.0F * scale, (float) yOffset * -0.001F).setColor(255, 255, 255, 255).setUv(1.0F, 1.0F).setLight(light);
+        vertexconsumer1.addVertex(matrix4f1, 1.0F * scale, -1.0F * scale, (float) yOffset * -0.001F).setColor(255, 255, 255, 255).setUv(1.0F, 0.0F).setLight(light);
+        vertexconsumer1.addVertex(matrix4f1, -1.0F * scale, -1.0F * scale, (float) yOffset * -0.001F).setColor(255, 255, 255, 255).setUv(0.0F, 0.0F).setLight(light);
 
     }
 
