@@ -75,11 +75,11 @@ public class GumbeeperRenderer extends MobRenderer<GumbeeperEntity, GumbeeperMod
 
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, GumbeeperEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLASS, true) : RenderType.entityTranslucentCull(TEXTURE_GLASS));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
             float alpha = (float)(Math.sin(ageInTicks * 1.2F) + 1F) * 0.5F * explodeProgress * 0.8F;
             VertexConsumer ivertexbuilder4 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), 1.0F, 1.0F, 1.0F, alpha);
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
 
         }
     }

@@ -66,7 +66,7 @@ public class DeepOneMageRenderer extends MobRenderer<DeepOneMageEntity, DeepOneM
             if (!entitylivingbaseIn.isInvisible()) {
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(DeepOneMageRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : ACRenderTypes.getGhostly(TEXTURE));
                 float alpha = 1.0F;
-                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), 1.0F, 1.0F, 1.0F, alpha);
+                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
             }
         }
     }

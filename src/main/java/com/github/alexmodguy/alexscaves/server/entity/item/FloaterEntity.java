@@ -1,4 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -58,7 +59,7 @@ public class FloaterEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
 
     @Override

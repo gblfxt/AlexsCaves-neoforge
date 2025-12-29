@@ -72,10 +72,10 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(STANDING, Boolean.valueOf(false));
-        this.entityData.define(FROM_BUCKET, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(STANDING, Boolean.valueOf(false));
+        builder.define(FROM_BUCKET, false);
     }
 
     protected void registerGoals() {

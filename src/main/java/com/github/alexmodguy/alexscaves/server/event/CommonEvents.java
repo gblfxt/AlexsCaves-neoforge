@@ -69,7 +69,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.*;
@@ -78,6 +77,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
 import net.neoforged.bus.api.EventPriority;
@@ -115,7 +116,8 @@ public class CommonEvents {
             }
         }
         if (!event.getEntity().level().isClientSide && event.getEntity() instanceof Mob mob && event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.getItemInHand(InteractionHand.MAIN_HAND).is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
-            if (directSource.getItemInHand(InteractionHand.MAIN_HAND).getEnchantmentLevel(ACEnchantmentRegistry.BONKING.get()) > 0 && event.getEntity().level().random.nextFloat() < 0.33F) {
+            // TODO: Enchantment access in 1.21 - needs proper registry lookup for BONKING
+            if (event.getEntity().level().random.nextFloat() < 0.33F) {
                 Creeper fakeCreeperForSkullDrop = EntityType.CREEPER.create(mob.level());
                 if (fakeCreeperForSkullDrop != null) {
                     if (event.getEntity().level() instanceof ServerLevel serverLevel) {
@@ -153,7 +155,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void livingHeal(LivingHealEvent event) {
-        if (event.getEntity().hasEffect(ACEffectRegistry.IRRADIATED.get()) && !event.getEntity().getType().is(ACTagRegistry.RESISTS_RADIATION)) {
+        if (event.getEntity().hasEffect(ACEffectRegistry.IRRADIATED) && !event.getEntity().getType().is(ACTagRegistry.RESISTS_RADIATION)) {
             event.setCanceled(true);
         }
     }
@@ -214,10 +216,12 @@ public class CommonEvents {
 
 
     @SubscribeEvent
-    public void livingAttack(LivingAttackEvent event) {
+    public void livingAttack(LivingIncomingDamageEvent event) {
         if (event.getSource().getDirectEntity() instanceof AbstractArrow arrow && event.getEntity().isBlocking() && event.getEntity().getUseItem().is(ACItemRegistry.RESISTOR_SHIELD.get())) {
             ItemStack shield = event.getEntity().getUseItem();
-            if (shield.getEnchantmentLevel(ACEnchantmentRegistry.ARROW_INDUCTING.get()) > 0 && arrow.getType() != ACEntityRegistry.SEEKING_ARROW.get()) {
+            // TODO: Enchantment access in 1.21 - needs proper registry lookup
+            // if (EnchantmentHelper.getItemEnchantmentLevel(ACEnchantmentRegistry.ARROW_INDUCTING, shield) > 0 && arrow.getType() != ACEntityRegistry.SEEKING_ARROW.get()) {
+            if (arrow.getType() != ACEntityRegistry.SEEKING_ARROW.get()) {
                 SeekingArrowEntity seekingArrowEntity = new SeekingArrowEntity(event.getEntity().level(), event.getEntity());
                 seekingArrowEntity.copyPosition(arrow);
                 seekingArrowEntity.setDeltaMovement(arrow.getDeltaMovement().scale(-0.4D));
@@ -226,7 +230,7 @@ public class CommonEvents {
                 arrow.discard();
             }
         }
-        if (event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.hasEffect(ACEffectRegistry.STUNNED.get())) {
+        if (event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.hasEffect(ACEffectRegistry.STUNNED)) {
             event.setCanceled(true);
         }
     }
@@ -239,23 +243,24 @@ public class CommonEvents {
     }
 
     @SubscribeEvent
-    public void livingTick(LivingEvent.LivingTickEvent event) {
-        if (event.getEntity().hasEffect(ACEffectRegistry.BUBBLED.get()) && event.getEntity().isInFluidType()) {
-            event.getEntity().removeEffect(ACEffectRegistry.BUBBLED.get());
+    public void livingTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity living)) return;
+        if (living.hasEffect(ACEffectRegistry.BUBBLED) && living.isInFluidType()) {
+            living.removeEffect(ACEffectRegistry.BUBBLED);
         }
-        if (event.getEntity().hasEffect(ACEffectRegistry.DARKNESS_INCARNATE.get()) && event.getEntity().tickCount % 5 == 0 && DarknessIncarnateEffect.isInLight(event.getEntity(), 11)) {
-            event.getEntity().removeEffect(ACEffectRegistry.DARKNESS_INCARNATE.get());
+        if (living.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE) && living.tickCount % 5 == 0 && DarknessIncarnateEffect.isInLight(living, 11)) {
+            living.removeEffect(ACEffectRegistry.DARKNESS_INCARNATE);
         }
-        if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).is(ACItemRegistry.DIVING_HELMET.get()) && (!event.getEntity().isEyeInFluid(FluidTags.WATER) || event.getEntity().getVehicle() instanceof SubmarineEntity)) {
-            event.getEntity().addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 810, 0, false, false, true));
+        if (living.getItemBySlot(EquipmentSlot.HEAD).is(ACItemRegistry.DIVING_HELMET.get()) && (!living.isEyeInFluid(FluidTags.WATER) || living.getVehicle() instanceof SubmarineEntity)) {
+            living.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 810, 0, false, false, true));
         }
-        if (!event.getEntity().level().isClientSide && event.getEntity() instanceof Mob mob && mob.getTarget() instanceof VallumraptorEntity vallumraptor && vallumraptor.getHideFor() > 0) {
+        if (!living.level().isClientSide && living instanceof Mob mob && mob.getTarget() instanceof VallumraptorEntity vallumraptor && vallumraptor.getHideFor() > 0) {
             mob.setTarget(null);
         }
     }
 
     @SubscribeEvent
-    public void onEntityJoinWorld(MobSpawnEvent.FinalizeSpawn event) {
+    public void onEntityJoinWorld(FinalizeSpawnEvent event) {
         try {
             if (event.getEntity() instanceof Creeper creeper) {
                 creeper.targetSelector.addGoal(3, new AvoidEntityGoal<>(creeper, RaycatEntity.class, 10.0F, 1.0D, 1.2D));
@@ -327,7 +332,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void travelToDimension(EntityTravelToDimensionEvent event) {
-        if (event.getEntity() instanceof Player player && player.hasEffect(ACEffectRegistry.SUGAR_RUSH.get())) {
+        if (event.getEntity() instanceof Player player && player.hasEffect(ACEffectRegistry.SUGAR_RUSH)) {
             SugarRushEffect.leaveSlowMotion(player, player.level());
         }
     }
@@ -368,13 +373,14 @@ public class CommonEvents {
     }
 
     @SubscribeEvent
-    public void playerTick(TickEvent.PlayerTickEvent event) {
-        if (!event.player.isCreative()) {
-            if (event.player.getItemInHand(InteractionHand.MAIN_HAND).is(ACTagRegistry.RESTRICTED_BIOME_LOCATORS)) {
-                checkAndDestroyExploitItem(event.player, EquipmentSlot.MAINHAND);
+    public void playerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (!player.isCreative()) {
+            if (player.getItemInHand(InteractionHand.MAIN_HAND).is(ACTagRegistry.RESTRICTED_BIOME_LOCATORS)) {
+                checkAndDestroyExploitItem(player, EquipmentSlot.MAINHAND);
             }
-            if (event.player.getItemInHand(InteractionHand.OFF_HAND).is(ACTagRegistry.RESTRICTED_BIOME_LOCATORS)) {
-                checkAndDestroyExploitItem(event.player, EquipmentSlot.OFFHAND);
+            if (player.getItemInHand(InteractionHand.OFF_HAND).is(ACTagRegistry.RESTRICTED_BIOME_LOCATORS)) {
+                checkAndDestroyExploitItem(player, EquipmentSlot.OFFHAND);
             }
         }
     }

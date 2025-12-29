@@ -118,9 +118,9 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(WALKING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WALKING, false);
     }
 
     protected PathNavigation createNavigation(Level level) {

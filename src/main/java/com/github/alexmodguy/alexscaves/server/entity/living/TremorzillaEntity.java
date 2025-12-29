@@ -194,15 +194,15 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(BEAM_END_POSITION, Optional.empty());
-        this.entityData.define(SWIMMING, false);
-        this.entityData.define(CHARGE, MAX_CHARGE);
-        this.entityData.define(SPIKES_DOWN_PROGRESS, 0F);
-        this.entityData.define(MAX_BEAM_BREAK_LENGTH, 100F);
-        this.entityData.define(TAME_ATTEMPTS, 0);
-        this.entityData.define(FIRING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(BEAM_END_POSITION, Optional.empty());
+        builder.define(SWIMMING, false);
+        builder.define(CHARGE, MAX_CHARGE);
+        builder.define(SPIKES_DOWN_PROGRESS, 0F);
+        builder.define(MAX_BEAM_BREAK_LENGTH, 100F);
+        builder.define(TAME_ATTEMPTS, 0);
+        builder.define(FIRING, false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -509,11 +509,11 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                 tremorzillaPartEntity.refreshDimensions();
             }
         }
-        if (this.hasEffect(ACEffectRegistry.IRRADIATED.get())) {
-            MobEffectInstance instance = this.getEffect(ACEffectRegistry.IRRADIATED.get());
+        if (this.hasEffect(ACEffectRegistry.IRRADIATED)) {
+            MobEffectInstance instance = this.getEffect(ACEffectRegistry.IRRADIATED);
             int level = instance == null ? 1 : 1 + instance.getAmplifier();
             this.heal(level * 12);
-            this.removeEffect(ACEffectRegistry.IRRADIATED.get());
+            this.removeEffect(ACEffectRegistry.IRRADIATED);
         }
         if (this.getAnimation() == ANIMATION_BITE && this.getAnimationTick() == 2) {
             this.playSound(ACSoundRegistry.TREMORZILLA_BITE.get(), 4.0F, this.getVoicePitch());
@@ -738,7 +738,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     public boolean isStunned() {
-        return this.hasEffect(ACEffectRegistry.STUNNED.get());
+        return this.hasEffect(ACEffectRegistry.STUNNED);
     }
 
     public void readAdditionalSaveData(CompoundTag compound) {
@@ -855,7 +855,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                         if(living.getHealth() <= 0.0F && living instanceof Enemy){
                             killCountFromBeam++;
                         }
-                        living.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED.get(), 6000, 2));
+                        living.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 6000, 2));
                     }
                 }
             }

@@ -31,7 +31,7 @@ public class TephraRenderer extends EntityRenderer<TephraEntity> {
         poseStack.scale(scale, scale, scale);
         MODEL.setupAnim(entityIn, 0.0F, 0.0F, entityIn.tickCount + partialTicks, 0.0F, 0.0F);
         VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        MODEL.renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        MODEL.renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE));
         MODEL.renderToBuffer(poseStack, ivertexbuilder2, 240, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, glowAmount);
         poseStack.popPose();

@@ -243,10 +243,10 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         float v0 = v;
         float v1 = v + size;
         float zOffset = draggingMagnify ? 500 : 200;
-        bufferbuilder.vertex(matrix4f, (float) x0, (float) y0, (float) zOffset).uv(u0, v0).endVertex();
-        bufferbuilder.vertex(matrix4f, (float) x0, (float) y1, (float) zOffset).uv(u0, v1).endVertex();
-        bufferbuilder.vertex(matrix4f, (float) x1, (float) y1, (float) zOffset).uv(u1, v1).endVertex();
-        bufferbuilder.vertex(matrix4f, (float) x1, (float) y0, (float) zOffset).uv(u1, v0).endVertex();
+        bufferbuilder.addVertex(matrix4f, (float) x0, (float) y0, (float) zOffset).uv(u0, v0).endVertex();
+        bufferbuilder.addVertex(matrix4f, (float) x0, (float) y1, (float) zOffset).uv(u0, v1).endVertex();
+        bufferbuilder.addVertex(matrix4f, (float) x1, (float) y1, (float) zOffset).uv(u1, v1).endVertex();
+        bufferbuilder.addVertex(matrix4f, (float) x1, (float) y0, (float) zOffset).uv(u1, v0).endVertex();
         BufferUploader.drawWithShader(bufferbuilder.end());
     }
 

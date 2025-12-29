@@ -138,12 +138,12 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(FLYING, false);
-        this.entityData.define(HOVERING, false);
-        this.entityData.define(METER_AMOUNT, 1.0F);
-        this.entityData.define(ATTACK_TICK, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FLYING, false);
+        builder.define(HOVERING, false);
+        builder.define(METER_AMOUNT, 1.0F);
+        builder.define(ATTACK_TICK, 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

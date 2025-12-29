@@ -66,9 +66,9 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(FROM_BUCKET, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FROM_BUCKET, false);
     }
 
     protected void registerGoals() {

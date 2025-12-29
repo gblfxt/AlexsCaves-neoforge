@@ -81,7 +81,7 @@ public class WaveEntity extends Entity {
 
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         this.getEntityData().define(SLAMMING, false);
         this.getEntityData().define(LIFESPAN, 10);
         this.getEntityData().define(WAITING_TICKS, 0);

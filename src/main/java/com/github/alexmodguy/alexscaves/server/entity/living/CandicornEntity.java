@@ -125,17 +125,17 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(RUNNING, false);
-        this.entityData.define(LEAPING, false);
-        this.entityData.define(CHARGING, false);
-        this.entityData.define(SADDLED, false);
-        this.entityData.define(COMMAND, 0);
-        this.entityData.define(VARIANT, 0);
-        this.entityData.define(CHARGE_YAW, 0F);
-        this.entityData.define(METER_AMOUNT, 1.0F);
-        this.entityData.define(POSSESSOR_LICOWITCH_ID, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(RUNNING, false);
+        builder.define(LEAPING, false);
+        builder.define(CHARGING, false);
+        builder.define(SADDLED, false);
+        builder.define(COMMAND, 0);
+        builder.define(VARIANT, 0);
+        builder.define(CHARGE_YAW, 0F);
+        builder.define(METER_AMOUNT, 1.0F);
+        builder.define(POSSESSOR_LICOWITCH_ID, 0);
     }
 
     protected void registerGoals() {

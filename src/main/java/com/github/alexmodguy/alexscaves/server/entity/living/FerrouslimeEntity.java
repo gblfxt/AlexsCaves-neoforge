@@ -73,10 +73,10 @@ public class FerrouslimeEntity extends Monster {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(HEADS, 1);
-        this.entityData.define(ATTACK_TICK, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HEADS, 1);
+        builder.define(ATTACK_TICK, 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -294,7 +294,7 @@ public class FerrouslimeEntity extends Monster {
     }
 
     public boolean canBeAffected(MobEffectInstance effectInstance) {
-        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING.get();
+        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING;
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {

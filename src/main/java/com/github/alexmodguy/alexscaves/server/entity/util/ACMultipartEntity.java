@@ -1,4 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.MultipartEntityMessage;
@@ -80,7 +81,7 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
 
     }
 

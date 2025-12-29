@@ -84,11 +84,11 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DIGGING, false);
-        this.entityData.define(AFRAID, false);
-        this.entityData.define(DIG_PITCH, 0.0F);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DIGGING, false);
+        builder.define(AFRAID, false);
+        builder.define(DIG_PITCH, 0.0F);
     }
 
     protected void switchNavigator(boolean onLand) {

@@ -111,8 +111,8 @@ public class NuclearBombEntity extends Entity {
 
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(TIME, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(TIME, 0);
     }
 
     public int getTime() {

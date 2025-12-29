@@ -88,12 +88,12 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(TRIGGERED, false);
-        this.entityData.define(CLOSE_TIME, 0);
-        this.entityData.define(EXPLODING, false);
-        this.entityData.define(CHARGED, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TRIGGERED, false);
+        builder.define(CLOSE_TIME, 0);
+        builder.define(EXPLODING, false);
+        builder.define(CHARGED, false);
     }
 
     public int getCloseTime() {

@@ -131,22 +131,22 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(Z_ROT_DIRECTION, false);
-        this.entityData.define(LEAPING, false);
-        this.entityData.define(BITING, false);
-        this.entityData.define(TARGET_DIG_PITCH, 0.0F);
-        this.entityData.define(TEMP_SUMMON, false);
-        this.entityData.define(GOBTHUMPER_POS, Optional.empty());
-        this.entityData.define(RIDING_SEGMENT_ID, -1);
-        this.entityData.define(RIDING_SEGMENT_UUID, Optional.empty());
-        this.entityData.define(LEFT_HOOK_ID, -1);
-        this.entityData.define(RIGHT_HOOK_ID, -1);
-        this.entityData.define(RIDER_LEAP_TIME_MAX, 1);
-        this.entityData.define(RIDER_LEAP_TIME, 0);
-        this.entityData.define(DIGGING, false);
-        this.entityData.define(VALID_RIDER, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(Z_ROT_DIRECTION, false);
+        builder.define(LEAPING, false);
+        builder.define(BITING, false);
+        builder.define(TARGET_DIG_PITCH, 0.0F);
+        builder.define(TEMP_SUMMON, false);
+        builder.define(GOBTHUMPER_POS, Optional.empty());
+        builder.define(RIDING_SEGMENT_ID, -1);
+        builder.define(RIDING_SEGMENT_UUID, Optional.empty());
+        builder.define(LEFT_HOOK_ID, -1);
+        builder.define(RIGHT_HOOK_ID, -1);
+        builder.define(RIDER_LEAP_TIME_MAX, 1);
+        builder.define(RIDER_LEAP_TIME, 0);
+        builder.define(DIGGING, false);
+        builder.define(VALID_RIDER, false);
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {

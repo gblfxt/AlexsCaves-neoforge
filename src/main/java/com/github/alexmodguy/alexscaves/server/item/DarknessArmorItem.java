@@ -30,7 +30,7 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
     }
 
     private static boolean canChargeUp(LivingEntity entity, boolean creative) {
-        return (!DarknessIncarnateEffect.isInLight(entity, 11) || creative && entity instanceof Player player && player.isCreative()) && entity.getItemBySlot(EquipmentSlot.HEAD).is(ACItemRegistry.HOOD_OF_DARKNESS.get()) && !entity.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE.get());
+        return (!DarknessIncarnateEffect.isInLight(entity, 11) || creative && entity instanceof Player player && player.isCreative()) && entity.getItemBySlot(EquipmentSlot.HEAD).is(ACItemRegistry.HOOD_OF_DARKNESS.get()) && !entity.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE);
     }
 
     public static boolean canChargeUp(ItemStack itemStack) {
@@ -39,7 +39,7 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
     }
 
     public static boolean hasMeter(Player player) {
-        return player.getItemBySlot(EquipmentSlot.CHEST).is(ACItemRegistry.CLOAK_OF_DARKNESS.get()) && player.getItemBySlot(EquipmentSlot.HEAD).is(ACItemRegistry.HOOD_OF_DARKNESS.get()) && !player.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE.get());
+        return player.getItemBySlot(EquipmentSlot.CHEST).is(ACItemRegistry.CLOAK_OF_DARKNESS.get()) && player.getItemBySlot(EquipmentSlot.HEAD).is(ACItemRegistry.HOOD_OF_DARKNESS.get()) && !player.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE);
     }
 
     public static float getMeterProgress(ItemStack cloak) {
@@ -108,7 +108,7 @@ public class DarknessArmorItem extends ArmorItem implements CustomArmorPostRende
     public void onKeyPacket(Entity wearer, ItemStack itemStack, int key) {
         if (wearer instanceof LivingEntity living && canChargeUp(living, false)) {
             itemStack.getOrCreateTag().putInt("CloakCharge", 0);
-            living.addEffect(new MobEffectInstance(ACEffectRegistry.DARKNESS_INCARNATE.get(), AlexsCaves.COMMON_CONFIG.darknessCloakFlightTime.get(), 0, false, false, false));
+            living.addEffect(new MobEffectInstance(ACEffectRegistry.DARKNESS_INCARNATE, AlexsCaves.COMMON_CONFIG.darknessCloakFlightTime.get(), 0, false, false, false));
         } else if (wearer instanceof Player player && !wearer.level().isClientSide) {
             player.displayClientMessage(Component.translatable("item.alexscaves.cloak_of_darkness.requires_darkness"), true);
         }

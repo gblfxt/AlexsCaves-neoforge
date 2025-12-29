@@ -70,12 +70,12 @@ public class MagneticWeaponEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(ITEMSTACK, new ItemStack(Items.IRON_SWORD));
-        this.entityData.define(CONTROLLER_UUID, Optional.empty());
-        this.entityData.define(CONTROLLER_ID, -1);
-        this.entityData.define(TARGET_ID, -1);
-        this.entityData.define(IDLING, true);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(ITEMSTACK, new ItemStack(Items.IRON_SWORD));
+        builder.define(CONTROLLER_UUID, Optional.empty());
+        builder.define(CONTROLLER_ID, -1);
+        builder.define(TARGET_ID, -1);
+        builder.define(IDLING, true);
     }
 
 

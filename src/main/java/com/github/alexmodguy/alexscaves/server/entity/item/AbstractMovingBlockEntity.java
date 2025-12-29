@@ -50,8 +50,8 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(BLOCK_DATA_TAG, new CompoundTag());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(BLOCK_DATA_TAG, new CompoundTag());
     }
 
     public void tick() {

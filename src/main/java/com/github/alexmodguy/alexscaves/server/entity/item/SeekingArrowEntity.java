@@ -35,9 +35,9 @@ public class SeekingArrowEntity extends AbstractArrow {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(ARC_TOWARDS_ENTITY_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ARC_TOWARDS_ENTITY_ID, -1);
     }
 
     public void tick() {

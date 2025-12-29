@@ -73,12 +73,12 @@ public class BoundroidEntity extends Monster {
 
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(WINCH_UUID, Optional.empty());
-        this.entityData.define(WINCH_ID, -1);
-        this.entityData.define(SCARED, false);
-        this.entityData.define(SLAMMING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WINCH_UUID, Optional.empty());
+        builder.define(WINCH_ID, -1);
+        builder.define(SCARED, false);
+        builder.define(SLAMMING, false);
     }
 
     @Nullable
@@ -229,7 +229,7 @@ public class BoundroidEntity extends Monster {
     }
 
     public boolean canBeAffected(MobEffectInstance effectInstance) {
-        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING.get();
+        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING;
     }
 
     public void readAdditionalSaveData(CompoundTag compound) {

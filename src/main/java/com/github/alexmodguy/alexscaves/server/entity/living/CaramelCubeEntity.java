@@ -81,12 +81,12 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
 
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(SIZE, 0);
-        this.entityData.define(WANTS_TO_JUMP, false);
-        this.entityData.define(HAS_JUMPED, false);
-        this.entityData.define(POSSESSOR_LICOWITCH_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SIZE, 0);
+        builder.define(WANTS_TO_JUMP, false);
+        builder.define(HAS_JUMPED, false);
+        builder.define(POSSESSOR_LICOWITCH_ID, -1);
     }
 
     public float getJumpProgress(float partialTick) {

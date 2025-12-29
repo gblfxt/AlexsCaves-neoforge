@@ -14,7 +14,7 @@ import java.util.Optional;
 public class ACEntityDataRegistry {
 
     public static final DeferredRegister<EntityDataSerializer<?>> DEF_REG = DeferredRegister.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, AlexsCaves.MODID);
-    public static final DeferredHolder<EntityDataSerializer<Optional<Vec3>>> OPTIONAL_VEC_3 = DEF_REG.register("optional_vec_3", () -> EntityDataSerializer.optional(ACMath::writeVec3, ACMath::readVec3));
-    public static final DeferredHolder<EntityDataSerializer<GummyColors>, EntityDataSerializer<GummyColors>> GUMMY_COLOR = DEF_REG.register("gummy_color", () -> EntityDataSerializer.simpleEnum(GummyColors.class));
+    public static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<Optional<Vec3>>> OPTIONAL_VEC_3 = DEF_REG.register("optional_vec_3", () -> EntityDataSerializer.optional(ACMath::writeVec3, ACMath::readVec3));
+    public static final DeferredHolder<EntityDataSerializer<?>, EntityDataSerializer<GummyColors>> GUMMY_COLOR = DEF_REG.register("gummy_color", () -> EntityDataSerializer.simpleEnum(GummyColors.class));
 
 }

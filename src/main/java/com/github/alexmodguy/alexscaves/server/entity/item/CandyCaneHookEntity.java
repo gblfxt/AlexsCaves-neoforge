@@ -119,7 +119,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         this.getEntityData().define(OWNER_ID, -1);
         this.getEntityData().define(REELING, false);
         this.getEntityData().define(OFFHAND, false);

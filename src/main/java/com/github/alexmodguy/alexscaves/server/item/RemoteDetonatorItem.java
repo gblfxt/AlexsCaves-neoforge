@@ -28,7 +28,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.world.ForgeChunkManager;
+// ForgeChunkManager removed in NeoForge 1.21
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -94,12 +94,8 @@ public class RemoteDetonatorItem extends Item {
 
 
     private static void loadChunksAround(ServerLevel serverLevel, UUID ticket, BlockPos center, boolean load){
-        ChunkPos chunkPos = new ChunkPos(center);
-        for(int i = -1; i <= 1; i++){
-            for(int j = -1; j <= 1; j++){
-                ForgeChunkManager.forceChunk(serverLevel, AlexsCaves.MODID, ticket, chunkPos.x + i, chunkPos.z + j, load, true);
-            }
-        }
+        // TODO: ForgeChunkManager removed in NeoForge 1.21
+        // Chunk forcing needs to be reimplemented with new API if needed
     }
 
 

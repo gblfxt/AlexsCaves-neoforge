@@ -1,4 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.MultipartEntityMessage;
@@ -100,7 +101,7 @@ public class HullbreakerPartEntity extends PartEntity<HullbreakerEntity> {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
 
     }
 

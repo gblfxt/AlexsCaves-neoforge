@@ -63,7 +63,7 @@ public class TephraEntity extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         this.getEntityData().define(ARC_TOWARDS_ENTITY_UUID, Optional.empty());
         this.getEntityData().define(MAX_SCALE, 1.0F);
         this.getEntityData().define(SCALE, 0.1F);

@@ -24,7 +24,7 @@ public class RadioactiveOnDestroyedBlockItem extends RadioactiveBlockItem {
             AreaEffectCloud cloud = new AreaEffectCloud(itemEntity.level(), itemEntity.getX(), itemEntity.getY(), itemEntity.getZ());
             cloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
             cloud.setFixedColor(0X77D60E);
-            cloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED.get(), 9600, 1));
+            cloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 9600, 1));
             cloud.setRadius(2.0F);
             cloud.setDuration(12000);
             cloud.setWaitTime(0);

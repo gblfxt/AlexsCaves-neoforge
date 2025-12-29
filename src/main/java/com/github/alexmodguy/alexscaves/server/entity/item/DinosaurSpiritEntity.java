@@ -51,15 +51,15 @@ public class DinosaurSpiritEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(PLAYER_ID, Optional.empty());
-        this.entityData.define(DINOSAUR_TYPE, 0);
-        this.entityData.define(ATTACKING_ENTITY_ID, -1);
-        this.entityData.define(DELAY_SPAWN, 0);
-        this.entityData.define(FADING, false);
-        this.entityData.define(USING_ABILITY, false);
-        this.entityData.define(ENCHANTMENT_LEVEL, 0);
-        this.entityData.define(ROTATE_OFFSET, 0F);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(PLAYER_ID, Optional.empty());
+        builder.define(DINOSAUR_TYPE, 0);
+        builder.define(ATTACKING_ENTITY_ID, -1);
+        builder.define(DELAY_SPAWN, 0);
+        builder.define(FADING, false);
+        builder.define(USING_ABILITY, false);
+        builder.define(ENCHANTMENT_LEVEL, 0);
+        builder.define(ROTATE_OFFSET, 0F);
     }
 
     public void tick() {

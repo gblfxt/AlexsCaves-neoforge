@@ -115,12 +115,12 @@ public class MagnetronEntity extends Monster {
 
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(BLOCKSTATES, new CompoundTag());
-        this.entityData.define(BLOCK_POSES, new CompoundTag());
-        this.entityData.define(FORMED, false);
-        this.entityData.define(ATTACK_POSE, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(BLOCKSTATES, new CompoundTag());
+        builder.define(BLOCK_POSES, new CompoundTag());
+        builder.define(FORMED, false);
+        builder.define(ATTACK_POSE, 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -631,7 +631,7 @@ public class MagnetronEntity extends Monster {
     }
 
     public boolean canBeAffected(MobEffectInstance effectInstance) {
-        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING.get();
+        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING;
     }
 
     protected SoundEvent getAmbientSound() {

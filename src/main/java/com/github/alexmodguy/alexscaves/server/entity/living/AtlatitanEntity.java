@@ -74,12 +74,12 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(EATING_POS, Optional.empty());
-        this.entityData.define(LAST_EATEN_BLOCK, Optional.empty());
-        this.entityData.define(RIDEABLE_FOR, 0);
-        this.entityData.define(METER_AMOUNT, 1.0F);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(EATING_POS, Optional.empty());
+        builder.define(LAST_EATEN_BLOCK, Optional.empty());
+        builder.define(RIDEABLE_FOR, 0);
+        builder.define(METER_AMOUNT, 1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

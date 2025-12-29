@@ -102,14 +102,14 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(BURIED, false);
-        this.entityData.define(CARRYING, false);
-        this.entityData.define(PRAYING, false);
-        this.entityData.define(SACRIFICE_POS, Optional.empty());
-        this.entityData.define(PARTICLE_POS, Optional.empty());
-        this.entityData.define(WORSHIP_TIME, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(BURIED, false);
+        builder.define(CARRYING, false);
+        builder.define(PRAYING, false);
+        builder.define(SACRIFICE_POS, Optional.empty());
+        builder.define(PARTICLE_POS, Optional.empty());
+        builder.define(WORSHIP_TIME, 0);
     }
 
     public void calculateEntityAnimation(boolean flying) {

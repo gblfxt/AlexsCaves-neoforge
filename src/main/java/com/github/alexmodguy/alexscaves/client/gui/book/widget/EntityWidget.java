@@ -125,7 +125,7 @@ public class EntityWidget extends BookWidget {
                     model.riding = shouldSit;
                     model.setupAnim(living, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F);
                     matrixStack.scale(living.getScale(), living.getScale(), living.getScale());
-                    model.renderToBuffer(matrixStack, ivertexbuilder, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                    model.renderToBuffer(matrixStack, ivertexbuilder, packedLight, OverlayTexture.NO_OVERLAY, -1);
                     matrixStack.popPose();
                 }
             }

@@ -111,7 +111,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
             VertexConsumer vertexconsumer = bufferSource.getBuffer(rendertype);
             int i = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
             float transparency = getWatcherTransparency(entity, partialTicks);
-            this.model.renderToBuffer(poseStack, vertexconsumer, light, i, 1.0F, 1.0F, 1.0F, flag1 ? 0.15F * transparency : transparency);
+            this.model.renderToBuffer(poseStack, vertexconsumer, light, i, net.minecraft.util.ARGB.colorFromFloat(flag1 ? 0.15F * transparency : transparency, 1.0F, 1.0F, 1.0F));
         }
 
         if (!entity.isSpectator()) {
@@ -150,9 +150,9 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
 
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, WatcherEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_MOTH));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), 1.0F, 1.0F, 1.0F, 1F);
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYESPOTS));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), 1.0F, 1.0F, 1.0F, 0.66F);
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), net.minecraft.util.ARGB.colorFromFloat(0.66F, 1.0F, 1.0F, 1.0F));
         }
     }
 }

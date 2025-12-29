@@ -79,14 +79,14 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(HEAD_ENTITY_UUID, Optional.empty());
-        this.entityData.define(HEAD_ENTITY_ID, -1);
-        this.entityData.define(FRONT_ENTITY_UUID, Optional.empty());
-        this.entityData.define(FRONT_ENTITY_ID, -1);
-        this.entityData.define(BACK_ENTITY_UUID, Optional.empty());
-        this.entityData.define(BACK_ENTITY_ID, -1);
-        this.entityData.define(INDEX, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(HEAD_ENTITY_UUID, Optional.empty());
+        builder.define(HEAD_ENTITY_ID, -1);
+        builder.define(FRONT_ENTITY_UUID, Optional.empty());
+        builder.define(FRONT_ENTITY_ID, -1);
+        builder.define(BACK_ENTITY_UUID, Optional.empty());
+        builder.define(BACK_ENTITY_ID, -1);
+        builder.define(INDEX, 0);
     }
 
     @Nullable

@@ -65,10 +65,10 @@ public class TeletorEntity extends Monster {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(WEAPON_UUID, Optional.empty());
-        this.entityData.define(WEAPON_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WEAPON_UUID, Optional.empty());
+        builder.define(WEAPON_ID, -1);
     }
 
     protected void registerGoals() {
@@ -274,7 +274,7 @@ public class TeletorEntity extends Monster {
     }
 
     public boolean canBeAffected(MobEffectInstance effectInstance) {
-        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING.get();
+        return super.canBeAffected(effectInstance) && effectInstance.getEffect() != ACEffectRegistry.MAGNETIZING;
     }
 
     protected SoundEvent getAmbientSound() {

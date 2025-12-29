@@ -68,7 +68,7 @@ public class WaterBoltEntity extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         this.getEntityData().define(BUBBLING, false);
         this.getEntityData().define(ARC_TOWARDS_ENTITY_UUID, Optional.empty());
     }
@@ -211,7 +211,7 @@ public class WaterBoltEntity extends Projectile {
             if (!isAlliedTo(entity) && !(entity instanceof DeepOneBaseEntity) && (owner == null || !entity.is(owner) && !entity.isAlliedTo(owner))) {
                 lastHitMob = entity;
                 if (entity.hurt(source, 3.0F) && this.isBubbling()) {
-                    entity.addEffect(new MobEffectInstance(ACEffectRegistry.BUBBLED.get(), 200));
+                    entity.addEffect(new MobEffectInstance(ACEffectRegistry.BUBBLED, 200));
                     if (!entity.level().isClientSide) {
                         AlexsCaves.sendMSGToAll(new UpdateEffectVisualityEntityMessage(entity.getId(), this.getId(), 1, 200));
                     }

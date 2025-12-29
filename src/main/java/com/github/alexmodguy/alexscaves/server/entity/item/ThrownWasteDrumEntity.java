@@ -77,8 +77,8 @@ public class ThrownWasteDrumEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(ON_GROUND_FOR, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(ON_GROUND_FOR, 0);
     }
 
     public int getOnGroundFor() {

@@ -74,14 +74,14 @@ public class MineGuardianEntity extends Monster {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(ANCHOR_UUID, Optional.empty());
-        this.entityData.define(ANCHOR_ID, -1);
-        this.entityData.define(MAX_CHAIN_LENGTH, 8);
-        this.entityData.define(EXPLODING, false);
-        this.entityData.define(EYE_CLOSED, false);
-        this.entityData.define(SCANNING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ANCHOR_UUID, Optional.empty());
+        builder.define(ANCHOR_ID, -1);
+        builder.define(MAX_CHAIN_LENGTH, 8);
+        builder.define(EXPLODING, false);
+        builder.define(EYE_CLOSED, false);
+        builder.define(SCANNING, false);
     }
 
     protected void registerGoals() {

@@ -100,7 +100,7 @@ public class DarknessIncarnateEffect extends MobEffect {
     }
 
     public static float getIntensity(LivingEntity player, float partialTicks, float scaleBy) {
-        MobEffectInstance instance = player.getEffect(ACEffectRegistry.DARKNESS_INCARNATE.get());
+        MobEffectInstance instance = player.getEffect(ACEffectRegistry.DARKNESS_INCARNATE);
         if (instance == null) {
             return 0.0F;
         } else if (instance.isInfiniteDuration()) {

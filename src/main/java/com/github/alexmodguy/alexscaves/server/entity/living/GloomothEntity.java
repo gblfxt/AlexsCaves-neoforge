@@ -68,9 +68,9 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(FLYING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FLYING, false);
     }
 
     private void switchNavigator(boolean onLand) {

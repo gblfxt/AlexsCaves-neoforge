@@ -236,7 +236,7 @@ public class MagnetUtil {
     }
 
     private static boolean isDynamicallyMagnetic(LivingEntity entity, boolean legsOnly) {
-        if (entity.hasEffect(ACEffectRegistry.MAGNETIZING.get())) {
+        if (entity.hasEffect(ACEffectRegistry.MAGNETIZING)) {
             return true;
         } else if (legsOnly) {
             return entity.getItemBySlot(EquipmentSlot.FEET).is(ACTagRegistry.MAGNETIC_ITEMS);

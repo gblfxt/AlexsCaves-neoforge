@@ -64,14 +64,14 @@ public class GumballEntity extends ThrowableProjectile {
         }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(MAXIMUM_BOUNCES, 5);
-        this.entityData.define(BOUNCES, 0);
-        this.entityData.define(COLOR, 0);
-        this.entityData.define(DAMAGE, 2F);
-        this.entityData.define(TARGETS_ON_BOUNCE, false);
-        this.entityData.define(SPLITS_ON_HIT, false);
-        this.entityData.define(EXPLOSIVE, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(MAXIMUM_BOUNCES, 5);
+        builder.define(BOUNCES, 0);
+        builder.define(COLOR, 0);
+        builder.define(DAMAGE, 2F);
+        builder.define(TARGETS_ON_BOUNCE, false);
+        builder.define(SPLITS_ON_HIT, false);
+        builder.define(EXPLOSIVE, false);
     }
 
     @Override

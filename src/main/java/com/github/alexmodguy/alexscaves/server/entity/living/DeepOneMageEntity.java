@@ -110,11 +110,11 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.isInWaterOrBubble() && !this.hasEffect(ACEffectRegistry.BUBBLED.get())) {
-            this.addEffect(new MobEffectInstance(ACEffectRegistry.BUBBLED.get(), 200));
+        if (!this.isInWaterOrBubble() && !this.hasEffect(ACEffectRegistry.BUBBLED)) {
+            this.addEffect(new MobEffectInstance(ACEffectRegistry.BUBBLED, 200));
         }
-        if (this.isInWaterOrBubble() && this.hasEffect(ACEffectRegistry.BUBBLED.get())) {
-            this.removeEffect(ACEffectRegistry.BUBBLED.get());
+        if (this.isInWaterOrBubble() && this.hasEffect(ACEffectRegistry.BUBBLED)) {
+            this.removeEffect(ACEffectRegistry.BUBBLED);
         }
         isMageInWater = this.isInWaterOrBubble();
         if (this.getAnimation() == ANIMATION_SPIN) {

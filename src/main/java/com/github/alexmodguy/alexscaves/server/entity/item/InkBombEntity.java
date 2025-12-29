@@ -39,9 +39,9 @@ public class InkBombEntity extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(GLOWING_BOMB, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(GLOWING_BOMB, false);
     }
 
     public void readAdditionalSaveData(CompoundTag tag) {

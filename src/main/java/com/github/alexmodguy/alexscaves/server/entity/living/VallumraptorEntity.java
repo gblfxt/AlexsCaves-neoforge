@@ -167,14 +167,14 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(PUZZLED_HEAD_ROT, 0F);
-        this.entityData.define(LEAPING, false);
-        this.entityData.define(ELDER, false);
-        this.entityData.define(RUNNING, false);
-        this.entityData.define(RELAXED_FOR, 0);
-        this.entityData.define(HIDING_FOR, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(PUZZLED_HEAD_ROT, 0F);
+        builder.define(LEAPING, false);
+        builder.define(ELDER, false);
+        builder.define(RUNNING, false);
+        builder.define(RELAXED_FOR, 0);
+        builder.define(HIDING_FOR, 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

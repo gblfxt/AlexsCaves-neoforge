@@ -116,7 +116,7 @@ public class AlexsCaves {
         ACStructureRegistry.DEF_REG.register(modEventBus);
         ACStructurePieceRegistry.DEF_REG.register(modEventBus);
         ACStructureProcessorRegistry.DEF_REG.register(modEventBus);
-        ACEnchantmentRegistry.DEF_REG.register(modEventBus);
+        // Enchantments are now data-driven in 1.21, no registry to register
         ACEffectRegistry.DEF_REG.register(modEventBus);
         ACEffectRegistry.POTION_DEF_REG.register(modEventBus);
         ACMenuRegistry.DEF_REG.register(modEventBus);

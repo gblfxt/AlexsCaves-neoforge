@@ -76,16 +76,16 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(RIGHT_PROPELLER_ROT, 0.0F);
-        this.entityData.define(LEFT_PROPELLER_ROT, 0.0F);
-        this.entityData.define(BACK_PROPELLER_ROT, 0.0F);
-        this.entityData.define(ACCELERATION, 0.0F);
-        this.entityData.define(LIGHTS, false);
-        this.entityData.define(WAXED, false);
-        this.entityData.define(OXIDIZATION_LEVEL, 0);
-        this.entityData.define(DAMAGE_LEVEL, 0);
-        this.entityData.define(DANGER_ALERT_TICKS, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(RIGHT_PROPELLER_ROT, 0.0F);
+        builder.define(LEFT_PROPELLER_ROT, 0.0F);
+        builder.define(BACK_PROPELLER_ROT, 0.0F);
+        builder.define(ACCELERATION, 0.0F);
+        builder.define(LIGHTS, false);
+        builder.define(WAXED, false);
+        builder.define(OXIDIZATION_LEVEL, 0);
+        builder.define(DAMAGE_LEVEL, 0);
+        builder.define(DANGER_ALERT_TICKS, 0);
 
     }
 

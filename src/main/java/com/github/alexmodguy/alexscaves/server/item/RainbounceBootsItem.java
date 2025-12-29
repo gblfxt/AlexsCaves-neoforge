@@ -42,7 +42,7 @@ public class RainbounceBootsItem extends ArmorItem implements CustomArmorPostRen
             if(blockstate.is(ACTagRegistry.REDUCE_RAINBOUNCE_BOOTS_EFFECT_ON)){
                 f2 *= 0.15F;
             }
-            float xzInertia = living.hasEffect(ACEffectRegistry.SUGAR_RUSH.get()) ? 1.2F : 1.9F;
+            float xzInertia = living.hasEffect(ACEffectRegistry.SUGAR_RUSH) ? 1.2F : 1.9F;
             living.setDeltaMovement(living.getDeltaMovement().multiply(xzInertia, 1F, xzInertia).add(0, f2, 0));
             living.fallDistance = 0.0F;
             living.playSound(ACSoundRegistry.RAINBOUNCE_BOOTS_BOUNCE.get());

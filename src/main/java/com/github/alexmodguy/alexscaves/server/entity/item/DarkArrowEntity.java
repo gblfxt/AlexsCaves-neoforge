@@ -37,10 +37,10 @@ public class DarkArrowEntity extends AbstractArrow {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(SHADOW_ARROW_DAMAGE, 0.0F);
-        this.entityData.define(PERFECT_SHOT, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SHADOW_ARROW_DAMAGE, 0.0F);
+        builder.define(PERFECT_SHOT, false);
     }
 
     @Override

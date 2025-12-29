@@ -64,17 +64,17 @@ public class ACPotionEffectLayer extends RenderLayer {
         if (translate) {
             float f7 = -p110726.player.getYRot() / 64.0F;
             float f8 = p110726.player.getXRot() / 64.0F;
-            bufferbuilder.vertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(4.0F + f7, 4.0F + f8).endVertex();
-            bufferbuilder.vertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(0.0F + f7, 4.0F + f8).endVertex();
-            bufferbuilder.vertex(matrix4f, 1.0F, 1.0F, -0.5F).uv(0.0F + f7, 0.0F + f8).endVertex();
-            bufferbuilder.vertex(matrix4f, -1.0F, 1.0F, -0.5F).uv(4.0F + f7, 0.0F + f8).endVertex();
+            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(4.0F + f7, 4.0F + f8).endVertex();
+            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(0.0F + f7, 4.0F + f8).endVertex();
+            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).uv(0.0F + f7, 0.0F + f8).endVertex();
+            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).uv(4.0F + f7, 0.0F + f8).endVertex();
         } else {
             float min = -0.5F;
             float max = 1.5F;
-            bufferbuilder.vertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(max, max).endVertex();
-            bufferbuilder.vertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(min, max).endVertex();
-            bufferbuilder.vertex(matrix4f, 1.0F, 1.0F, -0.5F).uv(min, min).endVertex();
-            bufferbuilder.vertex(matrix4f, -1.0F, 1.0F, -0.5F).uv(max, min).endVertex();
+            bufferbuilder.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).uv(max, max).endVertex();
+            bufferbuilder.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).uv(min, max).endVertex();
+            bufferbuilder.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).uv(min, min).endVertex();
+            bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).uv(max, min).endVertex();
 
         }
         BufferUploader.drawWithShader(bufferbuilder.end());
@@ -83,16 +83,16 @@ public class ACPotionEffectLayer extends RenderLayer {
     @Override
     public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, Entity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         if (entity instanceof LivingEntity living) {
-            if (living.hasEffect(ACEffectRegistry.IRRADIATED.get()) && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
+            if (living.hasEffect(ACEffectRegistry.IRRADIATED) && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                int level = living.getEffect(ACEffectRegistry.IRRADIATED.get()).getAmplifier() + 1;
+                int level = living.getEffect(ACEffectRegistry.IRRADIATED).getAmplifier() + 1;
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(level >= IrradiatedEffect.BLUE_LEVEL ? ACRenderTypes.getBlueRadiationGlow(getTextureLocation(entity)) : ACRenderTypes.getRadiationGlow(getTextureLocation(entity)));
                 float alpha = level >= IrradiatedEffect.BLUE_LEVEL ? 0.9F : Math.min(level * 0.33F, 1F);
                 poseStack.pushPose();
                 this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), 1, 1F, 1, alpha);
                 poseStack.popPose();
             }
-            if (living.hasEffect(ACEffectRegistry.BUBBLED.get()) && living.isAlive()) {
+            if (living.hasEffect(ACEffectRegistry.BUBBLED) && living.isAlive()) {
                 float bodyYaw = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
                 poseStack.pushPose();
                 float size = (float) Math.ceil(Math.max(living.getBbHeight(), living.getBbWidth()));
@@ -104,14 +104,14 @@ public class ACPotionEffectLayer extends RenderLayer {
                 renderBubble(living, partialTicks, poseStack, bufferIn.getBuffer(ACRenderTypes.getBubbledNoCull(TEXTURE_BUBBLE)), size, packedLightIn, 1, 1, 0, false);
                 poseStack.popPose();
             }
-            if (living.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE.get()) && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && living.isAlive()) {
+            if (living.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE) && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && living.isAlive()) {
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.entityTranslucent(getTextureLocation(entity)));
                 poseStack.pushPose();
                 float alpha = DarknessIncarnateEffect.getIntensity(living, partialTicks, 25F);
                 this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, 0, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), 0F, 0F, 0F, alpha);
                 poseStack.popPose();
             }
-            if (living.hasEffect(ACEffectRegistry.SUGAR_RUSH.get()) && getParentModel() instanceof HumanoidModel<?>) {
+            if (living.hasEffect(ACEffectRegistry.SUGAR_RUSH) && getParentModel() instanceof HumanoidModel<?>) {
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_SUGAR_RUSH));
                 this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), 1, 1F, 1, 1);
             }
@@ -143,9 +143,9 @@ public class ACPotionEffectLayer extends RenderLayer {
             colorG = waterColorAt >> 8 & 255;
             colorB = waterColorAt & 255;
         }
-        vertexConsumer.vertex(matrix4f, f1, f3, f5).color(colorR, colorG, colorB, colorA).uv((float) 0, (float) textureScaleY + uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
-        vertexConsumer.vertex(matrix4f, f2, f3, f6).color(colorR, colorG, colorB, colorA).uv((float) textureScaleXZ, (float) textureScaleY + uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
-        vertexConsumer.vertex(matrix4f, f2, f4, f7).color(colorR, colorG, colorB, colorA).uv((float) textureScaleXZ, (float) uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
-        vertexConsumer.vertex(matrix4f, f1, f4, f8).color(colorR, colorG, colorB, colorA).uv((float) 0, (float) uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
+        vertexConsumer.addVertex(matrix4f, f1, f3, f5).color(colorR, colorG, colorB, colorA).uv((float) 0, (float) textureScaleY + uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
+        vertexConsumer.addVertex(matrix4f, f2, f3, f6).color(colorR, colorG, colorB, colorA).uv((float) textureScaleXZ, (float) textureScaleY + uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
+        vertexConsumer.addVertex(matrix4f, f2, f4, f7).color(colorR, colorG, colorB, colorA).uv((float) textureScaleXZ, (float) uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
+        vertexConsumer.addVertex(matrix4f, f1, f4, f8).color(colorR, colorG, colorB, colorA).uv((float) 0, (float) uvOffset).overlayCoords(overlayCoords).uv2(packedLightIn).normal(matrix3f, 0.0F, -1.0F, 0.0F).endVertex();
     }
 }

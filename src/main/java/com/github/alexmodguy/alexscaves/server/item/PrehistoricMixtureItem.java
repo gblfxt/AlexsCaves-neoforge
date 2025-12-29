@@ -15,12 +15,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.BowlFoodItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
-public class PrehistoricMixtureItem extends BowlFoodItem {
+// BowlFoodItem removed in 1.21, using Item with manual bowl handling
+public class PrehistoricMixtureItem extends Item {
 
     public PrehistoricMixtureItem(Properties properties) {
         super(properties);
@@ -29,15 +30,17 @@ public class PrehistoricMixtureItem extends BowlFoodItem {
     public InteractionResult interactLivingEntity(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand hand) {
         FoodProperties foodProperties = itemStack.getFoodProperties(livingEntity);
         if (!livingEntity.level().isClientSide && livingEntity instanceof Mob && canFeedMob(player, (Mob) livingEntity) && foodProperties != null) {
-            livingEntity.heal(foodProperties.getNutrition());
+            livingEntity.heal(foodProperties.nutrition());
             if (!(livingEntity instanceof DinosaurEntity dinosaur && dinosaur.onFeedMixture(itemStack, player))) {
-                if (!foodProperties.getEffects().isEmpty()) {
-                    for (Pair<MobEffectInstance, Float> mobEffectInstance : foodProperties.getEffects()) {
-                        livingEntity.addEffect(mobEffectInstance.getFirst());
+                if (!foodProperties.effects().isEmpty()) {
+                    for (FoodProperties.PossibleEffect effect : foodProperties.effects()) {
+                        if (livingEntity.getRandom().nextFloat() < effect.probability()) {
+                            livingEntity.addEffect(effect.effect());
+                        }
                     }
                 }
                 if (this == ACItemRegistry.SERENE_SALAD.get()) {
-                    livingEntity.removeEffect(ACEffectRegistry.STUNNED.get());
+                    livingEntity.removeEffect(ACEffectRegistry.STUNNED);
                 }
             }
             for (int i = 0; i < 4 + livingEntity.getRandom().nextInt(3); i++) {
@@ -56,13 +59,23 @@ public class PrehistoricMixtureItem extends BowlFoodItem {
 
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
         if (this == ACItemRegistry.SERENE_SALAD.get()) {
-            livingEntity.removeEffect(ACEffectRegistry.STUNNED.get());
+            livingEntity.removeEffect(ACEffectRegistry.STUNNED);
         }
-        return super.finishUsingItem(stack, level, livingEntity);
+        ItemStack result = super.finishUsingItem(stack, level, livingEntity);
+        // Return bowl after eating
+        if (livingEntity instanceof Player player && !player.isCreative()) {
+            if (result.isEmpty()) {
+                return new ItemStack(Items.BOWL);
+            }
+            if (!player.getInventory().add(new ItemStack(Items.BOWL))) {
+                player.drop(new ItemStack(Items.BOWL), false);
+            }
+        }
+        return result;
     }
 
     private boolean canFeedMob(Player player, Mob mob) {
-        if (mob instanceof TremorsaurusEntity && mob.hasEffect(ACEffectRegistry.STUNNED.get()) && this == ACItemRegistry.SERENE_SALAD.get()) {
+        if (mob instanceof TremorsaurusEntity && mob.hasEffect(ACEffectRegistry.STUNNED) && this == ACItemRegistry.SERENE_SALAD.get()) {
             return true;
         }
         if (mob instanceof RelicheirusEntity relicheirus && relicheirus.getPushingTreesFor() > 0 && this == ACItemRegistry.PRIMORDIAL_SOUP.get()) {

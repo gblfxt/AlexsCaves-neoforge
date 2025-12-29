@@ -14,8 +14,9 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.server.block.LecternBooks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.*;
-import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +34,7 @@ import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.ForgeSpawnEggItem;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -291,8 +292,8 @@ public class ACItemRegistry {
         spawnEgg("gingerbread_man", ACEntityRegistry.GINGERBREAD_MAN, 0XBB581D, 0XFFFFFF, ACBiomeRegistry.CANDY_CAVITY);
     }
 
-    private static void spawnEgg(String entityName, RegistryObject type, int color1, int color2, ResourceKey<Biome> biomeTab) {
-        DeferredHolder<Item, Item> item = DEF_REG.register("spawn_egg_" + entityName, () -> new ForgeSpawnEggItem(type, color1, color2, new Item.Properties()));
+    private static void spawnEgg(String entityName, DeferredHolder<EntityType<?>, ? extends EntityType<? extends net.minecraft.world.entity.Mob>> type, int color1, int color2, ResourceKey<Biome> biomeTab) {
+        DeferredHolder<Item, Item> item = DEF_REG.register("spawn_egg_" + entityName, () -> new DeferredSpawnEggItem(type, color1, color2, new Item.Properties()));
         creativeTabSpawnEggMap.put(item, biomeTab);
     }
 
@@ -302,61 +303,102 @@ public class ACItemRegistry {
         DIVING_SUIT_ARMOR_MATERIAL.setRepairMaterial(Ingredient.of(Items.COPPER_INGOT));
         DARKNESS_ARMOR_MATERIAL.setRepairMaterial(Ingredient.of(DARK_TATTERS.get()));
         GINGERBREAD_ARMOR_MATERIAL.setRepairMaterial(Ingredient.of(GINGERBREAD_CRUMBS.get()));
-        DispenserBlock.registerBehavior(SEEKING_ARROW.get(), new AbstractProjectileDispenseBehavior() {
-            protected Projectile getProjectile(Level level, Position position, ItemStack itemStack) {
-                AbstractArrow abstractarrow = new SeekingArrowEntity(level, position.x(), position.y(), position.z());
-                abstractarrow.pickup = AbstractArrow.Pickup.ALLOWED;
-                return abstractarrow;
+        // TODO: ProjectileDispenseBehavior API changed in 1.21 - needs ProjectileItem interface
+        DispenserBlock.registerBehavior(SEEKING_ARROW.get(), new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                Direction direction = source.state().getValue(DispenserBlock.FACING);
+                Position position = DispenserBlock.getDispensePosition(source);
+                AbstractArrow arrow = new SeekingArrowEntity(source.level(), position.x(), position.y(), position.z());
+                arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+                arrow.shoot(direction.getStepX(), (float)direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                source.level().addFreshEntity(arrow);
+                stack.shrink(1);
+                return stack;
             }
         });
         DispenserBlock.registerBehavior(GALENA_GAUNTLET.get(), ArmorItem.DISPENSE_ITEM_BEHAVIOR);
         DispenserBlock.registerBehavior(TRILOCARIS_BUCKET.get(), new FluidContainerDispenseItemBehavior());
         DispenserBlock.registerBehavior(ACID_BUCKET.get(), new FluidContainerDispenseItemBehavior());
         DispenserBlock.registerBehavior(RADGILL_BUCKET.get(), new FluidContainerDispenseItemBehavior());
-        DispenserBlock.registerBehavior(CINDER_BRICK.get(), new AbstractProjectileDispenseBehavior() {
-            protected Projectile getProjectile(Level level, Position position, ItemStack itemStack) {
-                return new CinderBrickEntity(level, position.x(), position.y(), position.z());
+        DispenserBlock.registerBehavior(CINDER_BRICK.get(), new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                Direction direction = source.state().getValue(DispenserBlock.FACING);
+                Position position = DispenserBlock.getDispensePosition(source);
+                Projectile projectile = new CinderBrickEntity(source.level(), position.x(), position.y(), position.z());
+                projectile.shoot(direction.getStepX(), (float)direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                source.level().addFreshEntity(projectile);
+                stack.shrink(1);
+                return stack;
             }
         });
         DispenserBlock.registerBehavior(LANTERNFISH_BUCKET.get(), new FluidContainerDispenseItemBehavior());
         DispenserBlock.registerBehavior(TRIPODFISH_BUCKET.get(), new FluidContainerDispenseItemBehavior());
         DispenserBlock.registerBehavior(SEA_PIG_BUCKET.get(), new FluidContainerDispenseItemBehavior());
         DispenserBlock.registerBehavior(GOSSAMER_WORM_BUCKET.get(), new FluidContainerDispenseItemBehavior());
-        DispenserBlock.registerBehavior(INK_BOMB.get(), new AbstractProjectileDispenseBehavior() {
-            protected Projectile getProjectile(Level level, Position position, ItemStack itemStack) {
-                return new InkBombEntity(level, position.x(), position.y(), position.z());
+        DispenserBlock.registerBehavior(INK_BOMB.get(), new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                Direction direction = source.state().getValue(DispenserBlock.FACING);
+                Position position = DispenserBlock.getDispensePosition(source);
+                Projectile projectile = new InkBombEntity(source.level(), position.x(), position.y(), position.z());
+                projectile.shoot(direction.getStepX(), (float)direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                source.level().addFreshEntity(projectile);
+                stack.shrink(1);
+                return stack;
             }
         });
-        DispenserBlock.registerBehavior(GLOW_INK_BOMB.get(), new AbstractProjectileDispenseBehavior() {
-            protected Projectile getProjectile(Level level, Position position, ItemStack itemStack) {
-                InkBombEntity inkBombEntity = new InkBombEntity(level, position.x(), position.y(), position.z());
+        DispenserBlock.registerBehavior(GLOW_INK_BOMB.get(), new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                Direction direction = source.state().getValue(DispenserBlock.FACING);
+                Position position = DispenserBlock.getDispensePosition(source);
+                InkBombEntity inkBombEntity = new InkBombEntity(source.level(), position.x(), position.y(), position.z());
                 inkBombEntity.setGlowingBomb(true);
-                inkBombEntity.setItem(itemStack);
-                return inkBombEntity;
+                inkBombEntity.setItem(stack.copy());
+                inkBombEntity.shoot(direction.getStepX(), (float)direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                source.level().addFreshEntity(inkBombEntity);
+                stack.shrink(1);
+                return stack;
             }
         });
-        DispenserBlock.registerBehavior(GUANO.get(), new AbstractProjectileDispenseBehavior() {
-            protected Projectile getProjectile(Level level, Position position, ItemStack itemStack) {
-                return new GuanoEntity(level, position.x(), position.y(), position.z());
+        DispenserBlock.registerBehavior(GUANO.get(), new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                Direction direction = source.state().getValue(DispenserBlock.FACING);
+                Position position = DispenserBlock.getDispensePosition(source);
+                Projectile projectile = new GuanoEntity(source.level(), position.x(), position.y(), position.z());
+                projectile.shoot(direction.getStepX(), (float)direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                source.level().addFreshEntity(projectile);
+                stack.shrink(1);
+                return stack;
             }
         });
-        DispenserBlock.registerBehavior(BURROWING_ARROW.get(), new AbstractProjectileDispenseBehavior() {
-            protected Projectile getProjectile(Level level, Position position, ItemStack itemStack) {
-                AbstractArrow abstractarrow = new BurrowingArrowEntity(level, position.x(), position.y(), position.z());
-                abstractarrow.pickup = AbstractArrow.Pickup.ALLOWED;
-                return abstractarrow;
+        DispenserBlock.registerBehavior(BURROWING_ARROW.get(), new DefaultDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                Direction direction = source.state().getValue(DispenserBlock.FACING);
+                Position position = DispenserBlock.getDispensePosition(source);
+                AbstractArrow arrow = new BurrowingArrowEntity(source.level(), position.x(), position.y(), position.z());
+                arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+                arrow.shoot(direction.getStepX(), (float)direction.getStepY() + 0.1F, direction.getStepZ(), 1.1F, 6.0F);
+                source.level().addFreshEntity(arrow);
+                stack.shrink(1);
+                return stack;
             }
         });
         DispenserBlock.registerBehavior(ACBlockRegistry.NUCLEAR_BOMB.get(), new DefaultDispenseItemBehavior() {
-            protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-                Level level = blockSource.getLevel();
-                BlockPos blockpos = blockSource.getPos().relative(blockSource.getBlockState().getValue(DispenserBlock.FACING));
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                Level level = source.level();
+                BlockPos blockpos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
                 NuclearBombEntity nuclearBomb = new NuclearBombEntity(level, (double)blockpos.getX() + 0.5D, (double)blockpos.getY(), (double)blockpos.getZ() + 0.5D);
                 level.addFreshEntity(nuclearBomb);
                 level.playSound((Player)null, nuclearBomb.getX(), nuclearBomb.getY(), nuclearBomb.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.gameEvent((Entity)null, GameEvent.ENTITY_PLACE, blockpos);
-                itemStack.shrink(1);
-                return itemStack;
+                stack.shrink(1);
+                return stack;
             }
         });
         DispenserBlock.registerBehavior(PURPLE_SODA_BUCKET.get(), new FluidContainerDispenseItemBehavior());

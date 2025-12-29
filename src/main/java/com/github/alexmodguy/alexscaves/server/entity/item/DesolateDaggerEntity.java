@@ -150,11 +150,11 @@ public class DesolateDaggerEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(TARGET_ID, -1);
-        this.entityData.define(PLAYER_ID, -1);
-        this.entityData.define(STAB, 0F);
-        this.entityData.define(ITEMSTACK, new ItemStack(Items.IRON_SWORD));
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(TARGET_ID, -1);
+        builder.define(PLAYER_ID, -1);
+        builder.define(STAB, 0F);
+        builder.define(ITEMSTACK, new ItemStack(Items.IRON_SWORD));
     }
 
     @Override

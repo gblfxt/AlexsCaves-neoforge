@@ -52,10 +52,10 @@ public class BurrowingArrowEntity extends AbstractArrow {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DUG_BLOCK_COUNT, 0);
-        this.entityData.define(DIGGING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DUG_BLOCK_COUNT, 0);
+        builder.define(DIGGING, false);
     }
 
     public void tick() {

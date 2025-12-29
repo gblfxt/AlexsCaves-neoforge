@@ -46,7 +46,7 @@ public class DeepsightEffect extends MobEffect {
 
 
     public static float getIntensity(Player player, float partialTicks) {
-        MobEffectInstance instance = player.getEffect(ACEffectRegistry.DEEPSIGHT.get());
+        MobEffectInstance instance = player.getEffect(ACEffectRegistry.DEEPSIGHT);
         if (instance == null) {
             return 0.0F;
         } else if(instance.isInfiniteDuration()) {

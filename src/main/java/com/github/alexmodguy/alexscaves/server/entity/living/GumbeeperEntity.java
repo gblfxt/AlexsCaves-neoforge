@@ -100,14 +100,14 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(EXPLODING, false);
-        this.entityData.define(ATTACK_CHARGE, 0.0F);
-        this.entityData.define(GUMBALLS_LEFT, DEFAULT_GUMBALLS);
-        this.entityData.define(SHOOTING, false);
-        this.entityData.define(CHARGED, false);
-        this.entityData.define(POSSESSOR_LICOWITCH_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(EXPLODING, false);
+        builder.define(ATTACK_CHARGE, 0.0F);
+        builder.define(GUMBALLS_LEFT, DEFAULT_GUMBALLS);
+        builder.define(SHOOTING, false);
+        builder.define(CHARGED, false);
+        builder.define(POSSESSOR_LICOWITCH_ID, -1);
     }
 
     @Override

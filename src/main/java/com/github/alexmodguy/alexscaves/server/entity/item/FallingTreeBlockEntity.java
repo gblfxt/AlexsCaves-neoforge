@@ -25,10 +25,10 @@ public class FallingTreeBlockEntity extends AbstractMovingBlockEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(FALL_DIRECTION, Direction.NORTH);
-        this.entityData.define(FALL_PROGRESS, 0F);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FALL_DIRECTION, Direction.NORTH);
+        builder.define(FALL_PROGRESS, 0F);
     }
 
     public void readAdditionalSaveData(CompoundTag compound) {

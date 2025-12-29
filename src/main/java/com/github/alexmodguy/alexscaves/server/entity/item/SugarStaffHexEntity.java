@@ -38,9 +38,9 @@ public class SugarStaffHexEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(LIFESPAN, 100);
-        this.entityData.define(HEX_SCALE, 1F);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(LIFESPAN, 100);
+        builder.define(HEX_SCALE, 1F);
     }
 
     public void setOwner(@javax.annotation.Nullable LivingEntity living) {

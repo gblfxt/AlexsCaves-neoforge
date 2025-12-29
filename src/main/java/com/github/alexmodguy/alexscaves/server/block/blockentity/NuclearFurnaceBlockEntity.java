@@ -263,7 +263,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             AreaEffectCloud areaeffectcloud = new AreaEffectCloud(level, vec3.x, vec3.y - 1F, vec3.z);
             areaeffectcloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
             areaeffectcloud.setFixedColor(0X77D60E);
-            areaeffectcloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED.get(), 9600, this.getCriticality()));
+            areaeffectcloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 9600, this.getCriticality()));
             areaeffectcloud.setRadius(8.0F);
             areaeffectcloud.setDuration(12000);
             areaeffectcloud.setWaitTime(3);

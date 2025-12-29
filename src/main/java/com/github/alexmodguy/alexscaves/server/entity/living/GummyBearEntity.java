@@ -115,19 +115,19 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         super(entityType, level);
     }
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(GUMMY_COLOR, GummyColors.RED);
-        this.entityData.define(DANCING, false);
-        this.entityData.define(SITTING, false);
-        this.entityData.define(STANDING, false);
-        this.entityData.define(SLEEPING, false);
-        this.entityData.define(DIGESTING, false);
-        this.entityData.define(STOMACH_RED, 0.0F);
-        this.entityData.define(STOMACH_GREEN, 0.0F);
-        this.entityData.define(STOMACH_BLUE, 0.0F);
-        this.entityData.define(HELD_MOB_ID, -1);
-        this.entityData.define(POSSESSOR_LICOWITCH_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(GUMMY_COLOR, GummyColors.RED);
+        builder.define(DANCING, false);
+        builder.define(SITTING, false);
+        builder.define(STANDING, false);
+        builder.define(SLEEPING, false);
+        builder.define(DIGESTING, false);
+        builder.define(STOMACH_RED, 0.0F);
+        builder.define(STOMACH_GREEN, 0.0F);
+        builder.define(STOMACH_BLUE, 0.0F);
+        builder.define(HELD_MOB_ID, -1);
+        builder.define(POSSESSOR_LICOWITCH_ID, -1);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

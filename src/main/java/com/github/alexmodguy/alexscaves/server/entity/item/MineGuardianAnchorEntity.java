@@ -37,9 +37,9 @@ public class MineGuardianAnchorEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(GUARDIAN_UUID, Optional.empty());
-        this.entityData.define(GUARDIAN_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(GUARDIAN_UUID, Optional.empty());
+        builder.define(GUARDIAN_ID, -1);
     }
 
 

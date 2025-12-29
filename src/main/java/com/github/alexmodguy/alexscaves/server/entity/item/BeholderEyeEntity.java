@@ -23,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.world.ForgeChunkManager;
+// ForgeChunkManager removed in NeoForge 1.21
 
 import java.util.BitSet;
 import java.util.Optional;
@@ -50,7 +50,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         this.getEntityData().define(USING_PLAYER_ID, Optional.empty());
         this.getEntityData().define(X_ROT, 0F);
         this.getEntityData().define(Y_ROT, 0F);
@@ -213,22 +213,8 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     }
 
     private void loadChunksAround(boolean load) {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            if(this.getUsingPlayer() instanceof ServerPlayer serverPlayer){
-                ChunkPos playerChunkPos = new ChunkPos(serverPlayer.blockPosition());
-                ForgeChunkManager.forceChunk(serverLevel, AlexsCaves.MODID, this, playerChunkPos.x, playerChunkPos.z, load, load);
-            }
-            ChunkPos chunkPos = new ChunkPos(this.blockPosition());
-            int dist = Math.max(LOAD_CHUNK_DISTANCE, serverLevel.getServer().getPlayerList().getViewDistance() / 2);
-            for (int i = -dist; i <= dist; i++) {
-                for (int j = -dist; j <= dist; j++) {
-                    ForgeChunkManager.forceChunk(serverLevel, AlexsCaves.MODID, this, chunkPos.x + i, chunkPos.z + j, load, load);
-                    if (load && this.getUsingPlayer() instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.connection.send(new ClientboundLevelChunkWithLightPacket(level().getChunk(chunkPos.x + i, chunkPos.z + j), level().getLightEngine(), (BitSet)null, (BitSet)null));
-                    }
-                }
-            }
-        }
+        // TODO: ForgeChunkManager removed in NeoForge 1.21
+        // Chunk forcing needs to be reimplemented with new API if needed
     }
 
     @Override

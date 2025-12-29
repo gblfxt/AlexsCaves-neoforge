@@ -91,13 +91,13 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(SWIMMING, false);
-        this.entityData.define(SUMMONED, false);
-        this.entityData.define(SUMMON_TIME, 0);
-        this.entityData.define(SOUNDS_ANGRY, false);
-        this.entityData.define(ALTAR_POS, Optional.empty());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SWIMMING, false);
+        builder.define(SUMMONED, false);
+        builder.define(SUMMON_TIME, 0);
+        builder.define(SOUNDS_ANGRY, false);
+        builder.define(ALTAR_POS, Optional.empty());
     }
 
     public boolean canBreatheUnderwater() {

@@ -119,7 +119,7 @@ public class StunStarParticle extends AbstractTrailParticle {
             Vec3 orbit = getOrbitPos();
             this.setPos(orbit.x, orbit.y, orbit.z);
             Entity entity = level.getEntity(entityId);
-            if (entity instanceof LivingEntity living && !living.hasEffect(ACEffectRegistry.STUNNED.get())) {
+            if (entity instanceof LivingEntity living && !living.hasEffect(ACEffectRegistry.STUNNED)) {
                 this.remove();
             }
         }

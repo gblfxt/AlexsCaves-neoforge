@@ -96,14 +96,14 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(RUNNING, false);
-        this.entityData.define(LEAPING, false);
-        this.entityData.define(SONIC_CHARGE, false);
-        this.entityData.define(DARKNESS_TIME, 0);
-        this.entityData.define(SONAR_ID, -1);
-        this.entityData.define(HELD_MOB_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(RUNNING, false);
+        builder.define(LEAPING, false);
+        builder.define(SONIC_CHARGE, false);
+        builder.define(DARKNESS_TIME, 0);
+        builder.define(SONAR_ID, -1);
+        builder.define(HELD_MOB_ID, -1);
     }
 
     protected void registerGoals() {

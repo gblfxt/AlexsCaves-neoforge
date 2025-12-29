@@ -80,12 +80,12 @@ public class QuarrySmasherEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(QUARRY_POS, Optional.empty());
-        this.entityData.define(TARGET_POS, Optional.empty());
-        this.entityData.define(INACTIVE, true);
-        this.entityData.define(SLAMMING, false);
-        this.entityData.define(PULLING_ITEMS_FOR, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(QUARRY_POS, Optional.empty());
+        builder.define(TARGET_POS, Optional.empty());
+        builder.define(INACTIVE, true);
+        builder.define(SLAMMING, false);
+        builder.define(PULLING_ITEMS_FOR, 0);
     }
 
     @Override

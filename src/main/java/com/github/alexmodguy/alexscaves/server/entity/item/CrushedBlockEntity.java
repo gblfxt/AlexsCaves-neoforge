@@ -23,10 +23,10 @@ public class CrushedBlockEntity  extends AbstractMovingBlockEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(CRUSH_PROGRESS, 0F);
-        this.entityData.define(DROP_CHANCE, 1.0F);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(CRUSH_PROGRESS, 0F);
+        builder.define(DROP_CHANCE, 1.0F);
     }
 
     public void readAdditionalSaveData(CompoundTag compound) {

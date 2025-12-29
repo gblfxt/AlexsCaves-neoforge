@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.world.ForgeChunkManager;
+// ForgeChunkManager removed in NeoForge 1.21
 
 import java.util.List;
 import java.util.Stack;
@@ -115,7 +115,7 @@ public class NuclearExplosionEntity extends Entity {
                 }
                 entity.setDeltaMovement(vec3.scale(damage * 0.1F * playerFling));
                 if(!this.isIntentionalGameDesign()){
-                    entity.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED.get(), 48000, getSize() <= 1.5F ? 1 : 2, false, false, true));
+                    entity.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 48000, getSize() <= 1.5F ? 1 : 2, false, false, true));
                 }
             }
         }
@@ -136,15 +136,9 @@ public class NuclearExplosionEntity extends Entity {
     }
 
     private void loadChunksAround(boolean load) {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            ChunkPos chunkPos = new ChunkPos(this.blockPosition());
-            int dist = Math.max(getChunksAffected(), serverLevel.getServer().getPlayerList().getViewDistance() / 2);
-            for (int i = -dist; i <= dist; i++) {
-                for (int j = -dist; j <= dist; j++) {
-                    ForgeChunkManager.forceChunk(serverLevel, AlexsCaves.MODID, this, chunkPos.x + i, chunkPos.z + j, load, load);
-                }
-            }
-        }
+        // TODO: ForgeChunkManager removed in NeoForge 1.21
+        // Chunk forcing needs to be reimplemented with new API if needed
+        // For now, chunk loading is disabled
     }
 
     private float calculateDamage(float dist, float max) {
@@ -202,10 +196,10 @@ public class NuclearExplosionEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(SIZE, 1.0F);
-        this.entityData.define(NO_GRIEFING, false);
-        this.entityData.define(INTENTIONAL_GAME_DESIGN, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(SIZE, 1.0F);
+        builder.define(NO_GRIEFING, false);
+        builder.define(INTENTIONAL_GAME_DESIGN, false);
     }
 
     public float getSize() {

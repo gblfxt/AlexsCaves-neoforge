@@ -73,10 +73,10 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this)));
     }
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(FROM_BUCKET, false);
-        this.entityData.define(GUMMY_COLOR, GummyColors.RED);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FROM_BUCKET, false);
+        builder.define(GUMMY_COLOR, GummyColors.RED);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

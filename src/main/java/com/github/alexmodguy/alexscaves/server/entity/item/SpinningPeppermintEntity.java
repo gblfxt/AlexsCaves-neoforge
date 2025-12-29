@@ -59,14 +59,14 @@ public class SpinningPeppermintEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(SPIN_AROUND, Optional.empty());
-        this.entityData.define(SPIN_RADIUS, 1.0F);
-        this.entityData.define(SPIN_SPEED, 1.0F);
-        this.entityData.define(START_ANGLE, 0.0F);
-        this.entityData.define(STRAIGHT, false);
-        this.entityData.define(LIFESPAN, 200);
-        this.entityData.define(SEEKING_ENTITY, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(SPIN_AROUND, Optional.empty());
+        builder.define(SPIN_RADIUS, 1.0F);
+        builder.define(SPIN_SPEED, 1.0F);
+        builder.define(START_ANGLE, 0.0F);
+        builder.define(STRAIGHT, false);
+        builder.define(LIFESPAN, 200);
+        builder.define(SEEKING_ENTITY, -1);
     }
 
     public void setOwner(@javax.annotation.Nullable LivingEntity living) {

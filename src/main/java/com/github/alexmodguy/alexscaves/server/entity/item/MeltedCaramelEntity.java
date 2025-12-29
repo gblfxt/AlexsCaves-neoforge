@@ -1,4 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.entity.item;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.CaramelCubeEntity;
@@ -29,7 +30,7 @@ public class MeltedCaramelEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
 
     }
 

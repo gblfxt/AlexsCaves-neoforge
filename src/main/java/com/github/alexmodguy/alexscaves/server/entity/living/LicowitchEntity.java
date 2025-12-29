@@ -142,14 +142,14 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(CROSSED_ARMS, true);
-        this.entityData.define(POSSESSED_UUID_0, Optional.empty());
-        this.entityData.define(POSSESSED_UUID_1, Optional.empty());
-        this.entityData.define(POSSESSED_UUID_2, Optional.empty());
-        this.entityData.define(CRUCIBLE_POS, Optional.empty());
-        this.entityData.define(TELEPORTING_TO_POS, Optional.empty());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(CROSSED_ARMS, true);
+        builder.define(POSSESSED_UUID_0, Optional.empty());
+        builder.define(POSSESSED_UUID_1, Optional.empty());
+        builder.define(POSSESSED_UUID_2, Optional.empty());
+        builder.define(CRUCIBLE_POS, Optional.empty());
+        builder.define(TELEPORTING_TO_POS, Optional.empty());
     }
 
     public float getArmsUncrossedProgress(float partialTicks) {
