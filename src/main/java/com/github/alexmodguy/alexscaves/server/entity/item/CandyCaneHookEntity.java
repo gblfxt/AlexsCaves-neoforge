@@ -33,8 +33,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -100,16 +98,6 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         if(itemstack.getEnchantmentLevel(ACEnchantmentRegistry.STRAIGHT_HOOK.get()) > 0){
             this.entityData.set(RESISTS_GRAVITY, true);
         }
-    }
-
-    public CandyCaneHookEntity(PlayMessages.SpawnEntity spawnEntity, Level world) {
-        this(ACEntityRegistry.CANDY_CANE_HOOK.get(), world);
-        this.setInvulnerable(true);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
     }
 
     @Override

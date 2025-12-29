@@ -169,9 +169,6 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
-    public MobType getMobType() {
-        return MobType.UNDEAD;
-    }
 
     @Override
     public int getAnimationTick() {

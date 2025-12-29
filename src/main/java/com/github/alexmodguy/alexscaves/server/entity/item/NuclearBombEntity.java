@@ -28,9 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.stream.Stream;
 
@@ -44,11 +42,6 @@ public class NuclearBombEntity extends Entity {
         super(entityType, level);
     }
 
-    public NuclearBombEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.NUCLEAR_BOMB.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
-    }
-
     public NuclearBombEntity(Level level, double x, double y, double z) {
         this(ACEntityRegistry.NUCLEAR_BOMB.get(), level);
         this.setPos(x, y, z);
@@ -57,11 +50,6 @@ public class NuclearBombEntity extends Entity {
         this.xo = x;
         this.yo = y;
         this.zo = z;
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void tick() {

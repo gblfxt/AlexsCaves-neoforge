@@ -18,13 +18,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.List;
 
 public class SmoothLimestoneBlock extends Block {
 
-    private static final List<RegistryObject<Block>> RANDOM_CAVE_PAINTINGS = Util.make(Lists.newArrayList(), (list) -> {
+    private static final List<DeferredHolder<Block, Block>> RANDOM_CAVE_PAINTINGS = Util.make(Lists.newArrayList(), (list) -> {
         list.add(ACBlockRegistry.CAVE_PAINTING_AMBERSOL);
         list.add(ACBlockRegistry.CAVE_PAINTING_DARK);
         list.add(ACBlockRegistry.CAVE_PAINTING_FOOTPRINT);

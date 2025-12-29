@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -38,7 +38,7 @@ public class DinosaurEggBlock extends Block {
 
     private final VoxelShape voxelShape;
 
-    private final RegistryObject<EntityType> births;
+    private final DeferredHolder<EntityType, EntityType> births;
 
     public DinosaurEggBlock(Properties properties, RegistryObject births, VoxelShape voxelShape) {
         super(properties);
@@ -162,7 +162,7 @@ public class DinosaurEggBlock extends Block {
             if (!(trampler instanceof LivingEntity)) {
                 return false;
             } else {
-                return trampler instanceof Player || net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(worldIn, trampler);
+                return trampler instanceof Player || net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(worldIn, trampler);
             }
         } else {
             return false;

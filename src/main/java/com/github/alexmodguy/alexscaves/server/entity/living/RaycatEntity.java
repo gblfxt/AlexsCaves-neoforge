@@ -102,9 +102,6 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.3D).add(Attributes.MAX_HEALTH, 24.0D).add(Attributes.ATTACK_DAMAGE, 1.0D);
     }
 
-    public MobType getMobType() {
-        return MobType.UNDEAD;
-    }
 
     public boolean isFood(ItemStack itemStack) {
         return itemStack.is(ACItemRegistry.RADGILL.get());

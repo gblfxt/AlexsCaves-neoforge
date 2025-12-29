@@ -11,7 +11,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraftforge.network.PlayMessages;
 
 public class FallingTreeBlockEntity extends AbstractMovingBlockEntity {
 
@@ -23,11 +22,6 @@ public class FallingTreeBlockEntity extends AbstractMovingBlockEntity {
 
     public FallingTreeBlockEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
-    }
-
-    public FallingTreeBlockEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.FALLING_TREE_BLOCK.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
     }
 
     @Override

@@ -33,9 +33,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nonnull;
 import java.util.EnumSet;
@@ -70,7 +70,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
         tail5Part = new GossamerWormPartEntity(this, tail4Part, 0.6F, 0.5F);
         allParts = new GossamerWormPartEntity[]{tail1Part, tail2Part, tail3Part, tail4Part, tail5Part};
         this.moveControl = new VerticalSwimmingMoveControl(this, 0.8F, 4);
-        this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+        this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.fakeYRot = getYRot();
     }
 

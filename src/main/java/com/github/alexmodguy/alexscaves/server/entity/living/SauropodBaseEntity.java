@@ -34,10 +34,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,9 +103,9 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
 
     public SauropodBaseEntity(EntityType entityType, Level level) {
         super(entityType, level);
-        this.setPathfindingMalus(BlockPathTypes.LAVA, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.LAVA, 0.0F);
+        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
         this.moveControl = new SauropodMoveHelper();
         this.neckPart1 = new SauropodPartEntity(this, this, 3F, 3F);
         this.neckPart2 = new SauropodPartEntity(this, neckPart1, 2F, 2F);
@@ -320,7 +320,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         }
         int feetY = this.blockPosition().getY() - (int)lowestFoot;
         BlockPos center = new BlockPos(ringStartX, feetY, ringStartZ);
-        if(net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this) || this.isVehicle() && this.getControllingPassenger() instanceof Player){
+        if(net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(this.level(), this) || this.isVehicle() && this.getControllingPassenger() instanceof Player){
             for (int y = 0; y <= STOMP_CRUSH_HEIGHT; y++) {
                 List<MovingBlockData> dataPerYLevel = new ArrayList<>();
                 int currentBlocksInChunk = 0;

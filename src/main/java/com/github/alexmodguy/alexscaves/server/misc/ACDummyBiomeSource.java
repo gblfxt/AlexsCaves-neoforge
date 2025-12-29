@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.misc;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
@@ -7,7 +8,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ public class ACDummyBiomeSource extends BiomeSource {
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
         List<Holder<Biome>> biomes = new ArrayList<>();
-        for(Biome biome : ForgeRegistries.BIOMES.getValues()){
+        for(Biome biome : BuiltInRegistries.BIOME.stream().toList()){
             biomes.add(Holder.direct(biome));
         }
         return biomes.stream();

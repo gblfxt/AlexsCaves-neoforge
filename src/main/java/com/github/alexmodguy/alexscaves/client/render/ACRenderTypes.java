@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.ForgeRenderTypes;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 
 
 public class ACRenderTypes extends RenderType {
@@ -243,7 +243,7 @@ public class ACRenderTypes extends RenderType {
                     .setOverlayState(OVERLAY)
                     .createCompositeState(true));
         }else{
-            return ForgeRenderTypes.getUnlitTranslucent(locationIn);
+            return NeoForgeRenderTypes.getUnlitTranslucent(locationIn);
         }
 
     }

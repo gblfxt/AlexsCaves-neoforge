@@ -32,9 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.world.ForgeChunkManager;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import net.neoforged.neoforge.common.world.ForgeChunkManager;
 
 import java.util.List;
 import java.util.Stack;
@@ -52,16 +50,6 @@ public class NuclearExplosionEntity extends Entity {
 
     public NuclearExplosionEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
-    }
-
-    public NuclearExplosionEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.NUCLEAR_EXPLOSION.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void tick() {

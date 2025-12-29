@@ -18,17 +18,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 public class ThrownIceCreamScoopEntity extends ThrowableItemProjectile {
 
     public ThrownIceCreamScoopEntity(EntityType entityType, Level level) {
         super(entityType, level);
-    }
-
-    public ThrownIceCreamScoopEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.THROWN_ICE_CREAM_SCOOP.get(), level);
     }
 
     public ThrownIceCreamScoopEntity(Level level, LivingEntity thrower) {
@@ -37,11 +31,6 @@ public class ThrownIceCreamScoopEntity extends ThrowableItemProjectile {
 
     public ThrownIceCreamScoopEntity(Level level, double x, double y, double z) {
         super(ACEntityRegistry.THROWN_ICE_CREAM_SCOOP.get(), x, y, z, level);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void handleEntityEvent(byte message) {

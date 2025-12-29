@@ -13,7 +13,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.network.PlayMessages;
 
 public class DarkArrowEntity extends AbstractArrow {
 
@@ -35,11 +34,6 @@ public class DarkArrowEntity extends AbstractArrow {
 
     public DarkArrowEntity(Level level, double x, double y, double z) {
         super(ACEntityRegistry.DARK_ARROW.get(), x, y, z, level);
-    }
-
-    public DarkArrowEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.DARK_ARROW.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
     }
 
     @Override

@@ -29,11 +29,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.fluids.FluidType;
 
 public class SubmarineEntity extends Entity implements KeybindUsingMount {
     private static final EntityDataAccessor<Float> RIGHT_PROPELLER_ROT = SynchedEntityData.defineId(SubmarineEntity.class, EntityDataSerializers.FLOAT);
@@ -75,15 +73,6 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
 
     public SubmarineEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
-    }
-
-    public SubmarineEntity(PlayMessages.SpawnEntity spawnEntity, Level world) {
-        this(ACEntityRegistry.SUBMARINE.get(), world);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     @Override
@@ -434,7 +423,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
             return InteractionResult.PASS;
         } else {
             ItemStack itemStack = player.getItemInHand(hand);
-            if (itemStack.canPerformAction(ToolActions.AXE_SCRAPE) && (this.getOxidizationLevel() > 0 || this.isWaxed())) {
+            if (itemStack.canPerformAction(ItemAbilities.AXE_SCRAPE) && (this.getOxidizationLevel() > 0 || this.isWaxed())) {
                 player.swing(hand);
                 if (!player.isCreative()) {
                     itemStack.hurtAndBreak(1, player, (player1) -> {
@@ -569,7 +558,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     public float getWaterHeight() {
-        return (float) getFluidTypeHeight(ForgeMod.WATER_TYPE.get());
+        return (float) getFluidTypeHeight(NeoForgeMod.WATER_TYPE.get());
     }
 
     @Override

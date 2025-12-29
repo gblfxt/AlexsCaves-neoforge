@@ -16,18 +16,12 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.PlayMessages;
 
 public class AlexsCavesBoatEntity extends Boat implements AlexsCavesBoat {
 
     public AlexsCavesBoatEntity(EntityType type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
-    }
-
-    public AlexsCavesBoatEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.BOAT.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
     }
 
     public AlexsCavesBoatEntity(Level level, double x, double y, double z) {

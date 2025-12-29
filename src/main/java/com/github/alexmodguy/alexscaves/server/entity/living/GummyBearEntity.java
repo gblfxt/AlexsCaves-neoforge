@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.PewenBranchBlock;
@@ -52,7 +53,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -61,7 +63,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 import org.w3c.dom.Attr;
 
@@ -193,7 +194,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         super.readAdditionalSaveData(compound);
         this.setGummyColor(GummyColors.fromOrdinal(compound.getInt("GummyColor")));
         if (compound.contains("DigestingEffect")) {
-            this.digestEffect(ForgeRegistries.POTIONS.getValue(ResourceLocation.parse(compound.getString("DigestingEffect"))));
+            this.digestEffect(BuiltInRegistries.POTION.get(ResourceLocation.parse(compound.getString("DigestingEffect"))));
             this.setDigesting(digestingEffect != null);
             this.jellybeansToMake = compound.getInt("JellyBeansToMake");
         }
@@ -287,16 +288,17 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     }
 
     public boolean digestEffect(Potion potion) {
-        digestingEffect = ForgeRegistries.POTIONS.getKey(potion);
+        digestingEffect = BuiltInRegistries.POTION.getKey(potion);
         updateDigestionColors();
         return true;
 
     }
 
     private void updateDigestionColors() {
-        Potion potion = ForgeRegistries.POTIONS.getValue(digestingEffect);
+        Potion potion = BuiltInRegistries.POTION.get(digestingEffect);
         if (potion != null) {
-            int colorizer = PotionUtils.getColor(potion);
+            // In 1.21, get color from potion effects
+            int colorizer = PotionContents.getColor(potion.getEffects());
             if (colorizer != -1) {
                 float f = (float) (colorizer >> 16 & 255) / 255.0F;
                 float f1 = (float) (colorizer >> 8 & 255) / 255.0F;
@@ -311,14 +313,17 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
 
     public boolean isDigestiblePotion(ItemStack itemStack) {
         if (itemStack.is(Items.POTION)) {
-            Potion potion = PotionUtils.getPotion(itemStack);
-            return !potion.hasInstantEffects() && !potion.getEffects().isEmpty();
+            PotionContents contents = itemStack.get(DataComponents.POTION_CONTENTS);
+            if (contents != null && contents.potion().isPresent()) {
+                Potion potion = contents.potion().get().value();
+                return !potion.hasInstantEffects() && !potion.getEffects().isEmpty();
+            }
         }
         return false;
     }
 
     public ItemStack createJellybean() {
-        Potion potion = ForgeRegistries.POTIONS.getValue(digestingEffect);
+        Potion potion = BuiltInRegistries.POTION.get(digestingEffect);
         return potion == null ? new ItemStack(ACItemRegistry.JELLY_BEAN.get()) : ACEffectRegistry.createJellybean(potion);
     }
 
@@ -648,7 +653,10 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         ItemStack itemstack = player.getItemInHand(hand);
         if (isDigestiblePotion(itemstack) && !this.isDigesting()) {
             this.setDigesting(true);
-            this.digestEffect(PotionUtils.getPotion(itemstack));
+            PotionContents contents = itemstack.get(DataComponents.POTION_CONTENTS);
+            if (contents != null && contents.potion().isPresent()) {
+                this.digestEffect(contents.potion().get().value());
+            }
             this.usePlayerItem(player, hand, itemstack);
             if (!player.getAbilities().instabuild) {
                 player.addItem(new ItemStack(Items.GLASS_BOTTLE));

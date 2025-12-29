@@ -17,8 +17,6 @@ import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 public class MeltedCaramelEntity extends Entity {
 
@@ -30,18 +28,9 @@ public class MeltedCaramelEntity extends Entity {
         super(entityType, level);
     }
 
-    public MeltedCaramelEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.MELTED_CARAMEL.get(), level);
-    }
-
     @Override
     protected void defineSynchedData() {
 
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void tick() {

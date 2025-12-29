@@ -16,17 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 public class CinderBrickEntity extends ThrowableItemProjectile {
 
     public CinderBrickEntity(EntityType entityType, Level level) {
         super(entityType, level);
-    }
-
-    public CinderBrickEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.CINDER_BRICK.get(), level);
     }
 
     public CinderBrickEntity(Level level, LivingEntity thrower) {
@@ -35,11 +29,6 @@ public class CinderBrickEntity extends ThrowableItemProjectile {
 
     public CinderBrickEntity(Level level, double x, double y, double z) {
         super(ACEntityRegistry.CINDER_BRICK.get(), x, y, z, level);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void handleEntityEvent(byte message) {

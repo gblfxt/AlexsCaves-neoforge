@@ -22,8 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 public class DesolateDaggerEntity extends Entity {
 
@@ -52,16 +50,6 @@ public class DesolateDaggerEntity extends Entity {
     public DesolateDaggerEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
         orbitFor = 20 + level.random.nextInt(10);
-    }
-
-    public DesolateDaggerEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.DESOLATE_DAGGER.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     @Override

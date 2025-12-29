@@ -49,7 +49,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 
 public class CorrodentEntity extends Monster implements ICustomCollisions, IAnimatedEntity {
     public static final int LIGHT_THRESHOLD = 7;
@@ -479,12 +479,12 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
 
     static class DiggingNodeEvaluator extends FlyNodeEvaluator {
 
-        protected BlockPathTypes evaluateBlockPathType(BlockGetter level, BlockPos pos, BlockPathTypes typeIn) {
-            BlockPathTypes def = getBlockPathTypeStatic(level, pos.mutable());
-            if (def == BlockPathTypes.LAVA || def == BlockPathTypes.OPEN || def == BlockPathTypes.WATER || def == BlockPathTypes.WATER_BORDER || def == BlockPathTypes.DANGER_OTHER || def == BlockPathTypes.DAMAGE_FIRE || def == BlockPathTypes.DANGER_POWDER_SNOW) {
-                return BlockPathTypes.BLOCKED;
+        protected PathType evaluateBlockPathType(BlockGetter level, BlockPos pos, PathType typeIn) {
+            PathType def = getBlockPathTypeStatic(level, pos.mutable());
+            if (def == PathType.LAVA || def == PathType.OPEN || def == PathType.WATER || def == PathType.WATER_BORDER || def == PathType.DANGER_OTHER || def == PathType.DAMAGE_FIRE || def == PathType.DANGER_POWDER_SNOW) {
+                return PathType.BLOCKED;
             }
-            return isSafeDig(level, pos) && pos.getY() > level.getMinBuildHeight() ? BlockPathTypes.WALKABLE : BlockPathTypes.BLOCKED;
+            return isSafeDig(level, pos) && pos.getY() > level.getMinBuildHeight() ? PathType.WALKABLE : PathType.BLOCKED;
         }
     }
 

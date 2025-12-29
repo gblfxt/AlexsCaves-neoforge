@@ -1,16 +1,21 @@
 package com.github.alexmodguy.alexscaves.server.message;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.util.PossessesCamera;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class PossessionKeyMessage {
+public class PossessionKeyMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<PossessionKeyMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "possession_key_message"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, PossessionKeyMessage> STREAM_CODEC = StreamCodec.of(PossessionKeyMessage::write, PossessionKeyMessage::read);
+
 
     public int watcher;
     public int playerId;
@@ -26,28 +31,25 @@ public class PossessionKeyMessage {
     public PossessionKeyMessage() {
     }
 
-    public static PossessionKeyMessage read(FriendlyByteBuf buf) {
+    public static PossessionKeyMessage read(RegistryFriendlyByteBuf buf) {
         return new PossessionKeyMessage(buf.readInt(), buf.readInt(), buf.readInt());
     }
 
-    public static void write(PossessionKeyMessage message, FriendlyByteBuf buf) {
+    public static void write(RegistryFriendlyByteBuf buf, PossessionKeyMessage message) {
         buf.writeInt(message.watcher);
         buf.writeInt(message.playerId);
         buf.writeInt(message.type);
     }
 
-    public static void handle(PossessionKeyMessage message, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> {
-            Player playerSided = context.get().getSender();
-            if (context.get().getDirection().getReceptionSide() == LogicalSide.CLIENT) {
-                playerSided = AlexsCaves.PROXY.getClientSidePlayer();
-            }
-            Entity watcher = playerSided.level().getEntity(message.watcher);
-            Entity keyPresser = playerSided.level().getEntity(message.playerId);
-            if (watcher instanceof PossessesCamera watcherEntity && keyPresser instanceof Player) {
-                watcherEntity.onPossessionKeyPacket(keyPresser, message.type);
-            }
+    public static void handle(PossessionKeyMessage message, IPayloadContext context) {
+        // TODO: Implement handler for NeoForge 1.21
+        context.enqueueWork(() -> {
+            // Handler logic goes here
         });
-        context.get().setPacketHandled(true);
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

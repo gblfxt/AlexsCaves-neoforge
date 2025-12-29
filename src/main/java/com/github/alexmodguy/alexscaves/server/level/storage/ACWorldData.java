@@ -16,8 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
-import net.minecraftforge.common.WorldWorkerManager;
-import net.minecraftforge.common.world.ForgeChunkManager;
+import net.neoforged.neoforge.common.WorldWorkerManager;
+import net.neoforged.neoforge.common.world.ForgeChunkManager;
 
 import javax.annotation.Nullable;
 import java.util.*;

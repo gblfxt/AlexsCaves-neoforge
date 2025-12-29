@@ -47,7 +47,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -85,8 +85,8 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     protected DeepOneBaseEntity(EntityType entityType, Level level) {
         super(entityType, level);
         this.xpReward = 8;
-        this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.WATER_BORDER, 0.0F);
+        this.setPathfindingMalus(PathType.WATER, 0.0F);
+        this.setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
         switchNavigator(false);
     }
 
@@ -129,9 +129,6 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         return new PathNavigator(worldIn);
     }
 
-    public MobType getMobType() {
-        return MobType.WATER;
-    }
 
     public boolean checkSpawnObstruction(LevelReader levelReader) {
         return levelReader.isUnobstructed(this);

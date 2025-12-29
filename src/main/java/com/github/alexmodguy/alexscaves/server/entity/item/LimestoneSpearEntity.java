@@ -16,8 +16,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 import javax.annotation.Nullable;
 
@@ -34,16 +32,6 @@ public class LimestoneSpearEntity extends AbstractArrow {
 
     public LimestoneSpearEntity(Level level, double x, double y, double z) {
         super(ACEntityRegistry.LIMESTONE_SPEAR.get(), x, y, z, level);
-    }
-
-    public LimestoneSpearEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.LIMESTONE_SPEAR.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     protected ItemStack getPickupItem() {

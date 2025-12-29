@@ -1,15 +1,20 @@
 package com.github.alexmodguy.alexscaves.server.message;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class WorldEventMessage  {
+public class WorldEventMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<WorldEventMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "world_event_message"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, WorldEventMessage> STREAM_CODEC = StreamCodec.of(WorldEventMessage::write, WorldEventMessage::read);
+
 
     public int messageId;
     public int blockX;
@@ -25,28 +30,26 @@ public class WorldEventMessage  {
 
     public WorldEventMessage(){}
 
-    public static WorldEventMessage read(FriendlyByteBuf buf) {
+    public static WorldEventMessage read(RegistryFriendlyByteBuf buf) {
         return new WorldEventMessage(buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt());
     }
 
-    public static void write(WorldEventMessage message, FriendlyByteBuf buf) {
+    public static void write(RegistryFriendlyByteBuf buf, WorldEventMessage message) {
         buf.writeInt(message.messageId);
         buf.writeInt(message.blockX);
         buf.writeInt(message.blockY);
         buf.writeInt(message.blockZ);
     }
 
-    public static void handle(WorldEventMessage message, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> {
-            Player playerSided = context.get().getSender();
-            if (context.get().getDirection().getReceptionSide() == LogicalSide.CLIENT) {
-                playerSided = AlexsCaves.PROXY.getClientSidePlayer();
-            }
-            if(playerSided.level() != null){
-                BlockPos blockPos = new BlockPos(message.blockX, message.blockY, message.blockZ);
-                AlexsCaves.PROXY.playWorldEvent(message.messageId, playerSided.level(), blockPos);
-            }
+    public static void handle(WorldEventMessage message, IPayloadContext context) {
+        // TODO: Implement handler for NeoForge 1.21
+        context.enqueueWork(() -> {
+            // Handler logic goes here
         });
-        context.get().setPacketHandled(true);
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

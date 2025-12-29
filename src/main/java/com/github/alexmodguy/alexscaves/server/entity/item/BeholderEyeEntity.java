@@ -23,9 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.world.ForgeChunkManager;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
+import net.neoforged.neoforge.common.world.ForgeChunkManager;
 
 import java.util.BitSet;
 import java.util.Optional;
@@ -49,10 +47,6 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
 
     public BeholderEyeEntity(EntityType entityType, Level level) {
         super(entityType, level);
-    }
-
-    public BeholderEyeEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.BEHOLDER_EYE.get(), level);
     }
 
     @Override
@@ -209,11 +203,6 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
 
     public void setEyeXRot(float f) {
         this.entityData.set(X_ROT, f);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void onPossessionKeyPacket(Entity keyPresser, int type) {

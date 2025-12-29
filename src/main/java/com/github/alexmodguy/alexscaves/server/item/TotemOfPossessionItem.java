@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.TotemExplosion;
@@ -31,7 +32,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -176,7 +176,7 @@ public class TotemOfPossessionItem extends Item implements Vanishable, UpdatesSt
                                     CompoundTag tag = stack.getOrCreateTag();
                                     tag.putUUID("BoundEntityUUID", target.getUUID());
                                     CompoundTag entityTag = target.serializeNBT();
-                                    entityTag.putString("id", ForgeRegistries.ENTITY_TYPES.getKey(target.getType()).toString());
+                                    entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
                                     tag.put("BoundEntityTag", entityTag);
                                     user.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
                                     if (level instanceof ServerLevel serverLevel && user instanceof Player player) {
@@ -290,7 +290,7 @@ public class TotemOfPossessionItem extends Item implements Vanishable, UpdatesSt
             CompoundTag tag = stack.getOrCreateTag();
             tag.putUUID("BoundEntityUUID", hurtMob.getUUID());
             CompoundTag entityTag = hurtMob.serializeNBT();
-            entityTag.putString("id", ForgeRegistries.ENTITY_TYPES.getKey(hurtMob.getType()).toString());
+            entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(hurtMob.getType()).toString());
             tag.put("BoundEntityTag", entityTag);
             livingEntity1.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
         }

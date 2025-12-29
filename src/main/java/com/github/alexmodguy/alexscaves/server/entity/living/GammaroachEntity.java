@@ -154,9 +154,6 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
-    public MobType getMobType() {
-        return MobType.ARTHROPOD;
-    }
 
     @Override
     public int getAnimationTick() {

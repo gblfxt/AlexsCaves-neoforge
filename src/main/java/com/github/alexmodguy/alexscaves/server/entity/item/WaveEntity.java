@@ -20,8 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -64,10 +62,6 @@ public class WaveEntity extends Entity {
         this.setOwner(shooter);
     }
 
-    public WaveEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.WAVE.get(), level);
-    }
-
     public void setOwner(@Nullable LivingEntity living) {
         this.owner = living;
         this.ownerUUID = living == null ? null : living.getUUID();
@@ -94,11 +88,6 @@ public class WaveEntity extends Entity {
         this.getEntityData().define(Y_ROT, 0F);
         this.getEntityData().define(WAVE_SCALE, 1F);
 
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public float getSlamAmount(float partialTicks) {

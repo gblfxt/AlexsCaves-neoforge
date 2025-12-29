@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.client.ForgeRenderTypes;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 
 public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -84,7 +84,7 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
                 entityIn.yRotO = 0;
                 if (render instanceof LivingEntityRenderer<?, ?> renderer && renderer.getModel() != null) {
                     EntityModel model = renderer.getModel();
-                    VertexConsumer ivertexbuilder = bufferIn.getBuffer(ForgeRenderTypes.getUnlitTranslucent(render.getTextureLocation(entityIn)));
+                    VertexConsumer ivertexbuilder = bufferIn.getBuffer(NeoForgeRenderTypes.getUnlitTranslucent(render.getTextureLocation(entityIn)));
                     matrixStack.pushPose();
                     boolean shouldSit = entityIn.isPassenger() && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
                     model.young = living.isBaby();

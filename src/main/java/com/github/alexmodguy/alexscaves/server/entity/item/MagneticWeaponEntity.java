@@ -39,8 +39,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
@@ -69,16 +67,6 @@ public class MagneticWeaponEntity extends Entity {
 
     public MagneticWeaponEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
-    }
-
-    public MagneticWeaponEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.MAGNETIC_WEAPON.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     @Override
@@ -216,7 +204,7 @@ public class MagneticWeaponEntity extends Entity {
                             int fortuneLevel = itemStack.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE);
                             int silkTouchLevel = itemStack.getEnchantmentLevel(Enchantments.SILK_TOUCH);
                             int exp = miningState.getExpDrop(level(), level().random, miningBlock, fortuneLevel, silkTouchLevel);
-                            net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(player, itemStack, InteractionHand.MAIN_HAND);
+                            net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(player, itemStack, InteractionHand.MAIN_HAND);
                             boolean flag;
                             if (miningState.getBlock() instanceof ShulkerBoxBlock) {
                                 flag = level().destroyBlock(miningBlock, true);
@@ -332,7 +320,7 @@ public class MagneticWeaponEntity extends Entity {
             f /= 5.0F;
         }
 
-        f = net.minecraftforge.event.ForgeEventFactory.getBreakSpeed(player, state, f, pos);
+        f = net.neoforged.neoforge.event.EventHooks.getBreakSpeed(player, state, f, pos);
         return f;
     }
 

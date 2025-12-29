@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Map;
 
@@ -35,7 +35,7 @@ public class AcidBlock extends LiquidBlock {
 
     private static Map<Block, Block> CORRODES_INTERACTIONS;
 
-    public AcidBlock(RegistryObject<FlowingFluid> flowingFluid, BlockBehaviour.Properties properties) {
+    public AcidBlock(DeferredHolder<Fluid, FlowingFluid> flowingFluid, BlockBehaviour.Properties properties) {
         super(flowingFluid, properties);
     }
 

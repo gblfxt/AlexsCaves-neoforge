@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.MagneticWeaponEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
@@ -38,7 +39,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
@@ -237,7 +237,7 @@ public class TeletorEntity extends Monster {
 
     public ItemStack createItemStack(RandomSource random) {
         if (HELD_ITEM_POSSIBILITIES == null || HELD_ITEM_POSSIBILITIES.isEmpty()) {
-            HELD_ITEM_POSSIBILITIES = ForgeRegistries.ITEMS.getValues().stream().filter(item -> item.builtInRegistryHolder().is(ACTagRegistry.TELETOR_SPAWNS_WITH)).collect(ImmutableList.toImmutableList());
+            HELD_ITEM_POSSIBILITIES = BuiltInRegistries.ITEM.stream().toList().stream().filter(item -> item.builtInRegistryHolder().is(ACTagRegistry.TELETOR_SPAWNS_WITH)).collect(ImmutableList.toImmutableList());
         }
         if (HELD_ITEM_POSSIBILITIES.size() <= 0 || random.nextFloat() < 0.3F) {
             return new ItemStack(Items.IRON_SWORD);

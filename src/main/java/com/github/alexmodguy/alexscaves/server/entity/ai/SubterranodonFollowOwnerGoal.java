@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
 import java.util.EnumSet;
@@ -81,8 +81,8 @@ public class SubterranodonFollowOwnerGoal extends Goal {
      */
     public void start() {
         this.timeToRecalcPath = 0;
-        this.oldWaterCost = this.subterranodon.getPathfindingMalus(BlockPathTypes.WATER);
-        this.subterranodon.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+        this.oldWaterCost = this.subterranodon.getPathfindingMalus(PathType.WATER);
+        this.subterranodon.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
     /**
@@ -91,7 +91,7 @@ public class SubterranodonFollowOwnerGoal extends Goal {
     public void stop() {
         this.owner = null;
         this.navigator.stop();
-        this.subterranodon.setPathfindingMalus(BlockPathTypes.WATER, this.oldWaterCost);
+        this.subterranodon.setPathfindingMalus(PathType.WATER, this.oldWaterCost);
     }
 
     /**
@@ -153,8 +153,8 @@ public class SubterranodonFollowOwnerGoal extends Goal {
             BlockPos blockpos = pos.subtract(this.subterranodon.blockPosition());
             return this.world.noCollision(this.subterranodon, this.subterranodon.getBoundingBox().move(blockpos));
         }
-        BlockPathTypes pathnodetype = WalkNodeEvaluator.getBlockPathTypeStatic(this.world, pos.mutable());
-        if (pathnodetype != BlockPathTypes.WALKABLE) {
+        PathType pathnodetype = WalkNodeEvaluator.getBlockPathTypeStatic(this.world, pos.mutable());
+        if (pathnodetype != PathType.WALKABLE) {
             return false;
         } else {
             BlockState blockstate = this.world.getBlockState(pos.below());

@@ -35,8 +35,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -78,15 +76,6 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
         if(ACLoadedMods.isEntityCullingLoaded()){
             this.noCulling = true;
         }
-    }
-
-    public GumWormSegmentEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.GUM_WORM_SEGMENT.get(), level);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     @Override

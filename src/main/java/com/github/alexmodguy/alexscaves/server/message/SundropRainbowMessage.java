@@ -1,17 +1,22 @@
 package com.github.alexmodguy.alexscaves.server.message;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class SundropRainbowMessage {
+public class SundropRainbowMessage implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<SundropRainbowMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "sundrop_rainbow_message"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, SundropRainbowMessage> STREAM_CODEC = StreamCodec.of(SundropRainbowMessage::write, SundropRainbowMessage::read);
+
 
     public int fromX;
     public int fromY;
@@ -31,11 +36,11 @@ public class SundropRainbowMessage {
 
     public SundropRainbowMessage(){}
 
-    public static SundropRainbowMessage read(FriendlyByteBuf buf) {
+    public static SundropRainbowMessage read(RegistryFriendlyByteBuf buf) {
         return new SundropRainbowMessage(buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt());
     }
 
-    public static void write(SundropRainbowMessage message, FriendlyByteBuf buf) {
+    public static void write(RegistryFriendlyByteBuf buf, SundropRainbowMessage message) {
         buf.writeInt(message.fromX);
         buf.writeInt(message.fromY);
         buf.writeInt(message.fromZ);
@@ -44,20 +49,15 @@ public class SundropRainbowMessage {
         buf.writeInt(message.toZ);
     }
 
-    public static void handle(SundropRainbowMessage message, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> {
-            Player playerSided = context.get().getSender();
-            if (context.get().getDirection().getReceptionSide() == LogicalSide.CLIENT) {
-                playerSided = AlexsCaves.PROXY.getClientSidePlayer();
-            }
-            if(playerSided.level() != null){
-                BlockPos blockPos1 = new BlockPos(message.fromX, message.fromY, message.fromZ);
-                BlockPos blockPos2 = new BlockPos(message.toX, message.toY, message.toZ);
-                if(playerSided.level().hasChunkAt(blockPos1) && playerSided.level().getBlockState(blockPos1).is(ACBlockRegistry.SUNDROP.get())){
-                    playerSided.level().addAlwaysVisibleParticle(ACParticleRegistry.RAINBOW.get(), true, blockPos1.getX() + 0.5F, blockPos1.getY() + 0.5F, blockPos1.getZ() + 0.5F, blockPos2.getX() + 0.5F, blockPos2.getY() + 0.5F, blockPos2.getZ() + 0.5F);
-                }
-            }
+    public static void handle(SundropRainbowMessage message, IPayloadContext context) {
+        // TODO: Implement handler for NeoForge 1.21
+        context.enqueueWork(() -> {
+            // Handler logic goes here
         });
-        context.get().setPacketHandled(true);
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

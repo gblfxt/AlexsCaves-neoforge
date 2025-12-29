@@ -21,8 +21,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 public class InkBombEntity extends ThrowableItemProjectile {
 
@@ -30,10 +28,6 @@ public class InkBombEntity extends ThrowableItemProjectile {
 
     public InkBombEntity(EntityType entityType, Level level) {
         super(entityType, level);
-    }
-
-    public InkBombEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.INK_BOMB.get(), level);
     }
 
     public InkBombEntity(Level level, LivingEntity thrower) {
@@ -59,11 +53,6 @@ public class InkBombEntity extends ThrowableItemProjectile {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("GlowingBomb", this.isGlowingBomb());
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void handleEntityEvent(byte message) {

@@ -1,17 +1,17 @@
 package com.github.alexmodguy.alexscaves.server.level.carver;
 
+import net.minecraft.core.registries.Registries;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.world.level.levelgen.carver.CaveCarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ACCarverRegistry {
 
-    public static final DeferredRegister<WorldCarver<?>> DEF_REG = DeferredRegister.create(ForgeRegistries.WORLD_CARVERS, AlexsCaves.MODID);
+    public static final DeferredRegister<WorldCarver<?>> DEF_REG = DeferredRegister.create(Registries.CARVER, AlexsCaves.MODID);
 
     //Unused for now.
-    public static RegistryObject<WaterBubbleCarver> WATER_BUBBLE_CARVER = DEF_REG.register("water_bubble_carver", () -> new WaterBubbleCarver(CaveCarverConfiguration.CODEC));
+    public static DeferredHolder<WaterBubbleCarver, WaterBubbleCarver> WATER_BUBBLE_CARVER = DEF_REG.register("water_bubble_carver", () -> new WaterBubbleCarver(CaveCarverConfiguration.CODEC));
 
 }

@@ -1,14 +1,19 @@
 package com.github.alexmodguy.alexscaves.server.message;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 
-public class UpdateBossEruptionStatus  {
+public class UpdateBossEruptionStatus implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<UpdateBossEruptionStatus> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "update_boss_eruption_status"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, UpdateBossEruptionStatus> STREAM_CODEC = StreamCodec.of(UpdateBossEruptionStatus::write, UpdateBossEruptionStatus::read);
+
 
     private int entityId;
     private boolean erupting;
@@ -19,24 +24,25 @@ public class UpdateBossEruptionStatus  {
     }
 
 
-    public static UpdateBossEruptionStatus read(FriendlyByteBuf buf) {
+    public static UpdateBossEruptionStatus read(RegistryFriendlyByteBuf buf) {
         return new UpdateBossEruptionStatus(buf.readInt(), buf.readBoolean());
     }
 
-    public static void write(UpdateBossEruptionStatus message, FriendlyByteBuf buf) {
+    public static void write(RegistryFriendlyByteBuf buf, UpdateBossEruptionStatus message) {
         buf.writeInt(message.entityId);
         buf.writeBoolean(message.erupting);
     }
 
-    public static void handle(UpdateBossEruptionStatus message, Supplier<NetworkEvent.Context> context) {
-        context.get().setPacketHandled(true);
-        Player playerSided = context.get().getSender();
-        if (context.get().getDirection().getReceptionSide() == LogicalSide.CLIENT) {
-            playerSided = AlexsCaves.PROXY.getClientSidePlayer();
-        }
-        if(playerSided != null){
-            AlexsCaves.PROXY.setPrimordialBossActive(playerSided.level(), message.entityId, message.erupting);
-        }
+    public static void handle(UpdateBossEruptionStatus message, IPayloadContext context) {
+        // TODO: Implement handler for NeoForge 1.21
+        context.enqueueWork(() -> {
+            // Handler logic goes here
+        });
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
 }

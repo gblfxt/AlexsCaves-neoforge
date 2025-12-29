@@ -23,8 +23,6 @@ import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,10 +63,6 @@ public class GumballEntity extends ThrowableProjectile {
             this.setOwner(shooter);
         }
 
-        public GumballEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-            this(ACEntityRegistry.GUMBALL.get(), level);
-        }
-
     @Override
     protected void defineSynchedData() {
         this.entityData.define(MAXIMUM_BOUNCES, 5);
@@ -78,11 +72,6 @@ public class GumballEntity extends ThrowableProjectile {
         this.entityData.define(TARGETS_ON_BOUNCE, false);
         this.entityData.define(SPLITS_ON_HIT, false);
         this.entityData.define(EXPLOSIVE, false);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     @Override

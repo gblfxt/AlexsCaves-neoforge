@@ -164,7 +164,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
                 WatcherEntity watcherEntity = this.convertTo(ACEntityRegistry.WATCHER.get(), true);
                 this.playSound(ACSoundRegistry.WATCHER_SPAWN.get(), 8.0F, 1.0F);
                 if (watcherEntity != null) {
-                    net.minecraftforge.event.ForgeEventFactory.onLivingConvert(this, watcherEntity);
+                    net.neoforged.neoforge.event.EventHooks.onLivingConvert(this, watcherEntity);
                     watcherEntity.stopRiding();
                 }
             }
@@ -255,9 +255,6 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
         this.walkAnimation.update(f2, 0.4F);
     }
 
-    public MobType getMobType() {
-        return MobType.ARTHROPOD;
-    }
 
     @Override
     protected void dropFromLootTable(DamageSource damageSource, boolean idk) {

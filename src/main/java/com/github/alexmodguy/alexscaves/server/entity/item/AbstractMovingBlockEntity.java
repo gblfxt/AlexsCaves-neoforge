@@ -25,7 +25,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,7 +119,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             if (!entity.noPhysics && !(entity instanceof MovingMetalBlockEntity)) {
                 double gravity = entity.isNoGravity() ? 0 : 0.08D;
                 if (entity instanceof LivingEntity living) {
-                    AttributeInstance attribute = living.getAttribute(net.minecraftforge.common.ForgeMod.ENTITY_GRAVITY.get());
+                    AttributeInstance attribute = living.getAttribute(net.neoforged.neoforge.common.NeoNeoForgeMod.ENTITY_GRAVITY.get());
                     gravity = attribute.getValue();
                 }
                 float f2 = 1.0F;
@@ -175,11 +174,6 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         if (this.getAllBlockData() != null) {
             compound.put("BlockDataContainer", this.getAllBlockData());
         }
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     private List<MovingBlockData> buildDataFromTrackerTag() {

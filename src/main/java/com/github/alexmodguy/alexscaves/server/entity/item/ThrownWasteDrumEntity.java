@@ -20,8 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 public class ThrownWasteDrumEntity extends Entity {
 
@@ -32,16 +30,6 @@ public class ThrownWasteDrumEntity extends Entity {
 
     public ThrownWasteDrumEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
-    }
-
-    public ThrownWasteDrumEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.THROWN_WASTE_DRUM.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void tick() {

@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -129,7 +129,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
                     entity.moveTo(d0, (double) blockpos.getY(), d1, level.random.nextFloat() * 360.0F, 0.0F);
                     if (entity instanceof Mob) {
                         Mob mob = (Mob) entity;
-                        if (net.minecraftforge.event.ForgeEventFactory.checkSpawnPosition(mob, (ServerLevelAccessor) level, MobSpawnType.CHUNK_GENERATION)) {
+                        if (net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(mob, (ServerLevelAccessor) level, MobSpawnType.CHUNK_GENERATION)) {
                             spawngroupdata = mob.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.CHUNK_GENERATION, spawngroupdata, (CompoundTag) null);
                             ((ServerLevel) level).addFreshEntityWithPassengers(mob);
                             spawned = true;
@@ -252,7 +252,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         if (packet != null && packet.getTag() != null) {
             if (packet.getTag().contains("EntityType")) {
                 String str = packet.getTag().getString("EntityType");
-                this.spawnType = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(str));
+                this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
             }
             this.spawnCount = packet.getTag().getInt("SpawnCount");
             this.spawnsMobIn = packet.getTag().getInt("SpawnMobsIn");
@@ -264,7 +264,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         super.load(tag);
         if (tag.contains("EntityType")) {
             String str = tag.getString("EntityType");
-            this.spawnType = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(str));
+            this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
         }
         this.spawnCount = tag.getInt("SpawnCount");
         this.spawnsMobIn = tag.getInt("SpawnMobsIn");
@@ -274,7 +274,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         if (this.spawnType != null) {
-            tag.putString("EntityType", ForgeRegistries.ENTITY_TYPES.getKey(this.spawnType).toString());
+            tag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.spawnType).toString());
         }
         tag.putInt("SpawnCount", this.spawnCount);
         tag.putInt("SpawnMobsIn", this.spawnsMobIn);

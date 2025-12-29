@@ -28,8 +28,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 
 import javax.annotation.Nullable;
 
@@ -49,16 +47,6 @@ public class ExtinctionSpearEntity extends AbstractArrow {
 
     public ExtinctionSpearEntity(Level level, double x, double y, double z) {
         super(ACEntityRegistry.EXTINCTION_SPEAR.get(), x, y, z, level);
-    }
-
-    public ExtinctionSpearEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.EXTINCTION_SPEAR.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return (Packet<ClientGamePacketListener>) NetworkHooks.getEntitySpawningPacket(this);
     }
 
 

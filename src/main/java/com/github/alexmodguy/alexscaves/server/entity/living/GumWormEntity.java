@@ -52,8 +52,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -123,7 +123,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.25D).add(ForgeMod.ENTITY_GRAVITY.get(), 0.15D).add(Attributes.MAX_HEALTH, 150.0D).add(Attributes.ARMOR, 10.0D).add(Attributes.ATTACK_DAMAGE, 9.0D).add(Attributes.FOLLOW_RANGE, 128.0D);
+        return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.25D).add(NeoForgeMod.ENTITY_GRAVITY.get(), 0.15D).add(Attributes.MAX_HEALTH, 150.0D).add(Attributes.ARMOR, 10.0D).add(Attributes.ATTACK_DAMAGE, 9.0D).add(Attributes.FOLLOW_RANGE, 128.0D);
     }
 
     public static boolean checkGumWormSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
@@ -362,7 +362,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
     protected void dropAllDeathLoot(DamageSource damageSource) {
         Entity entity = damageSource.getEntity();
 
-        int i = net.minecraftforge.common.ForgeHooks.getLootingLevel(this, entity, damageSource);
+        int i = net.neoforged.neoforge.common.CommonHooks.getLootingLevel(this, entity, damageSource);
         this.captureDrops(new java.util.ArrayList<>());
 
         boolean flag = this.lastHurtByPlayerTime > 0;
@@ -375,7 +375,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
         this.dropExperience();
 
         Collection<ItemEntity> drops = captureDrops(null);
-        if (!net.minecraftforge.common.ForgeHooks.onLivingDrops(this, damageSource, drops, i, lastHurtByPlayerTime > 0)){
+        if (!net.neoforged.neoforge.common.CommonHooks.onLivingDrops(this, damageSource, drops, i, lastHurtByPlayerTime > 0)){
             drops.forEach(e -> dropItemAtSurface(e));
         }
     }

@@ -7,16 +7,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
 public class BlockItemWithSupplierLore extends BlockItemWithSupplier {
 
-    private final RegistryObject<Block> block;
+    private final DeferredHolder<Block, Block> block;
 
-    public BlockItemWithSupplierLore(RegistryObject<Block> blockSupplier, Properties props) {
+    public BlockItemWithSupplierLore(DeferredHolder<Block, Block> blockSupplier, Properties props) {
         super(blockSupplier, props);
         this.block = blockSupplier;
     }

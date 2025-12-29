@@ -17,7 +17,6 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.PlayMessages;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -49,10 +48,6 @@ public class DinosaurSpiritEntity extends Entity {
 
     public DinosaurSpiritEntity(EntityType entityType, Level level) {
         super(entityType, level);
-    }
-
-    public DinosaurSpiritEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.BEHOLDER_EYE.get(), level);
     }
 
     @Override

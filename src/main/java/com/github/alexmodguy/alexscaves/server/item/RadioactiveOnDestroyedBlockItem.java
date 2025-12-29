@@ -8,11 +8,11 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class RadioactiveOnDestroyedBlockItem extends RadioactiveBlockItem {
 
-    public RadioactiveOnDestroyedBlockItem(RegistryObject<Block> blockSupplier, Properties props, float randomChanceOfRadiation) {
+    public RadioactiveOnDestroyedBlockItem(DeferredHolder<Block, Block> blockSupplier, Properties props, float randomChanceOfRadiation) {
         super(blockSupplier, props, randomChanceOfRadiation);
     }
 

@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.client.ForgeRenderTypes;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 
 public class DarkArrowRenderer extends EntityRenderer<DarkArrowEntity> {
 
@@ -38,7 +38,7 @@ public class DarkArrowRenderer extends EntityRenderer<DarkArrowEntity> {
         float ageInTicks = entity.tickCount + partialTicks;
         float invFade = 1.0F - entity.getFadeOut(ageInTicks - entity.tickCount);
         float alpha = Math.min(ageInTicks / 4F, 1F) * invFade;
-        RenderType renderType = ForgeRenderTypes.getUnlitTranslucent(this.getTextureLocation(entity));
+        RenderType renderType = NeoForgeRenderTypes.getUnlitTranslucent(this.getTextureLocation(entity));
         VertexConsumer vertexconsumer = bufferSource.getBuffer(renderType);
         MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
         MODEL.renderToBuffer(poseStack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY, entity.getArrowRed(partialTicks), 0.0F, 0.0F, alpha);

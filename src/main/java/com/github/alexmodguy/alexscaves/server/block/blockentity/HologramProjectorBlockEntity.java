@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
@@ -15,9 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.UUID;
 import java.util.function.Function;
@@ -86,7 +86,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         super.load(tag);
         if (tag.contains("EntityType")) {
             String str = tag.getString("EntityType");
-            this.entityType = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(str));
+            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
         }
         if (tag.contains("EntityTag")) {
             this.entityTag = tag.getCompound("EntityTag");
@@ -100,7 +100,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         if (this.entityType != null) {
-            tag.putString("EntityType", ForgeRegistries.ENTITY_TYPES.getKey(this.entityType).toString());
+            tag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.entityType).toString());
         }
         if (this.entityTag != null) {
             tag.put("EntityTag", this.entityTag);
@@ -128,7 +128,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         if (packet != null && packet.getTag() != null) {
             if (packet.getTag().contains("EntityType")) {
                 String str = packet.getTag().getString("EntityType");
-                this.entityType = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(str));
+                this.entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
             }
             this.entityTag = packet.getTag().getCompound("EntityTag");
             this.rotation = packet.getTag().getFloat("Rotation");
@@ -141,7 +141,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag() {
         CompoundTag compoundtag = new CompoundTag();
         if (this.entityType != null) {
-            compoundtag.putString("EntityType", ForgeRegistries.ENTITY_TYPES.getKey(this.entityType).toString());
+            compoundtag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.entityType).toString());
         }
         if (this.entityTag != null) {
             compoundtag.put("EntityTag", this.entityTag);

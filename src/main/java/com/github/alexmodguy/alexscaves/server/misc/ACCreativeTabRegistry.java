@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.misc;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
@@ -15,15 +16,14 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ACCreativeTabRegistry {
 
     public static final DeferredRegister<CreativeModeTab> DEF_REG = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AlexsCaves.MODID);
 
-    public static final RegistryObject<CreativeModeTab> MAGNETIC_CAVES = DEF_REG.register("magnetic_caves", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAGNETIC_CAVES = DEF_REG.register("magnetic_caves", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.alexscaves.magnetic_caves"))
             .icon(() -> new ItemStack(ACBlockRegistry.SCARLET_MAGNET.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
@@ -96,7 +96,7 @@ public class ACCreativeTabRegistry {
             })
             .build());
 
-    public static final RegistryObject<CreativeModeTab> PRIMORDIAL_CAVES = DEF_REG.register("primordial_caves", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> PRIMORDIAL_CAVES = DEF_REG.register("primordial_caves", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.alexscaves.primordial_caves"))
             .icon(() -> new ItemStack(ACBlockRegistry.FLYTRAP.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
@@ -218,7 +218,7 @@ public class ACCreativeTabRegistry {
             })
             .build());
 
-    public static final RegistryObject<CreativeModeTab> TOXIC_CAVES = DEF_REG.register("toxic_caves", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TOXIC_CAVES = DEF_REG.register("toxic_caves", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.alexscaves.toxic_caves"))
             .icon(() -> new ItemStack(ACBlockRegistry.WASTE_DRUM.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
@@ -321,7 +321,7 @@ public class ACCreativeTabRegistry {
             })
             .build());
 
-    public static final RegistryObject<CreativeModeTab> ABYSSAL_CHASM = DEF_REG.register("abyssal_chasm", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ABYSSAL_CHASM = DEF_REG.register("abyssal_chasm", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.alexscaves.abyssal_chasm"))
             .icon(() -> new ItemStack(ACItemRegistry.SUBMARINE.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
@@ -419,7 +419,7 @@ public class ACCreativeTabRegistry {
             })
             .build());
 
-    public static final RegistryObject<CreativeModeTab> FORLORN_HOLLOWS = DEF_REG.register("forlorn_hollows", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FORLORN_HOLLOWS = DEF_REG.register("forlorn_hollows", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.alexscaves.forlorn_hollows"))
             .icon(() -> new ItemStack(ACBlockRegistry.PEERING_COPROLITH.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
@@ -510,7 +510,7 @@ public class ACCreativeTabRegistry {
             })
             .build());
 
-    public static final RegistryObject<CreativeModeTab> CANDY_CAVITY = DEF_REG.register("candy_cavity", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CANDY_CAVITY = DEF_REG.register("candy_cavity", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.alexscaves.candy_cavity"))
             .icon(() -> new ItemStack(ACBlockRegistry.LARGE_PEPPERMINT.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
@@ -644,7 +644,7 @@ public class ACCreativeTabRegistry {
                 add(output, ACBlockRegistry.FROSTED_GINGERBREAD_BRICK_SLAB.get());
                 add(output, ACBlockRegistry.FROSTED_GINGERBREAD_BRICK_WALL.get());
                 add(output, ACBlockRegistry.CONFECTION_OVEN.get());
-                ForgeRegistries.POTIONS.getValues().stream().filter(potion -> !potion.getEffects().isEmpty() && !potion.hasInstantEffects()).forEach(potion -> output.accept(ACEffectRegistry.createJellybean(potion)));
+                BuiltInRegistries.POTION.stream().toList().stream().filter(potion -> !potion.getEffects().isEmpty() && !potion.hasInstantEffects()).forEach(potion -> output.accept(ACEffectRegistry.createJellybean(potion)));
                 output.accept(ACEffectRegistry.createPotion(ACEffectRegistry.SUGAR_RUSH_POTION.get()));
                 output.accept(ACEffectRegistry.createPotion(ACEffectRegistry.LONG_SUGAR_RUSH_POTION.get()));
                 output.accept(ACEffectRegistry.createSplashPotion(ACEffectRegistry.SUGAR_RUSH_POTION.get()));

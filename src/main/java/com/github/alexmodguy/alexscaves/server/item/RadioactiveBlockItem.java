@@ -11,13 +11,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class RadioactiveBlockItem extends BlockItemWithSupplier {
 
     private final float randomChanceOfRadiation;
 
-    public RadioactiveBlockItem(RegistryObject<Block> blockSupplier, Properties props, float randomChanceOfRadiation) {
+    public RadioactiveBlockItem(DeferredHolder<Block, Block> blockSupplier, Properties props, float randomChanceOfRadiation) {
         super(blockSupplier, props);
         this.randomChanceOfRadiation = randomChanceOfRadiation;
     }

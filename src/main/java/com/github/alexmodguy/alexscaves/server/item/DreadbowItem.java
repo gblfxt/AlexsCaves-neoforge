@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
@@ -24,8 +25,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import javax.annotation.Nullable;
 import java.util.function.Predicate;
@@ -40,7 +40,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
     public static EntityType getTypeOfArrow(ItemStack itemStackIn) {
         if(itemStackIn.getTag() != null && itemStackIn.getTag().contains("LastUsedArrowType")) {
             String str = itemStackIn.getTag().getString("LastUsedArrowType");
-            return ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(str));
+            return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
         }
         return null;
     }
@@ -57,7 +57,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         if(flag || !ammo.isEmpty()){
             AbstractArrow lastArrow = createArrow(player, itemstack, ItemStack.EMPTY);
             EntityType lastArrowType = lastArrow == null ? EntityType.ARROW : lastArrow.getType();
-            itemstack.getOrCreateTag().putString("LastUsedArrowType", ForgeRegistries.ENTITY_TYPES.getKey(lastArrowType).toString());
+            itemstack.getOrCreateTag().putString("LastUsedArrowType", BuiltInRegistries.ENTITY_TYPE.getKey(lastArrowType).toString());
             player.startUsingItem(interactionHand);
             return InteractionResultHolder.consume(itemstack);
         }else{

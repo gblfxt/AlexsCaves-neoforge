@@ -19,8 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.network.PlayMessages;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -60,10 +58,6 @@ public class SpinningPeppermintEntity extends Entity {
         super(entityType, level);
     }
 
-    public SpinningPeppermintEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.SPINNING_PEPPERMINT.get(), level);
-    }
-
     @Override
     protected void defineSynchedData() {
         this.entityData.define(SPIN_AROUND, Optional.empty());
@@ -73,11 +67,6 @@ public class SpinningPeppermintEntity extends Entity {
         this.entityData.define(STRAIGHT, false);
         this.entityData.define(LIFESPAN, 200);
         this.entityData.define(SEEKING_ENTITY, -1);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
     }
 
     public void setOwner(@javax.annotation.Nullable LivingEntity living) {

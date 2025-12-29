@@ -17,18 +17,12 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.PlayMessages;
 
 public class AlexsCavesChestBoatEntity extends ChestBoat implements AlexsCavesBoat {
 
     public AlexsCavesChestBoatEntity(EntityType type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
-    }
-
-    public AlexsCavesChestBoatEntity(PlayMessages.SpawnEntity spawnEntity, Level level) {
-        this(ACEntityRegistry.CHEST_BOAT.get(), level);
-        this.setBoundingBox(this.makeBoundingBox());
     }
 
     public AlexsCavesChestBoatEntity(Level level, double x, double y, double z) {

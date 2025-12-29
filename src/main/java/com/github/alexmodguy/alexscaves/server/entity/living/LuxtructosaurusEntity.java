@@ -55,7 +55,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -87,7 +87,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
 
     public LuxtructosaurusEntity(EntityType entityType, Level level) {
         super(entityType, level);
-        this.setPathfindingMalus(BlockPathTypes.LEAVES, 0.0F);
+        this.setPathfindingMalus(PathType.LEAVES, 0.0F);
         VORONOI_GENERATOR.setOffsetAmount(1.0F);
         VORONOI_GENERATOR.setDistanceType(VoronoiGenerator.DistanceType.euclidean);
     }
@@ -135,9 +135,6 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
         this.bossEvent.setName(this.getDisplayName());
     }
 
-    public MobType getMobType() {
-        return MobType.UNDEAD;
-    }
 
     @Override
     public BlockState createEggBlockState() {
@@ -392,7 +389,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
                     this.setEnraged(false);
                 }
             }
-            if ((this.horizontalCollision || this.isInWater()) || net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)) {
+            if ((this.horizontalCollision || this.isInWater()) || net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(this.level(), this)) {
                 AABB aabb = this.getBoundingBox().inflate(0.2D);
                 if (this.getAnimation() == ANIMATION_JUMP && this.getAnimationTick() > 24 && this.onGround()) {
                     return;
@@ -403,7 +400,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
                         this.level().destroyBlock(blockpos, random.nextFloat() < AlexsCaves.COMMON_CONFIG.luxtructosaurusBlockDropChance.get(), this);
                     }
                     if (blockstate.getFluidState().is(FluidTags.WATER)) {
-                        level().setBlock(blockpos, net.minecraftforge.event.ForgeEventFactory.fireFluidPlaceBlockEvent(level(), blockpos, blockpos, Blocks.STONE.defaultBlockState()), 3);
+                        level().setBlock(blockpos, net.neoforged.neoforge.event.EventHooks.fireFluidPlaceBlockEvent(level(), blockpos, blockpos, Blocks.STONE.defaultBlockState()), 3);
                         level().levelEvent(1501, blockpos, 0);
                     }
                 }
@@ -609,7 +606,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
         VoronoiGenerator.VoronoiInfo info = VORONOI_GENERATOR.get2(blockPos.getX() * sampleScale, blockPos.getZ() * sampleScale);
         boolean flag = false;
         if (info.distance1() - sampleScale * 4 < info.distance()) {
-            if(net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)){
+            if(net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(this.level(), this)){
                 int y = blockPos.getY();
                 for (int i = 0; i <= depth; i++) {
                     BlockState state = level().getBlockState(blockPos);
