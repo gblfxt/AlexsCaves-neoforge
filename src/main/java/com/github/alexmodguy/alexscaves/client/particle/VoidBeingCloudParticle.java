@@ -163,7 +163,6 @@ public class VoidBeingCloudParticle extends Particle {
         VertexConsumer vertexConsumer1 = multibuffersource$buffersource.getBuffer(renderType);
         PoseStack posestack = new PoseStack();
         PoseStack.Pose posestack$pose = posestack.last();
-        Matrix3f matrix3f = posestack$pose.normal();
         float zFightFix = 0;
         Vector3f vector3f1 = new Vector3f(-1.0F, -1.0F, 0.0F);
         vector3f1.rotate(quaternion);
@@ -181,10 +180,10 @@ public class VoidBeingCloudParticle extends Particle {
         float f5 = 0;
         float f6 = 1;
         int j = 240;
-        vertexConsumer1.vertex((double) avector3f[0].x(), (double) avector3f[0].y(), (double) avector3f[0].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f8, f6).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        vertexConsumer1.vertex((double) avector3f[1].x(), (double) avector3f[1].y(), (double) avector3f[1].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f8, f5).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        vertexConsumer1.vertex((double) avector3f[2].x(), (double) avector3f[2].y(), (double) avector3f[2].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f7, f5).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        vertexConsumer1.vertex((double) avector3f[3].x(), (double) avector3f[3].y(), (double) avector3f[3].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f7, f6).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
+        vertexConsumer1.addVertex((double) avector3f[0].x(), (double) avector3f[0].y(), (double) avector3f[0].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f8, f6).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer1.addVertex((double) avector3f[1].x(), (double) avector3f[1].y(), (double) avector3f[1].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f8, f5).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer1.addVertex((double) avector3f[2].x(), (double) avector3f[2].y(), (double) avector3f[2].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f7, f5).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer1.addVertex((double) avector3f[3].x(), (double) avector3f[3].y(), (double) avector3f[3].z()).setColor(this.rCol, this.gCol, this.bCol, this.alpha).setUv(f7, f6).setOverlay(OverlayTexture.NO_OVERLAY).setLight(j).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
 
         multibuffersource$buffersource.endBatch();
     }

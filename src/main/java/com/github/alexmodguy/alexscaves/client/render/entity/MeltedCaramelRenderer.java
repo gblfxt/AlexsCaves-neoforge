@@ -29,7 +29,6 @@ public class MeltedCaramelRenderer extends EntityRenderer<MeltedCaramelEntity> {
         float despawnAlpha = Math.min(20F, despawnsIn) / 20F;
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
-        Matrix3f matrix3f = posestack$pose.normal();
         float alpha = despawnAlpha;
         poseStack.translate(0, randomYOffset, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(randomRotation));
@@ -43,7 +42,7 @@ public class MeltedCaramelRenderer extends EntityRenderer<MeltedCaramelEntity> {
     }
 
     private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int p_253829_, float x, int y, int u, int v, float alpha) {
-        vertexConsumer.addVertex(matrix4f, x - 0.5F, (float) 0.01F, y - 0.5F).setColor(1F, 1F, 1F, alpha).setUv((float) u, (float) v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(p_253829_).setNormal(matrix3f, 0.0F, 1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, x - 0.5F, (float) 0.01F, y - 0.5F).setColor(1F, 1F, 1F, alpha).setUv((float) u, (float) v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(p_253829_).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
     }
 
     public ResourceLocation getTextureLocation(MeltedCaramelEntity gumballEntity) {

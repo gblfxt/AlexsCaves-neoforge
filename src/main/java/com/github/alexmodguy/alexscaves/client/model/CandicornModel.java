@@ -322,7 +322,7 @@ public class CandicornModel extends AdvancedEntityModel<CandicornEntity> {
         animator.rotate(right_backLeg, (float) Math.toRadians(35), 0, 0);
     }
 
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         this.horn.showModel = !this.young;
         if (this.young) {
             float f = 1.35F;
@@ -336,7 +336,7 @@ public class CandicornModel extends AdvancedEntityModel<CandicornEntity> {
             matrixStackIn.scale(0.45F, 0.45F, 0.45F);
             matrixStackIn.translate(0.0D, 1.25D, 0.125D);
             parts().forEach((p_228292_8_) -> {
-                p_228292_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+                p_228292_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
             });
             matrixStackIn.popPose();
             head.setScale(1, 1, 1);
@@ -347,7 +347,7 @@ public class CandicornModel extends AdvancedEntityModel<CandicornEntity> {
         } else {
             matrixStackIn.pushPose();
             parts().forEach((p_228290_8_) -> {
-                p_228290_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+                p_228290_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, color);
             });
             matrixStackIn.popPose();
         }

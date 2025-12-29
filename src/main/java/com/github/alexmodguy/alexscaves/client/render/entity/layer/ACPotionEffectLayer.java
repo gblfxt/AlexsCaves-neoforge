@@ -143,9 +143,9 @@ public class ACPotionEffectLayer extends RenderLayer {
             colorG = waterColorAt >> 8 & 255;
             colorB = waterColorAt & 255;
         }
-        vertexConsumer.addVertex(matrix4f, f1, f3, f5).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix4f, f2, f3, f6).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix4f, f2, f4, f7).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix4f, f1, f4, f8).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f1, f3, f5).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f2, f3, f6).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f2, f4, f7).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f1, f4, f8).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
     }
 }

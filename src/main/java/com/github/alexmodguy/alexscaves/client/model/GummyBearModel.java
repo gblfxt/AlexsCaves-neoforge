@@ -101,7 +101,7 @@ public class GummyBearModel extends AdvancedEntityModel<GummyBearEntity> impleme
         this.alpha = alpha;
     }
 
-    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
         if (alpha * this.alpha > 0.0F || ignoreColor) {
             float redIn = ignoreColor ? 1.0F : red * this.red;
             float greenIn = ignoreColor ? 1.0F : green * this.green;

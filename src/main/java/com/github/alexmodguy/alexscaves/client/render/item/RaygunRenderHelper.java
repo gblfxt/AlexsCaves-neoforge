@@ -65,7 +65,7 @@ public class RaygunRenderHelper {
     }
 
     private static void vertex(VertexConsumer p_229108_0_, Matrix4f p_229108_1_, Matrix3f p_229108_2_, float x, float y, float z, int p_229108_6_, int p_229108_7_, int p_229108_8_, float u, float v) {
-        p_229108_0_.vertex(p_229108_1_, x, y, z).setColor(p_229108_6_, p_229108_7_, p_229108_8_, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_229108_2_, 0.0F, 1.0F, 0.0F);
+        p_229108_0_.addVertex(p_229108_1_, x, y, z).setColor(p_229108_6_, p_229108_7_, p_229108_8_, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_229108_2_, 0.0F, 1.0F, 0.0F);
     }
 
     public static void renderRaysFor(LivingEntity entity,  Vec3 rayFrom, PoseStack poseStack, MultiBufferSource bufferSource, float partialTick, boolean firstPerson, int firstPersonPass) {

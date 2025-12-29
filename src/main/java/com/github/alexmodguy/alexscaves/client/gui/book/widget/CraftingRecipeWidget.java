@@ -61,15 +61,14 @@ public class CraftingRecipeWidget extends BookWidget {
             poseStack.scale(1.5F, 1.5F, 1);
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f = posestack$pose.pose();
-            Matrix3f matrix3f = posestack$pose.normal();
             float scaledU1 = 55 / (float)GRID_TEXTURE_SIZE;
             float scaledV1 = 37 / (float)GRID_TEXTURE_SIZE;
             float texWidth = 55 / 2F;
             float texHeight = 37 / 2F;
-            vertexconsumer.addVertex(matrix4f, -texWidth, -texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(0, 0).setOverlay(NO_OVERLAY).setLight(240).setNormal(matrix3f, 0.0F, 1.0F, 0.0F);
-            vertexconsumer.addVertex(matrix4f, texWidth, -texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(scaledU1, 0).setOverlay(NO_OVERLAY).setLight(240).setNormal(matrix3f, 0.0F, 1.0F, 0.0F).setUv(0, scaledV1);
-            vertexconsumer.addVertex(matrix4f, texWidth, texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(scaledU1, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(matrix3f, 0.0F, 1.0F, 0.0F).setUv(0, 0);
-            vertexconsumer.addVertex(matrix4f, -texWidth, texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(0, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(matrix3f, 0.0F, 1.0F, 0.0F).setUv(scaledU1, 0);
+            vertexconsumer.addVertex(matrix4f, -texWidth, -texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(0, 0).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+            vertexconsumer.addVertex(matrix4f, texWidth, -texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(scaledU1, 0).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F).setUv(0, scaledV1);
+            vertexconsumer.addVertex(matrix4f, texWidth, texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(scaledU1, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F).setUv(0, 0);
+            vertexconsumer.addVertex(matrix4f, -texWidth, texHeight, 0.0F).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(0, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F).setUv(scaledU1, 0);
             poseStack.popPose();
 
 

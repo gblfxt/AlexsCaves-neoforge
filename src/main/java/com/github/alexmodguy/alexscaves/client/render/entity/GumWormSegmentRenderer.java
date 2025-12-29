@@ -96,11 +96,10 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         poseStack.translate(0, -length, 0);
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
-        Matrix3f matrix3f = posestack$pose.normal();
-        gumConsumer.addVertex(matrix4f, 0, 0, -0.5F).setColor(255, 255, 255, 255).setUv((float) 0, (float) 0).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        gumConsumer.addVertex(matrix4f, 0, 0, 0.5F).setColor(255, 255, 255, 255).setUv((float) 1, (float) 0).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        gumConsumer.addVertex(matrix4f, 0, length, 0.5F).setColor(255, 255, 255, 255).setUv((float) 1, (float)1).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
-        gumConsumer.addVertex(matrix4f, 0, length, -0.5F).setColor(255, 255, 255, 255).setUv((float) 0, (float)1).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(matrix3f, 0.0F, -1.0F, 0.0F);
+        gumConsumer.addVertex(matrix4f, 0, 0, -0.5F).setColor(255, 255, 255, 255).setUv((float) 0, (float) 0).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        gumConsumer.addVertex(matrix4f, 0, 0, 0.5F).setColor(255, 255, 255, 255).setUv((float) 1, (float) 0).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        gumConsumer.addVertex(matrix4f, 0, length, 0.5F).setColor(255, 255, 255, 255).setUv((float) 1, (float)1).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        gumConsumer.addVertex(matrix4f, 0, length, -0.5F).setColor(255, 255, 255, 255).setUv((float) 0, (float)1).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
         poseStack.popPose();
     }
 

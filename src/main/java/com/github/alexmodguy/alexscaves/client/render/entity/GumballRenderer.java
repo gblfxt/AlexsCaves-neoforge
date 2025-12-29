@@ -44,26 +44,25 @@ public class GumballRenderer extends EntityRenderer<GumballEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
-        Matrix3f matrix3f = posestack$pose.normal();
         VertexConsumer vertexconsumer = multiBufferSource.getBuffer(RenderType.entityCutout(getTextureLocation(entity)));
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 0.0F, 0, 0, 1, 1F);
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1, 1F);
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 1.0F, 1, 1, 0, 1F);
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 0.0F, 1, 0, 0, 1F);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 0.0F, 0, 0, 1, 1F);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 1.0F, 0, 1, 1, 1F);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 1.0F, 1, 1, 0, 1F);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 0.0F, 1, 0, 0, 1F);
         if(entity.isExplosive()){
             float explodeColorChange = entity.getBounces() >= entity.getMaximumBounces() ? 1.0F - 0.5F * (1F + Mth.sin((entity.tickCount + partialTicks) * 0.9F)) : 0.0F;
             VertexConsumer vertexconsumer2 = multiBufferSource.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE_EXPLODING));
-            vertex(vertexconsumer2, matrix4f, matrix3f, packedLight, 0.0F, 0, 0, 1, explodeColorChange);
-            vertex(vertexconsumer2, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1, explodeColorChange);
-            vertex(vertexconsumer2, matrix4f, matrix3f, packedLight, 1.0F, 1, 1, 0, explodeColorChange);
-            vertex(vertexconsumer2, matrix4f, matrix3f, packedLight, 0.0F, 1, 0, 0, explodeColorChange);
+            vertex(vertexconsumer2, matrix4f, posestack$pose, packedLight, 0.0F, 0, 0, 1, explodeColorChange);
+            vertex(vertexconsumer2, matrix4f, posestack$pose, packedLight, 1.0F, 0, 1, 1, explodeColorChange);
+            vertex(vertexconsumer2, matrix4f, posestack$pose, packedLight, 1.0F, 1, 1, 0, explodeColorChange);
+            vertex(vertexconsumer2, matrix4f, posestack$pose, packedLight, 0.0F, 1, 0, 0, explodeColorChange);
         }
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, multiBufferSource, packedLight);
     }
 
-    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int p_253829_, float x, int y, int u, int v, float alpha) {
-        vertexConsumer.addVertex(matrix4f, x - 0.5F, (float)y - 0.25F, 0.0F).setColor(1F, 1F, 1F, alpha).setUv((float)u, (float)v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(p_253829_).setNormal(matrix3f, 0.0F, 1.0F, 0.0F);
+    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, PoseStack.Pose pose, int p_253829_, float x, int y, int u, int v, float alpha) {
+        vertexConsumer.addVertex(matrix4f, x - 0.5F, (float)y - 0.25F, 0.0F).setColor(1F, 1F, 1F, alpha).setUv((float)u, (float)v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(p_253829_).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     public ResourceLocation getTextureLocation(GumballEntity gumballEntity) {
