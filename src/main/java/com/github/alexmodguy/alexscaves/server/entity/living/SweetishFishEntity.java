@@ -91,8 +91,8 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
                 return new PathFinder(this.nodeEvaluator, p_26598_);
             }
 
-            public boolean isInLiquid() {
-                return SweetishFishEntity.this.isInLiquid();
+            public boolean isInLiquidInternal() {
+                return SweetishFishEntity.this.isInLiquidInternal();
             }
         };
     }
@@ -139,7 +139,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         this.setGummyColor(GummyColors.fromOrdinal(compound.getInt("GummyColor")));
     }
 
-    private boolean isInLiquid() {
+    private boolean isInLiquidInternal() {
         return this.isInWaterOrBubble() || this.isInSoda();
     }
 
@@ -148,7 +148,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     }
 
     protected void handleAirSupply(int prevAir) {
-        if (this.isAlive() && !isInLiquid()) {
+        if (this.isAlive() && !isInLiquidInternal()) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
@@ -229,7 +229,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         super.tick();
         prevLandProgress = landProgress;
         prevFishPitch = fishPitch;
-        boolean grounded = !isInLiquid();
+        boolean grounded = !isInLiquidInternal();
         if (grounded && landProgress < 5F) {
             landProgress++;
         }
@@ -267,7 +267,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInLiquid()) {
+        if (this.isEffectiveAi() && this.isInLiquidInternal()) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -293,9 +293,9 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn, @javax.annotation.Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setGummyColor(GummyColors.getRandom(random, true));
-        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn, dataTag);
+        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
 
     public boolean canBeAffected(MobEffectInstance effectInstance) {
@@ -342,7 +342,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
 
         @Override
         public boolean canUse() {
-            if (!SweetishFishEntity.this.isInLiquid()) {
+            if (!SweetishFishEntity.this.isInLiquidInternal()) {
                 return false;
             } else if(SweetishFishEntity.this.random.nextInt(4) == 0){
                 BlockPos found = findMoveToPos();
@@ -356,7 +356,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
 
         @Override
         public boolean canContinueToUse() {
-            return SweetishFishEntity.this.isInLiquid() && !SweetishFishEntity.this.navigation.isDone() && timeout < 40;
+            return SweetishFishEntity.this.isInLiquidInternal() && !SweetishFishEntity.this.navigation.isDone() && timeout < 40;
         }
 
         public void stop() {

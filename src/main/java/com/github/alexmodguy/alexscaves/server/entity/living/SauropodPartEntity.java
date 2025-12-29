@@ -34,7 +34,7 @@ public class SauropodPartEntity extends PartEntity<SauropodBaseEntity> {
         this.refreshDimensions();
     }
 
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         SauropodBaseEntity parent = this.getParent();
         return parent == null ? size : size.scale(parent.getScale());
     }

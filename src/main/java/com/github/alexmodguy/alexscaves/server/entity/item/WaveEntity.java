@@ -239,7 +239,7 @@ public class WaveEntity extends Entity {
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         return super.getDimensions(pose).scale(this.getWaveScale());
     }
 

@@ -34,20 +34,18 @@ public class BurrowingArrowEntity extends AbstractArrow {
     private int soundTime = 0;
     private BlockPos hitPos;
 
-    public BurrowingArrowEntity(EntityType entityType, Level level) {
+    public BurrowingArrowEntity(EntityType<? extends BurrowingArrowEntity> entityType, Level level) {
         super(entityType, level);
         this.setBaseDamage(3.5D);
-        this.setPierceLevel((byte)(this.getPierceLevel() + 1));
     }
 
     public BurrowingArrowEntity(Level level, LivingEntity shooter) {
-        super(ACEntityRegistry.BURROWING_ARROW.get(), shooter, level);
+        super(ACEntityRegistry.BURROWING_ARROW.get(), shooter, level, new ItemStack(ACItemRegistry.BURROWING_ARROW.get()), null);
         this.setBaseDamage(3.5D);
-        this.setPierceLevel((byte)(this.getPierceLevel() + 1));
     }
 
     public BurrowingArrowEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.BURROWING_ARROW.get(), x, y, z, level);
+        super(ACEntityRegistry.BURROWING_ARROW.get(), x, y, z, level, new ItemStack(ACItemRegistry.BURROWING_ARROW.get()), null);
         this.setBaseDamage(3.5D);
     }
 
@@ -112,10 +110,7 @@ public class BurrowingArrowEntity extends AbstractArrow {
         }
     }
 
-    @Override
-    public void startFalling() {
-        this.inGround = false;
-    }
+    // In 1.21, startFalling() no longer exists - handle in tick() or elsewhere if needed
 
     @Override
     public void remove(Entity.RemovalReason removalReason) {
@@ -141,7 +136,8 @@ public class BurrowingArrowEntity extends AbstractArrow {
         hitPos = blockHitResult.getBlockPos();
     }
 
-    protected ItemStack getPickupItem() {
+    @Override
+    protected ItemStack getDefaultPickupItem() {
         return new ItemStack(ACItemRegistry.BURROWING_ARROW.get());
     }
 

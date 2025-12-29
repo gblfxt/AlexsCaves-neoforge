@@ -35,7 +35,7 @@ public class TremorzillaPartEntity extends PartEntity<TremorzillaEntity> {
         this.refreshDimensions();
     }
 
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         TremorzillaEntity parent = this.getParent();
         return parent == null ? size : size.scale(parent.getScale());
     }

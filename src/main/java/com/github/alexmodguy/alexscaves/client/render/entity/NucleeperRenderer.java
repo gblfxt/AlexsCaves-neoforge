@@ -47,16 +47,16 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
         return TEXTURE;
     }
 
-    private static void shineOriginVertex(VertexConsumer p_114220_, Matrix4f p_114221_, Matrix3f p_114092_, float xOffset, float yOffset) {
-        p_114220_.addVertex(p_114221_, 0.0F, 0.0F, 0.0F).setColor(0, 255, 0, 230).setUv(xOffset + 0.5F, yOffset).setOverlay(NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, 1.0F, 0.0F);
+    private static void shineOriginVertex(VertexConsumer p_114220_, Matrix4f p_114221_, PoseStack.Pose pose, float xOffset, float yOffset) {
+        p_114220_.addVertex(p_114221_, 0.0F, 0.0F, 0.0F).setColor(0, 255, 0, 230).setUv(xOffset + 0.5F, yOffset).setOverlay(NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void shineLeftCornerVertex(VertexConsumer p_114215_, Matrix4f p_114216_, Matrix3f p_114092_, float p_114217_, float p_114218_, float xOffset, float yOffset) {
-        p_114215_.addVertex(p_114216_, -ACMath.HALF_SQRT_3 * p_114218_, p_114217_, 0).setColor(0, 255, 0, 0).setUv(xOffset, yOffset + 1).setOverlay(NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, -1.0F, 0.0F);
+    private static void shineLeftCornerVertex(VertexConsumer p_114215_, Matrix4f p_114216_, PoseStack.Pose pose, float p_114217_, float p_114218_, float xOffset, float yOffset) {
+        p_114215_.addVertex(p_114216_, -ACMath.HALF_SQRT_3 * p_114218_, p_114217_, 0).setColor(0, 255, 0, 0).setUv(xOffset, yOffset + 1).setOverlay(NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
-    private static void shineRightCornerVertex(VertexConsumer p_114224_, Matrix4f p_114225_, Matrix3f p_114092_, float p_114226_, float p_114227_, float xOffset, float yOffset) {
-        p_114224_.addVertex(p_114225_, ACMath.HALF_SQRT_3 * p_114227_, p_114226_, 0).setColor(0, 255, 0, 0).setUv(xOffset + 1, yOffset + 1).setOverlay(NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, -1.0F, 0.0F);
+    private static void shineRightCornerVertex(VertexConsumer p_114224_, Matrix4f p_114225_, PoseStack.Pose pose, float p_114226_, float p_114227_, float xOffset, float yOffset) {
+        p_114224_.addVertex(p_114225_, ACMath.HALF_SQRT_3 * p_114227_, p_114226_, 0).setColor(0, 255, 0, 0).setUv(xOffset + 1, yOffset + 1).setOverlay(NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
 
@@ -74,19 +74,18 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             poseStack.mulPose(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
-            Matrix3f matrix3f1 = posestack$pose.normal();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
-            shineOriginVertex(lightConsumer, matrix4f1, matrix3f1, 0, 0);
-            shineLeftCornerVertex(lightConsumer, matrix4f1, matrix3f1, length, width, 0, 0);
-            shineRightCornerVertex(lightConsumer, matrix4f1, matrix3f1, length, width, 0, 0);
-            shineLeftCornerVertex(lightConsumer, matrix4f1, matrix3f1, length, width, 0, 0);
-            Matrix4f matrix4f2 = posestack$pose.pose();
-            Matrix3f matrix3f2 = posestack$pose.normal();
+            shineOriginVertex(lightConsumer, matrix4f1, posestack$pose, 0, 0);
+            shineLeftCornerVertex(lightConsumer, matrix4f1, posestack$pose, length, width, 0, 0);
+            shineRightCornerVertex(lightConsumer, matrix4f1, posestack$pose, length, width, 0, 0);
+            shineLeftCornerVertex(lightConsumer, matrix4f1, posestack$pose, length, width, 0, 0);
             poseStack.mulPose(Axis.ZN.rotationDegrees(180));
-            shineOriginVertex(lightConsumer, matrix4f2, matrix3f2, 0, 0);
-            shineLeftCornerVertex(lightConsumer, matrix4f2, matrix3f2, length, width, 0, 0);
-            shineRightCornerVertex(lightConsumer, matrix4f2, matrix3f2, length, width, 0, 0);
-            shineLeftCornerVertex(lightConsumer, matrix4f2, matrix3f2, length, width, 0, 0);
+            PoseStack.Pose posestack$pose2 = poseStack.last();
+            Matrix4f matrix4f2 = posestack$pose2.pose();
+            shineOriginVertex(lightConsumer, matrix4f2, posestack$pose2, 0, 0);
+            shineLeftCornerVertex(lightConsumer, matrix4f2, posestack$pose2, length, width, 0, 0);
+            shineRightCornerVertex(lightConsumer, matrix4f2, posestack$pose2, length, width, 0, 0);
+            shineLeftCornerVertex(lightConsumer, matrix4f2, posestack$pose2, length, width, 0, 0);
             poseStack.popPose();
             poseStack.popPose();
         }
@@ -103,7 +102,7 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             float alpha = (float) (1F + Math.sin(ageInTicks * 0.3F)) * 0.25F + 0.5F;
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
             VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ACMath.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(NeoForgeRenderTypes.getUnlitTranslucent(TEXTURE_GLASS));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             ResourceLocation buttons;

@@ -219,7 +219,7 @@ public class TeletorEntity extends Monster {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn, @javax.annotation.Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(this.level());
         ItemStack stack = createItemStack(level().getRandom());
         float f = difficultyIn.getSpecialMultiplier();
@@ -231,7 +231,7 @@ public class TeletorEntity extends Monster {
         magneticWeapon.setControllerUUID(this.getUUID());
         this.setWeaponUUID(magneticWeapon.getUUID());
         level().addFreshEntity(magneticWeapon);
-        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn, dataTag);
+        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
 
 

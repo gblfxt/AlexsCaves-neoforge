@@ -100,9 +100,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         builder.define(ALTAR_POS, Optional.empty());
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    // canBreatheUnderwater() is final in 1.21 - underwater breathing handled by entity type
 
     protected void switchNavigator(boolean onLand) {
         if (onLand) {
@@ -446,7 +444,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         return false;
     }
 
-    public EntityDimensions getDimensions(Pose poseIn) {
+    protected EntityDimensions getDefaultDimensions(Pose poseIn) {
         return this.isDeepOneSwimming() ? getSwimmingSize() : super.getDimensions(poseIn);
     }
 

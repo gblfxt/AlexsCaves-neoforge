@@ -41,7 +41,7 @@ public class MagnetronPartEntity extends PartEntity<MagnetronEntity> {
     }
 
 
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         return size;
     }
 

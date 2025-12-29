@@ -230,7 +230,7 @@ public class FerrouslimeEntity extends Monster {
         }
     }
 
-    public EntityDimensions getDimensions(Pose p_33597_) {
+    protected EntityDimensions getDefaultDimensions(Pose p_33597_) {
         return super.getDimensions(p_33597_).scale(getSlimeSize(1.0F));
     }
 
@@ -267,9 +267,9 @@ public class FerrouslimeEntity extends Monster {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn, @javax.annotation.Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setHeadCount(1 + random.nextInt(2));
-        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn, dataTag);
+        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
 
     public boolean canCutCorner(PathType types) {

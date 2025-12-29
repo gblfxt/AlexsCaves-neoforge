@@ -30,6 +30,14 @@ public class ACMath {
 
     public static final float QUARTER_PI = ((float)Math.PI / 4F);
 
+    /**
+     * Converts float ARGB components (0.0-1.0) to a packed ARGB int.
+     * Used for renderToBuffer color parameter in 1.21+
+     */
+    public static int colorFromFloat(float a, float r, float g, float b) {
+        return ((int)(a * 255F) << 24) | ((int)(r * 255F) << 16) | ((int)(g * 255F) << 8) | (int)(b * 255F);
+    }
+
     public static float smin(float a, float b, float k) {
         float h = Math.max(k - Math.abs(a - b), 0.0F) / k;
         return Math.min(a, b) - h * h * k * (1.0F / 4.0F);

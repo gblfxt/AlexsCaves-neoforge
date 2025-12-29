@@ -131,6 +131,9 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     }
 
     public void tick() {
+        // In 1.21, getGravity() is final - use setNoGravity instead
+        boolean shouldResistGravity = isReeling() || this.entityData.get(RESISTS_GRAVITY) && this.getDeltaMovement().horizontalDistance() > 0.05F;
+        this.setNoGravity(shouldResistGravity);
         super.tick();
         Entity owner = this.getOwner();
         Entity hooked = this.getHookedEntity();
@@ -312,11 +315,6 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     public void remove(Entity.RemovalReason removalReason) {
         postReel();
         super.remove(removalReason);
-    }
-
-    @Override
-    protected float getGravity() {
-        return isReeling() || this.entityData.get(RESISTS_GRAVITY) && this.getDeltaMovement().horizontalDistance() > 0.05F ? 0 : 0.08F;
     }
 
     public InteractionHand getHandLaunchedFrom() {

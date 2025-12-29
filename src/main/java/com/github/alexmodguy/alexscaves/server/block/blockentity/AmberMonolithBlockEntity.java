@@ -130,7 +130,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
                     if (entity instanceof Mob) {
                         Mob mob = (Mob) entity;
                         if (net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(mob, (ServerLevelAccessor) level, MobSpawnType.CHUNK_GENERATION)) {
-                            spawngroupdata = mob.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.CHUNK_GENERATION, spawngroupdata, (CompoundTag) null);
+                            spawngroupdata = mob.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.CHUNK_GENERATION, spawngroupdata);
                             ((ServerLevel) level).addFreshEntityWithPassengers(mob);
                             spawned = true;
                             flag = true;

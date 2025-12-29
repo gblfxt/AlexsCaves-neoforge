@@ -97,11 +97,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
         return (prevSquishProgress + (squishProgress - prevSquishProgress) * partialTick) * 0.2F;
     }
 
-    protected void jumpFromGround() {
-        Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.x, this.getJumpPower(), vec3.z);
-        this.hasImpulse = true;
-    }
+    // jumpFromGround() is final in 1.21 - custom jump height handled via getJumpPower()
 
     protected float getJumpPower() {
         float f = this.getSlimeSize() == 2 ? 0.3F : this.getSlimeSize() == 1 ? 0.1F : 0.0F;
@@ -266,9 +262,9 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn, @javax.annotation.Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setSlimeSize(random.nextInt(3), true);
-        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn, dataTag);
+        return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
@@ -283,7 +279,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
         super.onSyncedDataUpdated(dataAccessor);
     }
 
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         switch (this.getSlimeSize()) {
             case 2:
                 return LARGE_DIMENSIONS;

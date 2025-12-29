@@ -1,4 +1,5 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.DeepOneKnightModel;
@@ -46,7 +47,7 @@ public class DeepOneKnightRenderer extends MobRenderer<DeepOneKnightEntity, Deep
             if (!entitylivingbaseIn.isInvisible() && !entitylivingbaseIn.isNoon()) {
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.eyes(TEXTURE_GLOW));
                 float alpha = 1.0F;
-                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, 240, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
+                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, 240, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ACMath.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
             }
         }
     }

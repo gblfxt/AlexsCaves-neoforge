@@ -22,16 +22,16 @@ public class SeekingArrowEntity extends AbstractArrow {
     private static final EntityDataAccessor<Integer> ARC_TOWARDS_ENTITY_ID = SynchedEntityData.defineId(SeekingArrowEntity.class, EntityDataSerializers.INT);
     private boolean stopSeeking;
 
-    public SeekingArrowEntity(EntityType entityType, Level level) {
+    public SeekingArrowEntity(EntityType<? extends SeekingArrowEntity> entityType, Level level) {
         super(entityType, level);
     }
 
     public SeekingArrowEntity(Level level, LivingEntity shooter) {
-        super(ACEntityRegistry.SEEKING_ARROW.get(), shooter, level);
+        super(ACEntityRegistry.SEEKING_ARROW.get(), shooter, level, new ItemStack(ACItemRegistry.SEEKING_ARROW.get()), null);
     }
 
     public SeekingArrowEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.SEEKING_ARROW.get(), x, y, z, level);
+        super(ACEntityRegistry.SEEKING_ARROW.get(), x, y, z, level, new ItemStack(ACItemRegistry.SEEKING_ARROW.get()), null);
     }
 
     @Override
@@ -80,7 +80,8 @@ public class SeekingArrowEntity extends AbstractArrow {
         stopSeeking = true;
     }
 
-    protected ItemStack getPickupItem() {
+    @Override
+    protected ItemStack getDefaultPickupItem() {
         return new ItemStack(ACItemRegistry.SEEKING_ARROW.get());
     }
 

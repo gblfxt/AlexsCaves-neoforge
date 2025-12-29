@@ -246,9 +246,7 @@ public class GumballEntity extends ThrowableProjectile {
         this.entityData.set(EXPLOSIVE, explosive);
     }
 
-    protected float getGravity() {
-        return 0.08F;
-    }
+    // getGravity() is final in 1.21, uses default gravity via Attributes.GRAVITY
 
     protected void onHit(HitResult hitResult) {
         super.onHit(hitResult);

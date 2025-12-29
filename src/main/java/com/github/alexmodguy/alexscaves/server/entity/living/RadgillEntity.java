@@ -88,8 +88,8 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
                 return new PathFinder(this.nodeEvaluator, p_26598_);
             }
 
-            public boolean isInLiquid() {
-                return RadgillEntity.this.isInLiquid();
+            public boolean isInLiquidInternal() {
+                return RadgillEntity.this.isInLiquidInternal();
             }
         };
     }
@@ -144,7 +144,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         super.tick();
         prevLandProgress = landProgress;
         prevFishPitch = fishPitch;
-        boolean grounded = this.onGround() && !isInLiquid();
+        boolean grounded = this.onGround() && !isInLiquidInternal();
         if (grounded && landProgress < 5F) {
             landProgress++;
         }
@@ -159,7 +159,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
             }
             wasJustInAcid = inAcid;
         }
-        if (!isInLiquid() && this.isAlive()) {
+        if (!isInLiquidInternal() && this.isAlive()) {
             if (this.onGround() && random.nextFloat() < 0.1F) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
@@ -172,12 +172,12 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         return (prevFishPitch + (fishPitch - prevFishPitch) * partialTick);
     }
 
-    private boolean isInLiquid() {
+    private boolean isInLiquidInternal() {
         return this.isInWaterOrBubble() || this.isInAcid();
     }
 
     protected void handleAirSupply(int prevAir) {
-        if (this.isAlive() && !isInLiquid()) {
+        if (this.isAlive() && !isInLiquidInternal()) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
@@ -304,7 +304,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
 
         @Override
         public boolean canUse() {
-            if (!RadgillEntity.this.isInLiquid()) {
+            if (!RadgillEntity.this.isInLiquidInternal()) {
                 return false;
             } else if (RadgillEntity.this.getRandom().nextInt(10) == 0) {
                 boolean jump = random.nextFloat() <= 0.4F;
@@ -320,7 +320,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
 
         @Override
         public boolean canContinueToUse() {
-            return (RadgillEntity.this.isInLiquid() && !hasJumped || isJump) && RadgillEntity.this.distanceToSqr(Vec3.atCenterOf(target)) < 3 && timeout < 200;
+            return (RadgillEntity.this.isInLiquidInternal() && !hasJumped || isJump) && RadgillEntity.this.distanceToSqr(Vec3.atCenterOf(target)) < 3 && timeout < 200;
         }
 
         public void stop() {
@@ -359,7 +359,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         }
 
         public void tick() {
-            if (this.operation == MoveControl.Operation.MOVE_TO && RadgillEntity.this.isInLiquid()) {
+            if (this.operation == MoveControl.Operation.MOVE_TO && RadgillEntity.this.isInLiquidInternal()) {
                 final Vec3 vector3d = new Vec3(this.wantedX - RadgillEntity.this.getX(), this.wantedY - RadgillEntity.this.getY(), this.wantedZ - RadgillEntity.this.getZ());
                 final double d5 = vector3d.length();
                 if (d5 < RadgillEntity.this.getBoundingBox().getSize()) {

@@ -169,10 +169,7 @@ public class MineGuardianEntity extends Monster {
         this.entityData.set(MAX_CHAIN_LENGTH, length);
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
+    // canBreatheUnderwater() is final in 1.21 - underwater breathing handled by entity type
 
     public boolean checkSpawnObstruction(LevelReader levelReader) {
         return levelReader.isUnobstructed(this);
@@ -352,10 +349,10 @@ public class MineGuardianEntity extends Monster {
     }
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn, @javax.annotation.Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
         this.setEyeClosed(true);
         timeSinceHadTarget = 10;
-        return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn, dataTag);
+        return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
     }
 
     @Override

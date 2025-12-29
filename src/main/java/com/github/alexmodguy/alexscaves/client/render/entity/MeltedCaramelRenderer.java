@@ -33,16 +33,16 @@ public class MeltedCaramelRenderer extends EntityRenderer<MeltedCaramelEntity> {
         poseStack.translate(0, randomYOffset, 0);
         poseStack.mulPose(Axis.YP.rotationDegrees(randomRotation));
         VertexConsumer vertexconsumer = multiBufferSource.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 0.0F, 0, 0, 1, alpha);
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1, alpha);
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 1.0F, 1, 1, 0, alpha);
-        vertex(vertexconsumer, matrix4f, matrix3f, packedLight, 0.0F, 1, 0, 0, alpha);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 0.0F, 0, 0, 1, alpha);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 1.0F, 0, 1, 1, alpha);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 1.0F, 1, 1, 0, alpha);
+        vertex(vertexconsumer, matrix4f, posestack$pose, packedLight, 0.0F, 1, 0, 0, alpha);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, multiBufferSource, packedLight);
     }
 
-    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int p_253829_, float x, int y, int u, int v, float alpha) {
-        vertexConsumer.addVertex(matrix4f, x - 0.5F, (float) 0.01F, y - 0.5F).setColor(1F, 1F, 1F, alpha).setUv((float) u, (float) v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(p_253829_).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, PoseStack.Pose pose, int p_253829_, float x, int y, int u, int v, float alpha) {
+        vertexConsumer.addVertex(matrix4f, x - 0.5F, (float) 0.01F, y - 0.5F).setColor(1F, 1F, 1F, alpha).setUv((float) u, (float) v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(p_253829_).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     public ResourceLocation getTextureLocation(MeltedCaramelEntity gumballEntity) {

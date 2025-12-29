@@ -17,7 +17,7 @@ public class CorrodentTailEntity extends ACMultipartEntity<CorrodentEntity> {
         this.refreshDimensions();
     }
 
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         return size;
     }
 

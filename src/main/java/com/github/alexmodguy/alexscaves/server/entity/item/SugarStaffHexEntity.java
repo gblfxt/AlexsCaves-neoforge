@@ -157,7 +157,7 @@ public class SugarStaffHexEntity extends Entity {
     }
 
 
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         return EntityDimensions.scalable(this.getHexScale() * 4.0F, 0.25F);
     }
     public float getYRenderOffset() {

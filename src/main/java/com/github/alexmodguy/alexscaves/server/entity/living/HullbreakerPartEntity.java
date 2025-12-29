@@ -34,7 +34,7 @@ public class HullbreakerPartEntity extends PartEntity<HullbreakerEntity> {
         this.refreshDimensions();
     }
 
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         return size;
     }
 

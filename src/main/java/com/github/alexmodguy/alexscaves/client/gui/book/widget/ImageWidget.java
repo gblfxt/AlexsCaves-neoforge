@@ -1,4 +1,5 @@
 package com.github.alexmodguy.alexscaves.client.gui.book.widget;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.google.gson.annotations.Expose;
@@ -70,10 +71,10 @@ public class ImageWidget extends BookWidget {
         poseStack.scale(scale, scale, scale);
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();
-        vertexconsumer.addVertex(matrix4f, texWidth, -texHeight, 0.0F).setColor(net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU1, scaledV0).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
-        vertexconsumer.addVertex(matrix4f, -texWidth, -texHeight, 0.0F).setColor(net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU0, scaledV0).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
-        vertexconsumer.addVertex(matrix4f, -texWidth, texHeight, 0.0F).setColor(net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU0, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
-        vertexconsumer.addVertex(matrix4f, texWidth, texHeight, 0.0F).setColor(net.minecraft.util.ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU1, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+        vertexconsumer.addVertex(matrix4f, texWidth, -texHeight, 0.0F).setColor(ACMath.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU1, scaledV0).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+        vertexconsumer.addVertex(matrix4f, -texWidth, -texHeight, 0.0F).setColor(ACMath.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU0, scaledV0).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+        vertexconsumer.addVertex(matrix4f, -texWidth, texHeight, 0.0F).setColor(ACMath.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU0, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+        vertexconsumer.addVertex(matrix4f, texWidth, texHeight, 0.0F).setColor(ACMath.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F)).setUv(scaledU1, scaledV1).setOverlay(NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
         poseStack.popPose();
 
     }

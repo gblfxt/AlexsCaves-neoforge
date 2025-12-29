@@ -189,9 +189,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         return super.getMaxFallDistance() + 10;
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
+    // canBreatheUnderwater() is final in 1.21 - underwater breathing handled by entity type
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -1305,7 +1303,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         return false;
     }
 
-    public EntityDimensions getDimensions(Pose poseIn) {
+    protected EntityDimensions getDefaultDimensions(Pose poseIn) {
         return this.isTremorzillaSwimming() ? SWIMMING_SIZE.scale(this.getScale()) : super.getDimensions(poseIn);
     }
 
