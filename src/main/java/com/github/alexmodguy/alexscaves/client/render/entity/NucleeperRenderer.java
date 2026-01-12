@@ -120,7 +120,7 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             VertexConsumer ivertexbuilder3 = bufferIn.getBuffer(RenderType.eyes(buttons));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder3, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             VertexConsumer ivertexbuilder4 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), 1.0F, 1.0F, 1.0F, explodeProgress);
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ACMath.colorFromFloat(explodeProgress, 1.0F, 1.0F, 1.0F));
 
         }
     }

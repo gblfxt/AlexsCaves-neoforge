@@ -6,6 +6,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -19,11 +20,14 @@ public class RadioactiveOnDestroyedBlockItem extends RadioactiveBlockItem {
     @Override
     public void onDestroyed(ItemEntity itemEntity, DamageSource damageSource){
         super.onDestroyed(itemEntity, damageSource);
-        if(!damageSource.isCreativePlayer() && !itemEntity.isRemoved()){
+        // In 1.21, isCreativePlayer() doesn't exist - check if source entity is creative player
+        boolean fromCreativePlayer = damageSource.getEntity() instanceof Player player && player.isCreative();
+        if(!fromCreativePlayer && !itemEntity.isRemoved()){
             itemEntity.discard();
             AreaEffectCloud cloud = new AreaEffectCloud(itemEntity.level(), itemEntity.getX(), itemEntity.getY(), itemEntity.getZ());
             cloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
-            cloud.setFixedColor(0X77D60E);
+            // In 1.21, setFixedColor was removed - particle color is determined by potion effects
+            // The particle already has green coloring from ACParticleRegistry.GAMMAROACH
             cloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 9600, 1));
             cloud.setRadius(2.0F);
             cloud.setDuration(12000);

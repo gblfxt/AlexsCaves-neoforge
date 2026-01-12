@@ -32,8 +32,16 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+import com.mojang.serialization.MapCodec;
 
 public class GeothermalVentBlock extends BaseEntityBlock {
+
+    public static final MapCodec<GeothermalVentBlock> CODEC = simpleCodec(p -> new GeothermalVentBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
     public static final IntegerProperty SMOKE_TYPE = IntegerProperty.create("smoke_type", 0, 3);
     public static final BooleanProperty SPAWNING_PARTICLES = BooleanProperty.create("spawning_particles");
@@ -81,8 +89,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
 
     }
 
-    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand hand, BlockHitResult result) {
-        ItemStack heldItem = player.getItemInHand(hand);
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack heldItem, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand hand, BlockHitResult result) {
         if (heldItem.is(Items.GLASS_BOTTLE) && blockState.getValue(SMOKE_TYPE) == 3 && blockState.getValue(SPAWNING_PARTICLES)) {
             ItemStack bottle = new ItemStack(ACItemRegistry.RADON_BOTTLE.get());
             if (!player.addItem(bottle)) {
@@ -92,9 +99,9 @@ public class GeothermalVentBlock extends BaseEntityBlock {
                 heldItem.shrink(1);
             }
             player.playSound(SoundEvents.BOTTLE_FILL);
-            return InteractionResult.SUCCESS;
+            return net.minecraft.world.ItemInteractionResult.SUCCESS;
         }
-        return super.use(blockState, level, blockPos, player, hand, result);
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @javax.annotation.Nullable

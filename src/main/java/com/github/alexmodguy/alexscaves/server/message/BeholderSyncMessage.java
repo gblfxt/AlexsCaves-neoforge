@@ -7,17 +7,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 
 public class BeholderSyncMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<BeholderSyncMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "beholder_sync_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BeholderSyncMessage> STREAM_CODEC = StreamCodec.of(BeholderSyncMessage::write, BeholderSyncMessage::read);
-
 
     public int beholderId;
     public boolean active;
@@ -25,10 +22,6 @@ public class BeholderSyncMessage implements CustomPacketPayload {
     public BeholderSyncMessage(int beholderId, boolean active) {
         this.beholderId = beholderId;
         this.active = active;
-    }
-
-
-    public BeholderSyncMessage() {
     }
 
     public static BeholderSyncMessage read(RegistryFriendlyByteBuf buf) {
@@ -40,10 +33,27 @@ public class BeholderSyncMessage implements CustomPacketPayload {
         buf.writeBoolean(message.active);
     }
 
-    public static void handle(BeholderSyncMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleServer(BeholderSyncMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = context.player();
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.beholderId);
+                if (entity instanceof BeholderEyeEntity beholder) {
+                    beholder.hasTakenFullControlOfCamera = message.active;
+                }
+            }
+        });
+    }
+
+    public static void handleClient(BeholderSyncMessage message, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.beholderId);
+                if (entity instanceof BeholderEyeEntity beholder) {
+                    beholder.hasTakenFullControlOfCamera = message.active;
+                }
+            }
         });
     }
 

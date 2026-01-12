@@ -48,9 +48,10 @@ public class PrimalMagmaBlock extends Block {
     }
 
     public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (!entity.isSteppingCarefully() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)) {
+        // Note: hasFrostWalker removed in 1.21, using fireImmune check instead
+        if (!entity.isSteppingCarefully() && entity instanceof LivingEntity && !entity.fireImmune()) {
             entity.hurt(level.damageSources().hotFloor(), 1.0F);
-            entity.setSecondsOnFire(3);
+            entity.igniteForSeconds(3);
         }
         super.stepOn(level, blockPos, blockState, entity);
     }
@@ -61,7 +62,7 @@ public class PrimalMagmaBlock extends Block {
                 if(!(entity instanceof ItemEntity)){
                     entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.9D, 0.1D, 0.9D));
                     entity.hurt(level.damageSources().hotFloor(), 1.0F);
-                    entity.setSecondsOnFire(3);
+                    entity.igniteForSeconds(3);
                 }
             }else{
                 entity.setDeltaMovement(entity.getDeltaMovement().add(0, 0.1D, 0));

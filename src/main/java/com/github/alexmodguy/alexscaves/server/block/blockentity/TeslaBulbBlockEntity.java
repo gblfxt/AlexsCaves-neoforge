@@ -58,7 +58,7 @@ public class TeslaBulbBlockEntity extends BlockEntity {
                     entity.dummyBolt.setDamage(1);
                     entity.dummyBolt.setVisualOnly(true);
                 }
-                for (LivingEntity entity1 : level.getEntitiesOfClass(LivingEntity.class, new AABB(blockPos.offset(-5, -5, -5), blockPos.offset(5, 5, 5)))) {
+                for (LivingEntity entity1 : level.getEntitiesOfClass(LivingEntity.class, new AABB(blockPos.getX() - 5, blockPos.getY() - 5, blockPos.getZ() - 5, blockPos.getX() + 5, blockPos.getY() + 5, blockPos.getZ() + 5))) {
                     entity1.thunderHit((ServerLevel) level, entity.dummyBolt);
                     entity1.setRemainingFireTicks(0);
                 }
@@ -72,7 +72,7 @@ public class TeslaBulbBlockEntity extends BlockEntity {
                 entity.strikeTime++;
                 //shock logic
                 if (entity.lightningPos != null && entity.strikeTime == -1) {
-                    AABB aabb = new AABB(entity.lightningPos.subtract(1, 1, 1), entity.lightningPos.add(1, 1, 1));
+                    AABB aabb = new AABB(entity.lightningPos.x - 1, entity.lightningPos.y - 1, entity.lightningPos.z - 1, entity.lightningPos.x + 1, entity.lightningPos.y + 1, entity.lightningPos.z + 1);
                     if (entity.dummyBolt == null) {
                         entity.dummyBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
                         entity.dummyBolt.setDamage(1);
@@ -107,16 +107,18 @@ public class TeslaBulbBlockEntity extends BlockEntity {
     @OnlyIn(Dist.CLIENT)
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        return new AABB(pos.offset(-1, -1, -1), pos.offset(2, 2, 2));
+        return new AABB(pos.getX() - 1, pos.getY() - 1, pos.getZ() - 1, pos.getX() + 2, pos.getY() + 2, pos.getZ() + 2);
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.exploding = tag.getBoolean("Exploding");
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putBoolean("Exploding", this.exploding);
     }
 

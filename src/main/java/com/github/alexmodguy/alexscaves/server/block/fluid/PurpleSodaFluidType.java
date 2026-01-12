@@ -32,29 +32,30 @@ public class PurpleSodaFluidType extends FluidType {
     public static final ResourceLocation FLUID_FLOWING = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "block/purple_soda_flowing");
     public static final ResourceLocation OVERLAY = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/under_purple_soda.png");
 
+    // Client extensions stored as field for RegisterClientExtensionsEvent
+    private final IClientFluidTypeExtensions clientExtensions = new IClientFluidTypeExtensions() {
+        @Override
+        public ResourceLocation getStillTexture() {
+            return FLUID_STILL;
+        }
+
+        @Override
+        public ResourceLocation getFlowingTexture() {
+            return FLUID_FLOWING;
+        }
+
+        @Override
+        public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
+            return OVERLAY;
+        }
+    };
+
     public PurpleSodaFluidType(Properties properties) {
         super(properties);
     }
 
-    @Override
-    public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-        consumer.accept(new IClientFluidTypeExtensions() {
-            @Override
-            public ResourceLocation getStillTexture() {
-                return FLUID_STILL;
-            }
-
-            @Override
-            public ResourceLocation getFlowingTexture() {
-                return FLUID_FLOWING;
-            }
-
-            @Override
-            public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
-                return OVERLAY;
-            }
-
-        });
+    public IClientFluidTypeExtensions getClientExtensions() {
+        return clientExtensions;
     }
 
     @Override

@@ -32,8 +32,9 @@ public class BiomeTreatItem extends CaveInfoItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
-        if (itemstack.isEdible() && getCaveBiome(itemstack) == null) {
-            if (player.canEat(itemstack.getFoodProperties(player).canAlwaysEat())) {
+        FoodProperties foodProps = itemstack.get(net.minecraft.core.component.DataComponents.FOOD);
+        if (foodProps != null && getCaveBiome(itemstack) == null) {
+            if (player.canEat(foodProps.canAlwaysEat())) {
                 player.startUsingItem(hand);
                 return InteractionResultHolder.consume(itemstack);
             } else {
@@ -45,17 +46,12 @@ public class BiomeTreatItem extends CaveInfoItem {
     }
 
     @Override
-    public boolean isEdible() {
-        return true;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @javax.annotation.Nullable Level worldIn, List<net.minecraft.network.chat.Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
         if (biomeResourceKey == null) {
             tooltip.add(Component.translatable("item.alexscaves.biome_treat.desc").withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, worldIn, tooltip, flagIn);
+        super.appendHoverText(stack, context, tooltip, flagIn);
     }
 
     public static int getBiomeTreatColorOf(Level level, ItemStack stack) {
@@ -76,13 +72,15 @@ public class BiomeTreatItem extends CaveInfoItem {
         return super.finishUsingItem(stack, level, livingEntity);
     }
 
+    // In 1.21, food properties are set via Item.Properties.food() in the registry
+    // This method is kept for compatibility but the actual food data comes from DataComponents
     @Override
-    public FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
+    public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
         return getCaveBiome(stack) == null ? ACFoods.BIOME_TREAT : ACFoods.BIOME_TREAT_DONE;
     }
 
     @Override
-    public SoundEvent getDrinkingSound() {
+    public SoundEvent getEatingSound() {
         return SoundEvents.GENERIC_EAT;
     }
 

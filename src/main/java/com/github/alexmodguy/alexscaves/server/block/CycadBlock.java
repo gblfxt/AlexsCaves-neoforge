@@ -29,6 +29,9 @@ import javax.annotation.Nullable;
 import java.util.stream.Stream;
 
 public class CycadBlock extends BushBlock implements BonemealableBlock {
+    public static final com.mojang.serialization.MapCodec<CycadBlock> CODEC = simpleCodec(p -> new CycadBlock());
+    @Override protected com.mojang.serialization.MapCodec<? extends BushBlock> codec() { return CODEC; }
+
     public static final BooleanProperty TOP = BooleanProperty.create("top");
 
     public static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 16, 12);
@@ -106,7 +109,7 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
         return false;
     }
 
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState, boolean idk) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos blockPos, BlockState blockState) {
         if(blockState.getValue(TOP)){
             int size = 0;
             BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();

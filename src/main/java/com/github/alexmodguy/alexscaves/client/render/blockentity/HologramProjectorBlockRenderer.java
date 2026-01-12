@@ -104,10 +104,10 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f1 = posestack$pose.pose();
         Matrix3f matrix3f1 = posestack$pose.normal();
-        lightConsumer.addVertex(matrix4f1, padStart, 0.0F, padEnd).setColor(220, 220, 255, (int) (amount * 150)).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose1, 0.0F, 1.0F, 0.0F);
-        lightConsumer.addVertex(matrix4f1, padEnd, 0.0F, padEnd).setColor(220, 220, 255, (int) (amount * 150)).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose1, 0.0F, 1.0F, 0.0F);
-        lightConsumer.addVertex(matrix4f1, padEnd, 0.0F, padStart).setColor(220, 220, 255, (int) (amount * 150)).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose1, 0.0F, 1.0F, 0.0F);
-        lightConsumer.addVertex(matrix4f1, padStart, 0.0F, padStart).setColor(220, 220, 255, (int) (amount * 150)).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose1, 0.0F, 1.0F, 0.0F);
+        lightConsumer.addVertex(matrix4f1, padStart, 0.0F, padEnd).setColor(220, 220, 255, (int) (amount * 150)).setUv(0.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+        lightConsumer.addVertex(matrix4f1, padEnd, 0.0F, padEnd).setColor(220, 220, 255, (int) (amount * 150)).setUv(1.0F, 1.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+        lightConsumer.addVertex(matrix4f1, padEnd, 0.0F, padStart).setColor(220, 220, 255, (int) (amount * 150)).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+        lightConsumer.addVertex(matrix4f1, padStart, 0.0F, padStart).setColor(220, 220, 255, (int) (amount * 150)).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
         poseStack.popPose();
         poseStack.pushPose();
         poseStack.translate(0F, -0.2F, 0F);
@@ -115,10 +115,10 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
         PoseStack.Pose posestack$pose1 = poseStack.last();
         Matrix4f matrix4f2 = posestack$pose1.pose();
         Matrix3f matrix3f2 = posestack$pose1.normal();
-        shineOriginVertex(lightConsumer, matrix4f2, matrix3f2, 0, 0);
-        shineLeftCornerVertex(lightConsumer, matrix4f2, matrix3f2, length, width, 0, 0);
-        shineRightCornerVertex(lightConsumer, matrix4f2, matrix3f2, length, width, 0, 0);
-        shineLeftCornerVertex(lightConsumer, matrix4f2, matrix3f2, length, width, 0, 0);
+        shineOriginVertex(lightConsumer, matrix4f2, posestack$pose1, 0, 0);
+        shineLeftCornerVertex(lightConsumer, matrix4f2, posestack$pose1, length, width, 0, 0);
+        shineRightCornerVertex(lightConsumer, matrix4f2, posestack$pose1, length, width, 0, 0);
+        shineLeftCornerVertex(lightConsumer, matrix4f2, posestack$pose1, length, width, 0, 0);
         if (projectorBlockEntity.isPlayerRender()) {
             poseStack.pushPose();
             poseStack.scale(1, amount, 1);
@@ -147,12 +147,14 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
     }
 
     private static String getPlayerModelName(PlayerInfo playerInfo, UUID uuid) {
-        return playerInfo == null ? DefaultPlayerSkin.getSkinModelName(uuid) : playerInfo.getModelName();
+        // In 1.21, use getSkin().model().id() instead of getModelName/getSkinModelName
+        return playerInfo == null ? DefaultPlayerSkin.get(uuid).model().id() : playerInfo.getSkin().model().id();
     }
 
 
     private static ResourceLocation getPlayerSkinTextureLocation(PlayerInfo playerInfo, UUID uuid) {
-        return playerInfo == null ? DefaultPlayerSkin.getDefaultSkin(uuid) : playerInfo.getSkinLocation();
+        // In 1.21, use getSkin().texture() instead of getSkinLocation/getDefaultSkin
+        return playerInfo == null ? DefaultPlayerSkin.get(uuid).texture() : playerInfo.getSkin().texture();
     }
 
     private static void renderPlayerHologram(UUID lastPlayerUUID, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int i) {
@@ -178,16 +180,17 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
     }
 
 
-    private static void shineOriginVertex(VertexConsumer p_114220_, Matrix4f p_114221_, Matrix3f p_114092_, float xOffset, float yOffset) {
-        p_114220_.addVertex(p_114221_, 0.0F, 0.0F, 0.0F).setColor(255, 255, 255, 230).setUv(xOffset + 0.5F, yOffset).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, 1.0F, 0.0F);
+    // In 1.21, setNormal takes PoseStack.Pose instead of Matrix3f
+    private static void shineOriginVertex(VertexConsumer p_114220_, Matrix4f p_114221_, PoseStack.Pose pose, float xOffset, float yOffset) {
+        p_114220_.addVertex(p_114221_, 0.0F, 0.0F, 0.0F).setColor(255, 255, 255, 230).setUv(xOffset + 0.5F, yOffset).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void shineLeftCornerVertex(VertexConsumer p_114215_, Matrix4f p_114216_, Matrix3f p_114092_, float p_114217_, float p_114218_, float xOffset, float yOffset) {
-        p_114215_.addVertex(p_114216_, -ACMath.HALF_SQRT_3 * p_114218_, p_114217_, 0).setColor(0, 0, 255, 0).setUv(xOffset, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, -1.0F, 0.0F);
+    private static void shineLeftCornerVertex(VertexConsumer p_114215_, Matrix4f p_114216_, PoseStack.Pose pose, float p_114217_, float p_114218_, float xOffset, float yOffset) {
+        p_114215_.addVertex(p_114216_, -ACMath.HALF_SQRT_3 * p_114218_, p_114217_, 0).setColor(0, 0, 255, 0).setUv(xOffset, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
-    private static void shineRightCornerVertex(VertexConsumer p_114224_, Matrix4f p_114225_, Matrix3f p_114092_, float p_114226_, float p_114227_, float xOffset, float yOffset) {
-        p_114224_.addVertex(p_114225_, ACMath.HALF_SQRT_3 * p_114227_, p_114226_, 0).setColor(0, 0, 255, 0).setUv(xOffset + 1, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, -1.0F, 0.0F);
+    private static void shineRightCornerVertex(VertexConsumer p_114224_, Matrix4f p_114225_, PoseStack.Pose pose, float p_114226_, float p_114227_, float xOffset, float yOffset) {
+        p_114224_.addVertex(p_114225_, ACMath.HALF_SQRT_3 * p_114227_, p_114226_, 0).setColor(0, 0, 255, 0).setUv(xOffset + 1, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
     public int getViewDistance() {

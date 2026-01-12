@@ -4,9 +4,9 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.AlexsCavesBoat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
@@ -19,7 +19,10 @@ import net.minecraft.world.phys.Vec3;
 
 public class AlexsCavesBoatEntity extends Boat implements AlexsCavesBoat {
 
-    public AlexsCavesBoatEntity(EntityType type, Level level) {
+    private static final EntityDataAccessor<Integer> AC_BOAT_TYPE = SynchedEntityData.defineId(AlexsCavesBoatEntity.class, EntityDataSerializers.INT);
+    private double lastYd;
+
+    public AlexsCavesBoatEntity(EntityType<? extends Boat> type, Level level) {
         super(type, level);
         this.blocksBuilding = true;
     }
@@ -38,8 +41,9 @@ public class AlexsCavesBoatEntity extends Boat implements AlexsCavesBoat {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(AC_BOAT_TYPE, 0);
     }
 
     @Override
@@ -50,7 +54,7 @@ public class AlexsCavesBoatEntity extends Boat implements AlexsCavesBoat {
     @Override
     protected void readAdditionalSaveData(CompoundTag nbt) {
         if (nbt.contains("ACBoatType")) {
-            this.entityData.set(DATA_ID_TYPE, AlexsCavesBoat.Type.byName(nbt.getString("ACBoatType")).ordinal());
+            this.entityData.set(AC_BOAT_TYPE, AlexsCavesBoat.Type.byName(nbt.getString("ACBoatType")).ordinal());
         }
     }
 
@@ -60,7 +64,8 @@ public class AlexsCavesBoatEntity extends Boat implements AlexsCavesBoat {
         if (!this.isPassenger()) {
             if (onGround) {
                 if (this.fallDistance > 3.0F) {
-                    if (this.status != Boat.Status.ON_LAND) {
+                    // Check if we're in water instead of checking private status field
+                    if (this.isInWater()) {
                         this.resetFallDistance();
                         return;
                     }
@@ -93,11 +98,11 @@ public class AlexsCavesBoatEntity extends Boat implements AlexsCavesBoat {
     }
 
     public void setACBoatType(AlexsCavesBoat.Type type) {
-        this.entityData.set(DATA_ID_TYPE, type.ordinal());
+        this.entityData.set(AC_BOAT_TYPE, type.ordinal());
     }
 
     public AlexsCavesBoat.Type getACBoatType() {
-        return AlexsCavesBoat.Type.byId(this.entityData.get(DATA_ID_TYPE));
+        return AlexsCavesBoat.Type.byId(this.entityData.get(AC_BOAT_TYPE));
     }
 
     @Override

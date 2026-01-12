@@ -20,11 +20,20 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.mojang.serialization.MapCodec;
+
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
 public class BoneRibsBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+
+    public static final MapCodec<BoneRibsBlock> CODEC = simpleCodec(p -> new BoneRibsBlock());
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return CODEC;
+    }
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty UNDER = BooleanProperty.create("under");
 

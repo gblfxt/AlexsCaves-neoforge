@@ -158,7 +158,8 @@ public class NuclearExplosionEntity extends Entity {
             return;
         }
         if (dummyExplosion == null) {
-            dummyExplosion = new Explosion(level(), null, this.getX(), this.getY(), this.getZ(), 10.0F, List.of());
+            // In 1.21, Explosion constructor requires more parameters
+            dummyExplosion = new Explosion(level(), null, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.KEEP, java.util.List.of());
         }
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {

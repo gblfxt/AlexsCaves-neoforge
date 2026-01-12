@@ -5,18 +5,16 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-
-import com.github.alexmodguy.alexscaves.server.entity.util.MagnetUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import com.github.alexmodguy.alexscaves.server.entity.util.MagneticEntityAccessor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 
 public class PlayerJumpFromMagnetMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<PlayerJumpFromMagnetMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "player_jump_from_magnet_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PlayerJumpFromMagnetMessage> STREAM_CODEC = StreamCodec.of(PlayerJumpFromMagnetMessage::write, PlayerJumpFromMagnetMessage::read);
-
 
     private int entityID;
     private boolean jumping;
@@ -25,7 +23,6 @@ public class PlayerJumpFromMagnetMessage implements CustomPacketPayload {
         this.entityID = entityID;
         this.jumping = jumping;
     }
-
 
     public static PlayerJumpFromMagnetMessage read(RegistryFriendlyByteBuf buf) {
         return new PlayerJumpFromMagnetMessage(buf.readInt(), buf.readBoolean());
@@ -36,10 +33,34 @@ public class PlayerJumpFromMagnetMessage implements CustomPacketPayload {
         buf.writeBoolean(message.jumping);
     }
 
-    public static void handle(PlayerJumpFromMagnetMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    private static void handleInternal(PlayerJumpFromMagnetMessage message, Level level) {
+        Entity entity = level.getEntity(message.entityID);
+        if (entity instanceof LivingEntity living) {
+            // Jump state is handled by MagneticEntityAccessor mixin and processed in MagnetUtil.tickMagnetism
+            // The postMagnetJump() method is called when the entity jumps off a magnet
+            if (living instanceof MagneticEntityAccessor accessor) {
+                if (message.jumping) {
+                    accessor.postMagnetJump();
+                }
+            }
+        }
+    }
+
+    public static void handleServer(PlayerJumpFromMagnetMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = context.player();
+            if (player != null) {
+                handleInternal(message, player.level());
+            }
+        });
+    }
+
+    public static void handleClient(PlayerJumpFromMagnetMessage message, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                handleInternal(message, player.level());
+            }
         });
     }
 
@@ -47,5 +68,4 @@ public class PlayerJumpFromMagnetMessage implements CustomPacketPayload {
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
-
 }

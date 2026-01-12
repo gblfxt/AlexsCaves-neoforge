@@ -15,6 +15,13 @@ import org.jetbrains.annotations.Nullable;
 
 public class AmberMonolithBlock extends BaseEntityBlock {
 
+    public static final com.mojang.serialization.MapCodec<AmberMonolithBlock> CODEC = simpleCodec(p -> new AmberMonolithBlock());
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     protected AmberMonolithBlock() {
         super(Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3F, 12.0F).sound(ACSoundTypes.AMBER_MONOLITH).lightLevel(block -> 5).noOcclusion());
     }

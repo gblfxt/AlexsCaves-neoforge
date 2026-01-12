@@ -32,9 +32,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.MapCodec;
+
 import java.util.function.ToIntFunction;
 
 public class AbyssalAltarBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+
+    public static final MapCodec<AbyssalAltarBlock> CODEC = simpleCodec(p -> new AbyssalAltarBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
     public static final VoxelShape SHAPE = ACMath.buildShape(
             Block.box(3, 0, 3, 13, 12, 13), Block.box(0, 12, 0, 16, 16, 16)

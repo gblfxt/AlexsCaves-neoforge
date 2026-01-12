@@ -5,14 +5,17 @@ import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -27,10 +30,27 @@ public class ResistorShieldItem extends ShieldItem {
         super(new Item.Properties().stacksTo(1).durability(1000).rarity(Rarity.UNCOMMON));
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
+    // Helper methods for 1.21 DataComponents API
+    private static CompoundTag getTagOrEmpty(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null ? customData.copyTag() : new CompoundTag();
     }
+
+    private static void setTag(ItemStack stack, CompoundTag tag) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    private static boolean hasTag(ItemStack stack) {
+        return stack.has(DataComponents.CUSTOM_DATA);
+    }
+
+    // Helper to get enchantment level - enchantments are data-driven in 1.21
+    private static int getEnchantmentLevel(ItemStack stack, Object enchantmentKey) {
+        // TODO: Implement proper enchantment lookup using registry
+        return 0;
+    }
+
+    // Client extensions are now registered via RegisterClientExtensionsEvent in ClientProxy
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
@@ -42,7 +62,8 @@ public class ResistorShieldItem extends ShieldItem {
         return InteractionResultHolder.consume(itemstack);
     }
 
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
         tooltip.add(Component.translatable("item.alexscaves.resistor_shield.desc").withStyle(ChatFormatting.GRAY));
     }
 
@@ -58,10 +79,10 @@ public class ResistorShieldItem extends ShieldItem {
 
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int timeUsing) {
         super.onUseTick(level, living, stack, timeUsing);
-        int i = getUseDuration(stack) - timeUsing;
+        int i = getUseDuration(stack, living) - timeUsing;
         boolean scarlet = isScarlet(stack);
         boolean firstHit = i >= 10 && i <= 12;
-        int slamEnchantAmount = stack.getEnchantmentLevel(ACEnchantmentRegistry.HEAVY_SLAM.get());
+        int slamEnchantAmount = getEnchantmentLevel(stack, ACEnchantmentRegistry.HEAVY_SLAM);
         float range = 5F;
         if (level.isClientSide) {
             setUseTime(stack, i);
@@ -96,9 +117,7 @@ public class ResistorShieldItem extends ShieldItem {
             }
         }
         if (i == 10 && !level.isClientSide) {
-            stack.hurtAndBreak(1, living, (player1) -> {
-                player1.broadcastBreakEvent(player1.getUsedItemHand());
-            });
+            stack.hurtAndBreak(1, living, EquipmentSlot.MAINHAND);
         }
     }
 
@@ -115,14 +134,17 @@ public class ResistorShieldItem extends ShieldItem {
         super.inventoryTick(stack, level, entity, i, held);
         if (getUseTime(stack) != 0 && entity instanceof LivingEntity living && !living.getUseItem().equals(stack)) {
             setUseTime(stack, 0);
-            stack.getOrCreateTag().putInt("PrevUseTime", 0);
+            CompoundTag tag = getTagOrEmpty(stack);
+            tag.putInt("PrevUseTime", 0);
+            setTag(stack, tag);
         }
         if (level.isClientSide) {
             boolean scarlet = isScarlet(stack);
             int switchTime = getSwitchTime(stack);
-            CompoundTag tag = stack.getOrCreateTag();
+            CompoundTag tag = getTagOrEmpty(stack);
             if (tag.getInt("PrevSwitchTime") != tag.getInt("SwitchTime")) {
                 tag.putInt("PrevSwitchTime", getSwitchTime(stack));
+                setTag(stack, tag);
             }
             if (scarlet && switchTime < 5.0F) {
                 setSwitchTime(stack, switchTime + 1);
@@ -134,50 +156,58 @@ public class ResistorShieldItem extends ShieldItem {
     }
 
     public static void setUseTime(ItemStack stack, int useTime) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putInt("PrevUseTime", getUseTime(stack));
         tag.putInt("UseTime", useTime);
+        setTag(stack, tag);
     }
 
     public static void setSwitchTime(ItemStack stack, int useTime) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putInt("PrevSwitchTime", getSwitchTime(stack));
         tag.putInt("SwitchTime", useTime);
+        setTag(stack, tag);
     }
 
 
     public static void setPolarity(ItemStack stack, boolean scarlet) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putBoolean("Polarity", scarlet);
+        setTag(stack, tag);
     }
 
     public static int getUseTime(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null ? compoundtag.getInt("UseTime") : 0;
+        if (!hasTag(stack)) return 0;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.getInt("UseTime");
     }
 
     public static float getLerpedUseTime(ItemStack stack, float f) {
-        CompoundTag compoundtag = stack.getTag();
-        float prev = compoundtag != null ? (float) compoundtag.getInt("PrevUseTime") : 0F;
-        float current = compoundtag != null ? (float) compoundtag.getInt("UseTime") : 0F;
+        if (!hasTag(stack)) return 0F;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        float prev = (float) compoundtag.getInt("PrevUseTime");
+        float current = (float) compoundtag.getInt("UseTime");
         return prev + f * (current - prev);
     }
 
     public static int getSwitchTime(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null ? compoundtag.getInt("SwitchTime") : 0;
+        if (!hasTag(stack)) return 0;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.getInt("SwitchTime");
     }
 
     public static float getLerpedSwitchTime(ItemStack stack, float f) {
-        CompoundTag compoundtag = stack.getTag();
-        float prev = compoundtag != null ? (float) compoundtag.getInt("PrevSwitchTime") : 0F;
-        float current = compoundtag != null ? (float) compoundtag.getInt("SwitchTime") : 0F;
+        if (!hasTag(stack)) return 0F;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        float prev = (float) compoundtag.getInt("PrevSwitchTime");
+        float current = (float) compoundtag.getInt("SwitchTime");
         return prev + f * (current - prev);
     }
 
     public static boolean isScarlet(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null ? compoundtag.getBoolean("Polarity") : false;
+        if (!hasTag(stack)) return false;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.getBoolean("Polarity");
     }
 
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {

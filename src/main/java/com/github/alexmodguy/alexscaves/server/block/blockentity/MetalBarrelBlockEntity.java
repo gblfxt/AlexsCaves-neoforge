@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
+    private Component customName;
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         protected void onOpen(Level p_155062_, BlockPos p_155063_, BlockState p_155064_) {
             MetalBarrelBlockEntity.this.playSound(p_155064_, ACSoundRegistry.METAL_BARREL_LID.get());
@@ -51,21 +52,21 @@ public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
         super(ACBlockEntityRegistry.METAL_BARREL.get(), p_155052_, p_155053_);
     }
 
-    protected void saveAdditional(CompoundTag p_187459_) {
-        super.saveAdditional(p_187459_);
+    @Override
+    protected void saveAdditional(CompoundTag p_187459_, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(p_187459_, registries);
         if (!this.trySaveLootTable(p_187459_)) {
-            ContainerHelper.saveAllItems(p_187459_, this.items);
+            ContainerHelper.saveAllItems(p_187459_, this.items, registries);
         }
-
     }
 
-    public void load(CompoundTag p_155055_) {
-        super.load(p_155055_);
+    @Override
+    protected void loadAdditional(CompoundTag p_155055_, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(p_155055_, registries);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(p_155055_)) {
-            ContainerHelper.loadAllItems(p_155055_, this.items);
+            ContainerHelper.loadAllItems(p_155055_, this.items, registries);
         }
-
     }
 
     public int getContainerSize() {
@@ -82,6 +83,20 @@ public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
 
     protected Component getDefaultName() {
         return Component.translatable("block.alexscaves.metal_barrel");
+    }
+
+    public void setCustomName(Component name) {
+        this.customName = name;
+    }
+
+    @Override
+    public Component getName() {
+        return this.customName != null ? this.customName : this.getDefaultName();
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return this.getName();
     }
 
     protected AbstractContainerMenu createMenu(int p_58598_, Inventory p_58599_) {

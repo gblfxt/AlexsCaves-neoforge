@@ -83,8 +83,8 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
 
     private void explode() {
         this.remove(RemovalReason.KILLED);
-        Explosion.BlockInteraction blockinteraction = net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(level(), this) ? level().getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
-        boolean inWater = this.getFeetBlockState() != null && this.getFeetBlockState().getFluidState().is(FluidTags.WATER);
+        Explosion.BlockInteraction blockinteraction = level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? level().getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
+        boolean inWater = this.getBlockStateOn() != null && this.getBlockStateOn().getFluidState().is(FluidTags.WATER);
         MineExplosion explosion = new MineExplosion(level(), this, this.getX(), this.getY(0.5), this.getZ(), 2.0F, inWater, blockinteraction);
         explosion.explode();
         explosion.finalizeExplosion(true);

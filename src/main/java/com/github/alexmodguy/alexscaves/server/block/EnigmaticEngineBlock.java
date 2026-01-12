@@ -20,6 +20,9 @@ import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Nullable;
 
 public class EnigmaticEngineBlock extends BaseEntityBlock {
+    public static final com.mojang.serialization.MapCodec<EnigmaticEngineBlock> CODEC = simpleCodec(p -> new EnigmaticEngineBlock());
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
+
     public EnigmaticEngineBlock() {
         super(Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(6F, 12.0F).sound(SoundType.COPPER));
     }

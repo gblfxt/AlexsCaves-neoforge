@@ -43,7 +43,7 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
     public static final Animation ANIMATION_ATTACK = Animation.create(25);
     public static final Animation ANIMATION_SPIN = Animation.create(70);
     public static final Animation ANIMATION_TRADE = Animation.create(75);
-    private static final EntityDimensions SWIMMING_SIZE = new EntityDimensions(1.2F, 1.5F, false);
+    private static final EntityDimensions SWIMMING_SIZE = EntityDimensions.scalable(1.2F, 1.5F);
 
     private int spinCooldown = 0;
     private int rangedCooldown = 0;

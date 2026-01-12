@@ -101,7 +101,7 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return 0.99F * dimensions.height;
+        return 0.99F * dimensions.height();
     }
 
     @Override

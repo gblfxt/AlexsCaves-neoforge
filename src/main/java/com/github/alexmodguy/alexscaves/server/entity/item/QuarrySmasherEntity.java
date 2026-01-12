@@ -130,7 +130,7 @@ public class QuarrySmasherEntity extends Entity {
             for (Player player : level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(advancementRange))) {
                 if (player.distanceTo(this) < advancementRange) {
                     flag = true;
-                    ACAdvancementTriggerRegistry.FINISHED_QUARRY.triggerForEntity(player);
+                    ACAdvancementTriggerRegistry.FINISHED_QUARRY.get().triggerForEntity(player);
                 }
             }
             triggerAdvancement = !flag;
@@ -230,7 +230,7 @@ public class QuarrySmasherEntity extends Entity {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;

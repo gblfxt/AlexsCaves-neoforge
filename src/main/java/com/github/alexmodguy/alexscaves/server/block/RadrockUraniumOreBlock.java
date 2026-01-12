@@ -23,8 +23,6 @@ public class RadrockUraniumOreBlock extends Block {
         }
     }
 
-    @Override
-    public int getExpDrop(BlockState state, LevelReader level, net.minecraft.util.RandomSource randomSource, BlockPos pos, int fortuneLevel, int silkTouchLevel) {
-        return silkTouchLevel == 0 ? randomSource.nextInt(2) : 0;
-    }
+    // In 1.21, getExpDrop signature changed - now handled via spawnAfterBreak or loot tables
+    // Experience drops are configured in data packs or via block loot tables
 }

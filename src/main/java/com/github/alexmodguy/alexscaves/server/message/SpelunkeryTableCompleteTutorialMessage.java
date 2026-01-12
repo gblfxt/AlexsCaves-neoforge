@@ -6,7 +6,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
 
@@ -14,15 +13,10 @@ public class SpelunkeryTableCompleteTutorialMessage implements CustomPacketPaylo
     public static final CustomPacketPayload.Type<SpelunkeryTableCompleteTutorialMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "spelunkery_table_complete_tutorial_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SpelunkeryTableCompleteTutorialMessage> STREAM_CODEC = StreamCodec.of(SpelunkeryTableCompleteTutorialMessage::write, SpelunkeryTableCompleteTutorialMessage::read);
 
-
     public boolean completedTutorial;
 
     public SpelunkeryTableCompleteTutorialMessage(boolean completedTutorial) {
         this.completedTutorial = completedTutorial;
-    }
-
-
-    public SpelunkeryTableCompleteTutorialMessage() {
     }
 
     public static SpelunkeryTableCompleteTutorialMessage read(RegistryFriendlyByteBuf buf) {
@@ -33,10 +27,9 @@ public class SpelunkeryTableCompleteTutorialMessage implements CustomPacketPaylo
         buf.writeBoolean(message.completedTutorial);
     }
 
-    public static void handle(SpelunkeryTableCompleteTutorialMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleServer(SpelunkeryTableCompleteTutorialMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            AlexsCaves.PROXY.setSpelunkeryTutorialComplete(message.completedTutorial);
         });
     }
 

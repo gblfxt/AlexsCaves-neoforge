@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 
 public class TelsaBulbBlockRenderer<T extends TeslaBulbBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -37,7 +38,7 @@ public class TelsaBulbBlockRenderer<T extends TeslaBulbBlockEntity> implements B
         float g = 1F;
         float b = 1F;
         MODEL.setupAnim(null, 0, teslaBulb.getExplodeProgress(partialTicks), teslaBulb.age + partialTicks, 0, 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getTeslaBulb(TEXTURE)), combinedLightIn, combinedOverlayIn, r, g, b, 1);
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getTeslaBulb(TEXTURE)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, r, g, b));
 
 
         poseStack.popPose();

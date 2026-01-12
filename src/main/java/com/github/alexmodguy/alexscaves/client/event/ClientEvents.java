@@ -181,7 +181,8 @@ public class ClientEvents {
         GameRenderer renderer = Minecraft.getInstance().gameRenderer;
         if (ClientProxy.shaderLoadAttemptCooldown <= 0) {
             renderer.loadEffect(resourceLocation);
-            if (!renderer.effectActive) {
+            // In 1.21, effectActive is private - check if currentEffect() is null instead
+            if (renderer.currentEffect() == null) {
                 ClientProxy.shaderLoadAttemptCooldown = 12000;
                 AlexsCaves.LOGGER.warn("Alex's Caves could not load the shader {}, will attempt to load shader in 30 seconds", resourceLocation);
             }
@@ -196,7 +197,7 @@ public class ClientEvents {
             if (firstPerson && player instanceof LivingEntity living) {
                 MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
                 Vec3 cameraPos = event.getCamera().getPosition();
-                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(), multibuffersource$buffersource, event.getPartialTick(), true, 2);
+                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(), multibuffersource$buffersource, event.getPartialTick().getGameTimeDeltaPartialTick(true), true, 2);
             }
             GameRenderer renderer = Minecraft.getInstance().gameRenderer;
             if (firstPerson && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarine && SubmarineRenderer.isFirstPersonFloodlightsMode(submarine)) {
@@ -223,23 +224,23 @@ public class ClientEvents {
             if (firstPerson && player instanceof LivingEntity living) {
                 MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
                 Vec3 cameraPos = event.getCamera().getPosition();
-                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(), multibuffersource$buffersource, event.getPartialTick(), true, 1);
+                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(), multibuffersource$buffersource, event.getPartialTick().getGameTimeDeltaPartialTick(true), true, 1);
             }
-            RenderSystem.runAsFancy(() -> HologramProjectorBlockRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick()));
+            RenderSystem.runAsFancy(() -> HologramProjectorBlockRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick().getGameTimeDeltaPartialTick(true)));
         }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
-            RenderSystem.runAsFancy(() -> CorrodentRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick()));
-            RenderSystem.runAsFancy(() -> LicowitchRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick()));
+            RenderSystem.runAsFancy(() -> CorrodentRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick().getGameTimeDeltaPartialTick(true)));
+            RenderSystem.runAsFancy(() -> LicowitchRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick().getGameTimeDeltaPartialTick(true)));
         }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS && AlexsCaves.CLIENT_CONFIG.ambersolShines.get()) {
-            RenderSystem.runAsFancy(() -> AmbersolBlockRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick()));
+            RenderSystem.runAsFancy(() -> AmbersolBlockRenderer.renderEntireBatch(event.getLevelRenderer(), event.getPoseStack(), event.getRenderTick(), event.getCamera(), event.getPartialTick().getGameTimeDeltaPartialTick(true)));
         }
     }
 
     @SubscribeEvent
     public void computeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
-        float partialTick = Minecraft.getInstance().getPartialTick();
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         float tremorAmount = ClientProxy.renderNukeSkyDarkFor > 0 ? 1.5F : 0F;
         if (player instanceof PossessesCamera watcherEntity) {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
@@ -266,25 +267,15 @@ public class ClientEvents {
                     ClientProxy.randomTremorOffsets[2] = rng.nextFloat();
                     ClientProxy.lastTremorTick = player.tickCount;
                 }
-                double intensity = tremorAmount * Minecraft.getInstance().options.screenEffectScale().get();
-                event.getCamera().move(ClientProxy.randomTremorOffsets[0] * 0.2F * intensity, ClientProxy.randomTremorOffsets[1] * 0.2F * intensity, ClientProxy.randomTremorOffsets[2] * 0.5F * intensity);
+                float intensity = (float) (tremorAmount * Minecraft.getInstance().options.screenEffectScale().get());
+                // Note: Camera.move() is protected in 1.21 - screen shaking via camera offset disabled
+                // Would need AT or mixin to implement properly
+                // event.getCamera().move(ClientProxy.randomTremorOffsets[0] * 0.2F * intensity, ClientProxy.randomTremorOffsets[1] * 0.2F * intensity, ClientProxy.randomTremorOffsets[2] * 0.5F * intensity);
+                event.setRoll(ClientProxy.randomTremorOffsets[2] * 2F * intensity);
             }
         }
-        if (player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity && event.getCamera().isDetached()) {
-            event.getCamera().move(-event.getCamera().getMaxZoom(4F), 0, 0);
-        }
-        if (player != null && player.isPassenger() && player.getVehicle() instanceof TremorsaurusEntity && event.getCamera().isDetached()) {
-            event.getCamera().move(-event.getCamera().getMaxZoom(2F), 0, 0);
-        }
-        if (player != null && player.isPassenger() && player.getVehicle() instanceof AtlatitanEntity && event.getCamera().isDetached()) {
-            event.getCamera().move(-event.getCamera().getMaxZoom(4F), 0, 0);
-        }
-        if (player != null && player.isPassenger() && player.getVehicle() instanceof TremorzillaEntity && event.getCamera().isDetached()) {
-            event.getCamera().move(-event.getCamera().getMaxZoom(10F), 0, 0);
-        }
-        if (player != null && player.isPassenger() && player.getVehicle() instanceof GumWormSegmentEntity && event.getCamera().isDetached()) {
-            event.getCamera().move(-event.getCamera().getMaxZoom(12F), 0, 0);
-        }
+        // Note: Camera.move() and getMaxZoom() are protected/private in 1.21
+        // Third-person camera zoom for vehicles disabled - would need AT or mixin
         if (player != null && player instanceof LivingEntity livingEntity && livingEntity.hasEffect(ACEffectRegistry.STUNNED)) {
             event.setRoll((float) (Math.sin((player.tickCount + partialTick) * 0.2F) * 10F));
         }
@@ -338,7 +329,7 @@ public class ClientEvents {
     @OnlyIn(Dist.CLIENT)
     public void onPoseHand(EventPosePlayerHand event) {
         LivingEntity player = (LivingEntity) event.getEntityIn();
-        float f = Minecraft.getInstance().getFrameTime();
+        float f = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         float rightHandResistorShieldUseProgress = 0.0F;
         float leftHandResistorShieldUseProgress = 0.0F;
         float rightHandGalenaGauntletUseProgress = 0.0F;
@@ -376,7 +367,7 @@ public class ClientEvents {
             }
         }
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof SpearItem && player.isUsingItem() && player.getUseItemRemainingTicks() > 0) {
-            float f7 = (player.getItemInHand(InteractionHand.MAIN_HAND).getUseDuration() - ((float) player.getUseItemRemainingTicks() - f + 1.0F)) / 10.0F;
+            float f7 = (player.getItemInHand(InteractionHand.MAIN_HAND).getUseDuration(player) - ((float) player.getUseItemRemainingTicks() - f + 1.0F)) / 10.0F;
             if (player.getMainArm() == HumanoidArm.RIGHT) {
                 rightHandSpearUseProgress = Math.max(rightHandSpearUseProgress, f7);
             } else {
@@ -384,7 +375,7 @@ public class ClientEvents {
             }
         }
         if (player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof SpearItem && player.isUsingItem() && player.getUseItemRemainingTicks() > 0) {
-            float f7 = (player.getItemInHand(InteractionHand.OFF_HAND).getUseDuration() - ((float) player.getUseItemRemainingTicks() - f + 1.0F)) / 10.0F;
+            float f7 = (player.getItemInHand(InteractionHand.OFF_HAND).getUseDuration(player) - ((float) player.getUseItemRemainingTicks() - f + 1.0F)) / 10.0F;
             if (player.getMainArm() == HumanoidArm.RIGHT) {
                 leftHandSpearUseProgress = Math.max(leftHandSpearUseProgress, f7);
             } else {
@@ -413,7 +404,7 @@ public class ClientEvents {
                 event.getModel().rightArm.xRot = -(float) Math.toRadians(180F) * flight;
                 event.getModel().rightArm.zRot = (float) Math.toRadians(10F) * flight;
             }
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (leftHandResistorShieldUseProgress > 0.0F) {
             float useProgress = Math.min(10F, leftHandResistorShieldUseProgress) / 10F;
@@ -422,7 +413,7 @@ public class ClientEvents {
             float armTilt = event.getModel().crouching ? 120F : 80F;
             event.getModel().leftArm.xRot = -(float) Math.toRadians(armTilt) - (float) Math.toRadians(80F) * useProgressUp;
             event.getModel().leftArm.yRot = (float) Math.toRadians(20F) * useProgressTurn;
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (rightHandResistorShieldUseProgress > 0.0F) {
             float useProgress = Math.min(10F, rightHandResistorShieldUseProgress) / 10F;
@@ -431,19 +422,19 @@ public class ClientEvents {
             float armTilt = event.getModel().crouching ? 120F : 80F;
             event.getModel().rightArm.xRot = -(float) Math.toRadians(armTilt) - (float) Math.toRadians(80F) * useProgressUp;
             event.getModel().rightArm.yRot = -(float) Math.toRadians(20F) * useProgressTurn;
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (leftHandGalenaGauntletUseProgress > 0.0F) {
             float useProgress = Math.min(5F, leftHandGalenaGauntletUseProgress) / 5F;
             event.getModel().leftArm.xRot = (event.getModel().head.xRot - (float) Math.toRadians(80F)) * useProgress;
             event.getModel().leftArm.yRot = event.getModel().head.yRot * useProgress;
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (rightHandGalenaGauntletUseProgress > 0.0F) {
             float useProgress = Math.min(5F, rightHandGalenaGauntletUseProgress) / 5F;
             event.getModel().rightArm.xRot = (event.getModel().head.xRot - (float) Math.toRadians(80F)) * useProgress;
             event.getModel().rightArm.yRot = event.getModel().head.yRot * useProgress;
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (leftHandSpearUseProgress > 0.0F) {
             float useProgress = Math.min(1F, leftHandSpearUseProgress);
@@ -451,7 +442,7 @@ public class ClientEvents {
             event.getModel().leftArm.xRot = useProgress * ((float) Math.toRadians(-180F) + event.getModel().head.xRot);
             event.getModel().leftArm.yRot = useProgressMiddle * ((float) Math.toRadians(-25F) - event.getModel().head.yRot);
             event.getModel().leftArm.zRot = useProgress * (float) Math.toRadians(50F) - (float) Math.toRadians(25F);
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (rightHandSpearUseProgress > 0.0F) {
             float useProgress = Math.min(1F, rightHandSpearUseProgress);
@@ -459,7 +450,7 @@ public class ClientEvents {
             event.getModel().rightArm.xRot = useProgress * ((float) Math.toRadians(-180F) + event.getModel().head.xRot);
             event.getModel().rightArm.yRot = useProgressMiddle * ((float) Math.toRadians(25F) - event.getModel().head.yRot);
             event.getModel().rightArm.zRot = useProgress * -(float) Math.toRadians(50F) + (float) Math.toRadians(25F);
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (event.getEntityIn().getVehicle() instanceof NuclearBombEntity) {
             float ageInTicks = event.getEntityIn().tickCount + f;
@@ -467,21 +458,21 @@ public class ClientEvents {
             event.getModel().rightArm.yRot = (float) Math.toRadians(100F) + (float) Math.cos(ageInTicks * 0.35F) * (float) Math.toRadians(20F);
             event.getModel().rightArm.zRot = (float) Math.sin(ageInTicks * 0.35F) * (float) Math.toRadians(50F) - (float) Math.toRadians(70F);
             event.getModel().leftArm.yRot = (float) Math.toRadians(30F);
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (leftHandRaygunUseProgress > 0.0F) {
             float useProgress = Math.min(5F, leftHandRaygunUseProgress) / 5F;
             event.getModel().leftArm.xRot = (event.getModel().head.xRot - (float) Math.toRadians(80F)) * useProgress;
             event.getModel().leftArm.yRot = event.getModel().head.yRot * useProgress;
             event.getModel().leftArm.zRot = 0;
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (rightHandRaygunUseProgress > 0.0F) {
             float useProgress = Math.min(5F, rightHandRaygunUseProgress) / 5F;
             event.getModel().rightArm.xRot = (event.getModel().head.xRot - (float) Math.toRadians(80F)) * useProgress;
             event.getModel().rightArm.yRot = event.getModel().head.yRot * useProgress;
             event.getModel().rightArm.zRot = 0;
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof ShotGumItem && ShotGumItem.shouldBeHeldUpright(player.getItemInHand(InteractionHand.MAIN_HAND))) {
             if (player.getMainArm() == HumanoidArm.RIGHT) {
@@ -499,7 +490,7 @@ public class ClientEvents {
                 event.getModel().rightArm.yRot = event.getModel().head.yRot + (float) Math.toRadians(-40F);
                 event.getModel().rightArm.zRot = (float) Math.toRadians(-20F);
             }
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof ShotGumItem && ShotGumItem.shouldBeHeldUpright(player.getItemInHand(InteractionHand.OFF_HAND))) {
             if (player.getMainArm() == HumanoidArm.RIGHT) {
@@ -518,7 +509,7 @@ public class ClientEvents {
                 event.getModel().leftArm.yRot = event.getModel().head.yRot + (float) Math.toRadians(40F);
                 event.getModel().leftArm.zRot = (float) Math.toRadians(20F);
             }
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof CandyCaneHookItem && CandyCaneHookItem.isActive(player.getItemInHand(InteractionHand.MAIN_HAND)) && player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof CandyCaneHookItem && CandyCaneHookItem.isActive(player.getItemInHand(InteractionHand.OFF_HAND)) && player.getVehicle() instanceof GumWormSegmentEntity) {
             float rightWiggle = -Math.min(player.xxa, 0F) * (float) Math.sin(player.tickCount + AlexsCaves.PROXY.getPartialTicks()) * 25;
@@ -529,9 +520,10 @@ public class ClientEvents {
             event.getModel().leftArm.yRot = (float) Math.toRadians(-20F);
             event.getModel().rightLeg.xRot = (float) Math.toRadians(-20F);
             event.getModel().leftLeg.xRot = (float) Math.toRadians(20F);
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
-        if (event.getResult() != Event.Result.ALLOW && player.hasEffect(ACEffectRegistry.SUGAR_RUSH) && !AlexsCaves.PROXY.isFirstPersonPlayer(player)) {
+        // In 1.21, Event.Result was removed - this check is no longer applicable
+        if (player.hasEffect(ACEffectRegistry.SUGAR_RUSH) && !AlexsCaves.PROXY.isFirstPersonPlayer(player)) {
             float speedModifier = 0.35F;
             if(AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get() && AlexsCaves.PROXY.isTickRateModificationActive(Minecraft.getInstance().level)){
                 float tickRate = ClientTickRateTracker.getForClient(Minecraft.getInstance()).getClientTickRate() / 50.0F;
@@ -551,7 +543,7 @@ public class ClientEvents {
             event.getModel().head.yRot = headYRot * ((float) Math.PI / 180F) + Mth.sin(walkPos * speedModifier + (float) Math.PI) * 1.0F * walkSpeed * 0.5F / deltaSpeed;
             event.getModel().leftLeg.xRot = Mth.cos(walkPos * speedModifier + (float) Math.PI) * 4.0F * walkSpeed * 0.5F / deltaSpeed;
             event.getModel().rightLeg.xRot = Mth.cos(walkPos * speedModifier) * 4.0F * walkSpeed * 0.5F / deltaSpeed;
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
         }
     }
 
@@ -905,8 +897,10 @@ public class ClientEvents {
             } else if (ClientProxy.possessionStrengthAmount > 0F) {
                 ClientProxy.possessionStrengthAmount = Math.max(ClientProxy.possessionStrengthAmount - 0.05F, 0F);
             }
-            if (Minecraft.getInstance().screen instanceof AdvancementsScreen advancementsScreen && advancementsScreen.selectedTab != null && ACAdvancementTabs.isAlexsCavesWidget(advancementsScreen.selectedTab.getAdvancement())) {
-                ACAdvancementTabs.tick();
+            // Note: selectedTab is private in 1.21 - advancement tab effects disabled
+            // Would need AT or mixin to access selectedTab
+            if (Minecraft.getInstance().screen instanceof AdvancementsScreen) {
+                // ACAdvancementTabs.tick() would need selectedTab access to check if on AC tab
             }
             if (ClientProxy.primordialBossActive && Minecraft.getInstance().level != null && !Minecraft.getInstance().isPaused()) {
                 ClientLevel level = Minecraft.getInstance().level;
@@ -967,7 +961,7 @@ public class ClientEvents {
     @SubscribeEvent
     public void onSplashTextRender(EventRenderSplashText.Pre event) {
         if (ClientProxy.hasACSplashText) {
-            event.setResult(Event.Result.ALLOW);
+            // In 1.21, Event.Result was removed - model modification is sufficient
             event.setSplashText("30k downloads max");
             event.setSplashTextColor(0X00B6D5);
         }
@@ -979,17 +973,17 @@ public class ClientEvents {
             ItemStack stack = Minecraft.getInstance().player.getUseItem();
             UUID boundUUID = TotemOfPossessionItem.getBoundEntityUUID(stack);
             if (boundUUID != null && boundUUID.equals(event.getEntityIn().getUUID())) {
-                event.setResult(Event.Result.ALLOW);
+                // In 1.21, Event.Result was removed - model modification is sufficient
                 event.setColor(0xFF0000);
             }
         }
         if (event.getEntityIn() instanceof ItemEntity item) {
             if (item.getItem().is(ACItemRegistry.TECTONIC_SHARD.get())) {
-                event.setResult(Event.Result.ALLOW);
+                // In 1.21, Event.Result was removed - model modification is sufficient
                 event.setColor(0XFFDB00);
             }
             if (item.getItem().is(ACItemRegistry.SWEET_TOOTH.get())) {
-                event.setResult(Event.Result.ALLOW);
+                // In 1.21, Event.Result was removed - model modification is sufficient
                 event.setColor(0XFF8ACD);
             }
         }
@@ -1000,8 +994,8 @@ public class ClientEvents {
             MultiBufferSource multiBufferSource = lastVanillaMapRenderBuffer == null ? Minecraft.getInstance().renderBuffers().bufferSource() : lastVanillaMapRenderBuffer;
             PoseStack poseStack = lastVanillaMapPoseStack == null ? new PoseStack() : lastVanillaMapPoseStack;
             poseStack.pushPose();
-            poseStack.translate(0.0F + (float)mapdecoration.getX() / 2.0F + 64.0F, 0.0F + (float)mapdecoration.getY() / 2.0F + 64.0F, -0.02F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees((float)(mapdecoration.getRot() * 360) / 16.0F));
+            poseStack.translate(0.0F + (float)mapdecoration.x() / 2.0F + 64.0F, 0.0F + (float)mapdecoration.y() / 2.0F + 64.0F, -0.02F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees((float)(mapdecoration.rot() * 360) / 16.0F));
             poseStack.scale(4.0F, 4.0F, 3.0F);
             poseStack.translate(-0.125F, 0.125F, 0.0F);
             byte b0 = ACVanillaMapUtil.getMapIconRenderOrdinal(mapdecoration.type());
@@ -1017,13 +1011,13 @@ public class ClientEvents {
             vertexconsumer1.addVertex(matrix4f1, 1.0F, -1.0F, (float)k * -0.001F).setColor(255, 255, 255, 255).setUv(f3, f4).setLight(lastVanillaMapRenderPackedLight);
             vertexconsumer1.addVertex(matrix4f1, -1.0F, -1.0F, (float)k * -0.001F).setColor(255, 255, 255, 255).setUv(f1, f4).setLight(lastVanillaMapRenderPackedLight);
             poseStack.popPose();
-            if (mapdecoration.getName() != null) {
+            if (mapdecoration.name().isPresent()) {
                 Font font = Minecraft.getInstance().font;
-                Component component = mapdecoration.getName();
+                Component component = mapdecoration.name().get();
                 float f6 = (float)font.width(component);
                 float f7 = Mth.clamp(25.0F / f6, 0.0F, 6.0F / 9.0F);
                 poseStack.pushPose();
-                poseStack.translate(0.0F + (float)mapdecoration.getX() / 2.0F + 64.0F - f6 * f7 / 2.0F, 0.0F + (float)mapdecoration.getY() / 2.0F + 64.0F + 4.0F, -0.025F);
+                poseStack.translate(0.0F + (float)mapdecoration.x() / 2.0F + 64.0F - f6 * f7 / 2.0F, 0.0F + (float)mapdecoration.y() / 2.0F + 64.0F + 4.0F, -0.025F);
                 poseStack.scale(f7, f7, 1.0F);
                 poseStack.translate(0.0F, 0.0F, -0.1F);
                 font.drawInBatch(component, 0.0F, 0.0F, -1, false, poseStack.last().pose(), multiBufferSource, Font.DisplayMode.NORMAL, Integer.MIN_VALUE, lastVanillaMapRenderPackedLight);

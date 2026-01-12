@@ -20,14 +20,13 @@ import javax.annotation.Nullable;
 
 public class RainbounceBootsItem extends ArmorItem implements CustomArmorPostRender {
     public RainbounceBootsItem(ACArmorMaterial rainbounceArmorMaterial) {
-        super(rainbounceArmorMaterial, Type.BOOTS, new Properties());
+        // In 1.21, ArmorItem requires Holder<ArmorMaterial>
+        super(rainbounceArmorMaterial.getHolder(), Type.BOOTS, new Properties());
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
-    }
+    // Client extensions are now registered via RegisterClientExtensionsEvent in ClientProxy
 
+    // In 1.21, getArmorTexture is no longer an override - handled via ArmorMaterial
     @Nullable
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         return AlexsCaves.MODID + ":textures/armor/rainbounce_boots.png";

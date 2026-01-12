@@ -7,6 +7,7 @@ import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.CaveBookProgress;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,10 +21,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
-import javax.annotation.Nullable;
 import java.awt.*;
 import java.util.List;
 
@@ -38,20 +39,34 @@ public class CaveInfoItem extends Item {
         this.hideCaveId = hideCaveId;
     }
 
+    // Helper methods for 1.21 DataComponents API
+    private static CompoundTag getTagOrEmpty(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null ? customData.copyTag() : new CompoundTag();
+    }
+
+    private static void setTag(ItemStack stack, CompoundTag tag) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    private static boolean hasTag(ItemStack stack) {
+        return stack.has(DataComponents.CUSTOM_DATA);
+    }
+
     public static int getBiomeColorOf(Level level, ItemStack stack, boolean darken) {
-        if (stack.getTag() != null && stack.getTag().getBoolean("Rainbow")) {
+        if (hasTag(stack) && getTagOrEmpty(stack).getBoolean("Rainbow")) {
             float hue = (System.currentTimeMillis() % 4000) / 4000f;
             int rainbow = Color.HSBtoRGB(hue, 1f, 0.8f);
             return rainbow;
         }
         if (stack.getItem() instanceof CaveInfoItem) {
             ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
-            if(biomeResourceKey == null){
-                int selectedBiomeIndex = (int)(ACBiomeRegistry.ALEXS_CAVES_BIOMES.size() * (System.currentTimeMillis() % 4000) / 4000f);
+            if (biomeResourceKey == null) {
+                int selectedBiomeIndex = (int) (ACBiomeRegistry.ALEXS_CAVES_BIOMES.size() * (System.currentTimeMillis() % 4000) / 4000f);
                 biomeResourceKey = ACBiomeRegistry.ALEXS_CAVES_BIOMES.get(selectedBiomeIndex);
             }
-            if(darken && biomeResourceKey != null){
-                if(biomeResourceKey.equals(ACBiomeRegistry.TOXIC_CAVES)){
+            if (darken && biomeResourceKey != null) {
+                if (biomeResourceKey.equals(ACBiomeRegistry.TOXIC_CAVES)) {
                     return 0X45BE24;
                 }
             }
@@ -60,7 +75,7 @@ public class CaveInfoItem extends Item {
         return -1;
     }
 
-    protected static int getBiomeColor(Level level, ResourceKey<Biome> biomeResourceKey){
+    protected static int getBiomeColor(Level level, ResourceKey<Biome> biomeResourceKey) {
         int color = ACBiomeRegistry.getBiomeTabletColor(biomeResourceKey);
         if (color == -1) {
             if (level != null) {
@@ -78,31 +93,31 @@ public class CaveInfoItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(itemstack);
-        if(itemstack.is(ACItemRegistry.CAVE_CODEX.get()) && biomeResourceKey != null){
+        if (itemstack.is(ACItemRegistry.CAVE_CODEX.get()) && biomeResourceKey != null) {
             String biomeStr = biomeResourceKey.location().toString();
             CaveBookProgress progress = CaveBookProgress.getCaveBookProgress(player);
-            if(progress.unlockNextFor(biomeStr)){
+            if (progress.unlockNextFor(biomeStr)) {
                 player.swing(hand);
-                if(!level.isClientSide){
+                if (!level.isClientSide) {
                     CaveBookProgress.saveCaveBookProgress(progress, player);
                     CaveBookProgress.Subcategory subcategory = progress.getLastUnlockedCategory(biomeStr);
                     Component biomeTitle = Component.translatable("biome." + biomeResourceKey.location().toString().replace(":", "."));
-                    if(AlexsCaves.COMMON_CONFIG.onlyOneResearchNeeded.get()){
+                    if (AlexsCaves.COMMON_CONFIG.onlyOneResearchNeeded.get()) {
                         player.displayClientMessage(Component.translatable("item.alexscaves.cave_codex.add_all", biomeTitle), true);
-                    }else{
+                    } else {
                         MutableComponent unlocked = Component.translatable("item.alexscaves.cave_codex.add", biomeTitle, Component.translatable("item.alexscaves.cave_book." + subcategory.toString().toLowerCase()));
-                        if(subcategory == CaveBookProgress.Subcategory.SECRETS){
+                        if (subcategory == CaveBookProgress.Subcategory.SECRETS) {
                             unlocked = unlocked.withStyle(ChatFormatting.LIGHT_PURPLE);
                         }
                         player.displayClientMessage(unlocked, true);
                     }
                 }
-                if(!player.isCreative()){
+                if (!player.isCreative()) {
                     itemstack.shrink(1);
                 }
                 player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP);
                 return InteractionResultHolder.consume(itemstack);
-            }else{
+            } else {
                 player.displayClientMessage(Component.translatable("item.alexscaves.cave_codex.end").withStyle(ChatFormatting.RED), true);
             }
         }
@@ -112,27 +127,28 @@ public class CaveInfoItem extends Item {
     public static ItemStack create(Item item, ResourceKey<Biome> biomeResourceKey) {
         ItemStack map = new ItemStack(item);
         CompoundTag tag = new CompoundTag();
-        if(biomeResourceKey != null){
+        if (biomeResourceKey != null) {
             tag.putString("CaveBiome", biomeResourceKey.location().toString());
         }
-        map.setTag(tag);
+        setTag(map, tag);
         return map;
     }
 
-
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+    // In 1.21, appendHoverText takes TooltipContext instead of Level
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
         if (biomeResourceKey != null && !this.hideCaveId) {
             String biomeName = "biome." + biomeResourceKey.location().toString().replace(":", ".");
             tooltip.add(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, worldIn, tooltip, flagIn);
+        super.appendHoverText(stack, context, tooltip, flagIn);
     }
 
     public static ResourceKey<Biome> getCaveBiome(ItemStack stack) {
-        if (stack.getTag() != null) {
-            String s = stack.getTag().getString("CaveBiome");
-            return s == null ? null : ResourceKey.create(Registries.BIOME, ResourceLocation.parse(s));
+        if (hasTag(stack)) {
+            String s = getTagOrEmpty(stack).getString("CaveBiome");
+            return s == null || s.isEmpty() ? null : ResourceKey.create(Registries.BIOME, ResourceLocation.parse(s));
         }
         return null;
     }

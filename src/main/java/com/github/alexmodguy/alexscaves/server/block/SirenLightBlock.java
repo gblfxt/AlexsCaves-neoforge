@@ -32,9 +32,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.MapCodec;
+
 import java.util.function.ToIntFunction;
 
 public class SirenLightBlock extends BaseEntityBlock {
+
+    public static final MapCodec<SirenLightBlock> CODEC = simpleCodec(p -> new SirenLightBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 

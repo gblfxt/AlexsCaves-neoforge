@@ -26,12 +26,6 @@
       "replace_current_music": false,
       "sound": "alexscaves:toxic_caves_music"
     },
-    "music": {
-      "max_delay": 24000,
-      "min_delay": 12000,
-      "replace_current_music": false,
-      "sound": "alexscaves:toxic_caves_music"
-    },
     "particle": {
       "options": {
         "type": "alexscaves:fallout"
@@ -118,7 +112,6 @@
       "minecraft:freeze_top_layer"
     ]
   ],
-  "precipitation": "rain",
   "spawn_costs": {
   },
   "creature_spawn_probability": 0.01,
@@ -138,7 +131,7 @@
       }
     ],
     "axolotls": [],
-    "alexscaves:cave_creature": [
+    "creature": [
       {
         "type": "alexscaves:raycat",
         "maxCount": 1,
@@ -146,7 +139,6 @@
         "weight": 10
       }
     ],
-    "creature": [],
     "misc": [],
     "monster": [
       {

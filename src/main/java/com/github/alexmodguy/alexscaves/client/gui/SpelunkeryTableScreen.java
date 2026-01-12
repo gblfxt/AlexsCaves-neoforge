@@ -95,7 +95,8 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
     }
 
     public void render(GuiGraphics guiGraphics, int x, int y, float partialTick) {
-        this.renderBackground(guiGraphics);
+        // In 1.21, renderBackground takes additional parameters
+        this.renderBackground(guiGraphics, x, y, partialTick);
         this.renderBg(guiGraphics, partialTick, x, y);
         super.render(guiGraphics, x, y, partialTick);
         this.renderMagnify(guiGraphics, partialTick);
@@ -110,15 +111,10 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         if (invalidTablet) {
             Component badTablet = Component.translatable("alexscaves.container.spelunkery_table.bad_tablet");
             guiGraphics.drawString(font, badTablet, leftPos + 105 - (font.width(badTablet) / 2), j + 60, 0X000000, false);
-            CompoundTag badTag = menu.getSlot(0).getItem().getTag();
-            if (badTag != null && !badTag.isEmpty()) {
-                int nbtLine = 0;
-                for (String key : badTag.getAllKeys()) {
-                    Component badData = Component.literal(key + ": " + badTag.get(key).getAsString());
-                    guiGraphics.drawString(font, badData, leftPos + 105 - (font.width(badData) / 2), j + 75 + nbtLine, 0X000000, false);
-                    nbtLine = nbtLine + 9;
-                }
-            }
+            // In 1.21, ItemStack.getTag() is removed - components are used instead
+            // Just show a generic error message since we can't easily dump component data
+            Component badData = Component.translatable("alexscaves.container.spelunkery_table.invalid_data");
+            guiGraphics.drawString(font, badData, leftPos + 105 - (font.width(badData) / 2), j + 75, 0X000000, false);
         } else if (targetWordButton != null && hasTablet() && hasPaper()) {
             Component find = Component.translatable("alexscaves.container.spelunkery_table.find");
             Component attempts = Component.translatable("alexscaves.container.spelunkery_table.attempts");
@@ -140,7 +136,8 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
     }
 
     private void renderTabletText(GuiGraphics guiGraphics) {
-        float partialTick = Minecraft.getInstance().getPartialTick();
+        // In 1.21, getPartialTick() is replaced with getTimer().getGameTimeDeltaPartialTick(true)
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         float x = getMagnifyPosX(partialTick);
         float y = getMagnifyPosY(partialTick);
         if (hasTablet()) {
@@ -225,10 +222,10 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
     private void renderMagnify(GuiGraphics guiGraphics, float partialTick) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, WIDGETS_TEXTURE);
-        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        // In 1.21, Tesselator API changed - begin returns BufferBuilder
+        BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         Matrix4f matrix4f = guiGraphics.pose().last().pose();
-        float actualPartialTick = Minecraft.getInstance().getFrameTime();
+        float actualPartialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         float lerpX = getMagnifyPosX(actualPartialTick);
         float lerpY = getMagnifyPosY(actualPartialTick);
         float size = 38 / 256F;
@@ -247,7 +244,11 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         bufferbuilder.addVertex(matrix4f, (float) x0, (float) y1, (float) zOffset).setUv(u0, v1);
         bufferbuilder.addVertex(matrix4f, (float) x1, (float) y1, (float) zOffset).setUv(u1, v1);
         bufferbuilder.addVertex(matrix4f, (float) x1, (float) y0, (float) zOffset).setUv(u1, v0);
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        // In 1.21, use build() instead of end()
+        MeshData meshData = bufferbuilder.build();
+        if (meshData != null) {
+            BufferUploader.drawWithShader(meshData);
+        }
     }
 
     protected void renderBg(GuiGraphics guiGraphics, float f, int x, int y) {
@@ -335,12 +336,12 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
         if (resetTabletFromWin && level >= 3) {
             doneWithTutorial = true;
             menu.setTutorialComplete(Minecraft.getInstance().player, true);
-            AlexsCaves.NETWORK_WRAPPER.sendToServer(new SpelunkeryTableChangeMessage(true));
+            AlexsCaves.sendMSGToServer(new SpelunkeryTableChangeMessage(true));
             level = 0;
             fullResetWords();
         } else if (finishedLevel && passLevelProgress >= 10.0F && attemptsLeft <= 0) {
             level = 0;
-            AlexsCaves.NETWORK_WRAPPER.sendToServer(new SpelunkeryTableChangeMessage(false));
+            AlexsCaves.sendMSGToServer(new SpelunkeryTableChangeMessage(false));
             fullResetWords();
             Minecraft.getInstance().setScreen(null);
         }
@@ -530,7 +531,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
 
     public void onClose() {
         if (hasPaper() && hasTablet() && hasClickedAnyWord() && level < 3) {
-            AlexsCaves.NETWORK_WRAPPER.sendToServer(new SpelunkeryTableChangeMessage(false));
+            AlexsCaves.sendMSGToServer(new SpelunkeryTableChangeMessage(false));
         }
         super.onClose();
     }

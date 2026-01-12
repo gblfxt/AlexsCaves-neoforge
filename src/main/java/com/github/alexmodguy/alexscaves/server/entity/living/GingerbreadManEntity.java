@@ -403,7 +403,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -542,9 +542,10 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         }
     }
 
-    protected void dropExperience() {
+    @Override
+    protected void dropExperience(Entity entity) {
         if(!this.isOvenSpawned()){
-            super.dropExperience();
+            super.dropExperience(entity);
         }
     }
 

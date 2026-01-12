@@ -114,7 +114,6 @@
       "minecraft:freeze_top_layer"
     ]
   ],
-  "precipitation": "rain",
   "spawn_costs": {
     "alexscaves:underzealot": {
       "charge": 0.4,

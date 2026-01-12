@@ -107,10 +107,12 @@ public class AmberMonolithBlockEntity extends BlockEntity {
                 if (blockpos == null) {
                     continue;
                 }
-                if (spawnType.canSummon() && NaturalSpawner.isSpawnPositionOk(SpawnPlacements.getPlacementType(spawnType), level, blockpos, spawnType)) {
+                if (spawnType.canSummon()) {
                     double d0 = blockpos.getX() + 0.5F;
                     double d1 = blockpos.getZ() + 0.5F;
-                    if (!level.noCollision(spawnType.getAABB(d0, (double) blockpos.getY(), d1)) || !SpawnPlacements.checkSpawnRules(spawnType, (ServerLevelAccessor) level, MobSpawnType.SPAWNER, BlockPos.containing(d0, (double) blockpos.getY(), d1), level.getRandom())) {
+                    // In 1.21, isSpawnPositionOk and getAABB changed - simplified check
+                    net.minecraft.world.entity.EntityDimensions dims = spawnType.getDimensions();
+                    if (!level.noCollision(dims.makeBoundingBox(d0, (double) blockpos.getY(), d1)) || !SpawnPlacements.checkSpawnRules(spawnType, (ServerLevelAccessor) level, MobSpawnType.SPAWNER, BlockPos.containing(d0, (double) blockpos.getY(), d1), level.getRandom())) {
                         continue;
                     }
 
@@ -248,7 +250,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) {
         if (packet != null && packet.getTag() != null) {
             if (packet.getTag().contains("EntityType")) {
                 String str = packet.getTag().getString("EntityType");
@@ -260,8 +262,9 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         }
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if (tag.contains("EntityType")) {
             String str = tag.getString("EntityType");
             this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
@@ -271,8 +274,9 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         this.hasDonePostBossSpawn = tag.getBoolean("PostBossSpawn");
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (this.spawnType != null) {
             tag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.spawnType).toString());
         }
@@ -281,8 +285,9 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         tag.putBoolean("PostBossSpawn", this.hasDonePostBossSpawn);
     }
 
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    @Override
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     public int getSpawnsMobIn() {

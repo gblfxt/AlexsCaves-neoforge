@@ -86,7 +86,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         this.moveTo(d0 + armOffset.x, d1, d2 + armOffset.z, f1, f);
         Vec3 vec3 = new Vec3(-f3, Mth.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
         double d3 = vec3.length();
-        double launchDist = 0.5D + itemstack.getEnchantmentLevel(ACEnchantmentRegistry.FAR_FLUNG.get()) * 0.2D;
+        double launchDist = 0.5D + ACEnchantmentRegistry.getEnchantmentLevel(itemstack, ACEnchantmentRegistry.FAR_FLUNG, this.level().registryAccess()) * 0.2D;
         vec3 = vec3.multiply(launchDist / d3 + 0.5D + this.random.nextGaussian() * 0.0045D, launchDist / d3 + 0.5D + this.random.nextGaussian() * 0.0045D, launchDist / d3 + 0.5D + this.random.nextGaussian() * 0.0045D);
         this.setDeltaMovement(vec3);
         this.setYRot((float) (Mth.atan2(vec3.x, vec3.z) * (double) (180F / (float) Math.PI)));
@@ -94,14 +94,14 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         this.setOffhand(offhand);
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
-        this.setDamage(itemstack.getEnchantmentLevel(ACEnchantmentRegistry.SHARP_CANE.get()) * 3.0F);
-        if(itemstack.getEnchantmentLevel(ACEnchantmentRegistry.STRAIGHT_HOOK.get()) > 0){
+        this.setDamage(ACEnchantmentRegistry.getEnchantmentLevel(itemstack, ACEnchantmentRegistry.SHARP_CANE, this.level().registryAccess()) * 3.0F);
+        if(ACEnchantmentRegistry.getEnchantmentLevel(itemstack, ACEnchantmentRegistry.STRAIGHT_HOOK, this.level().registryAccess()) > 0){
             this.entityData.set(RESISTS_GRAVITY, true);
         }
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -120,14 +120,14 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     }
 
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        this.getEntityData().define(OWNER_ID, -1);
-        this.getEntityData().define(REELING, false);
-        this.getEntityData().define(OFFHAND, false);
-        this.getEntityData().define(HOOKED_POSITION, Optional.empty());
-        this.getEntityData().define(HOOKED_ENTITY_ID, -1);
-        this.getEntityData().define(HOOKED_ENTITY_UUID, Optional.empty());
-        this.getEntityData().define(DAMAGE, 0.0F);
-        this.getEntityData().define(RESISTS_GRAVITY, false);
+        builder.define(OWNER_ID, -1);
+        builder.define(REELING, false);
+        builder.define(OFFHAND, false);
+        builder.define(HOOKED_POSITION, Optional.empty());
+        builder.define(HOOKED_ENTITY_ID, -1);
+        builder.define(HOOKED_ENTITY_UUID, Optional.empty());
+        builder.define(DAMAGE, 0.0F);
+        builder.define(RESISTS_GRAVITY, false);
     }
 
     public void tick() {

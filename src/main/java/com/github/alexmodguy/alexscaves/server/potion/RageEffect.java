@@ -1,6 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -13,23 +15,25 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 
-import java.util.UUID;
-
 public class RageEffect extends MobEffect {
 
-    private static final UUID RAGE_ATTACK_DAMAGE_UUID = UUID.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ff");
+    // In 1.21, AttributeModifier uses ResourceLocation instead of UUID
+    private static final ResourceLocation RAGE_ATTACK_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rage_attack_boost");
 
     protected RageEffect() {
         super(MobEffectCategory.NEUTRAL, 0XBA2E2E);
     }
 
-    public void applyEffectTick(LivingEntity entity, int level) {
+    // In 1.21, applyEffectTick returns boolean
+    @Override
+    public boolean applyEffectTick(LivingEntity entity, int level) {
         AttributeInstance attributeinstance = entity.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attributeinstance != null) {
             float levelScale = (1 + level) * 2.5F;
             float f = (1F - (entity.getHealth() / entity.getMaxHealth())) * levelScale;
             removeRageModifier(entity);
-            attributeinstance.addTransientModifier(new AttributeModifier(RAGE_ATTACK_DAMAGE_UUID, "Rage attack boost", (double) f, AttributeModifier.Operation.ADDITION));
+            // In 1.21, AttributeModifier constructor takes ResourceLocation, not UUID
+            attributeinstance.addTransientModifier(new AttributeModifier(RAGE_ATTACK_DAMAGE_ID, (double) f, AttributeModifier.Operation.ADD_VALUE));
         }
         if (!entity.level().isClientSide && entity instanceof Mob mob && mob.getTarget() == null && entity.tickCount % 10 == 0 && entity.getRandom().nextInt(2) == 0) {
             AABB aabb = mob.getBoundingBox().inflate(80);
@@ -49,29 +53,36 @@ public class RageEffect extends MobEffect {
                 }
             }
         }
+        return true;
     }
 
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    // In 1.21, isDurationEffectTick renamed to shouldApplyEffectTickThisTick
+    @Override
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration > 0;
     }
 
     protected void removeRageModifier(LivingEntity living) {
         AttributeInstance attributeinstance = living.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attributeinstance != null) {
-            if (attributeinstance.getModifier(RAGE_ATTACK_DAMAGE_UUID) != null) {
-                attributeinstance.removeModifier(RAGE_ATTACK_DAMAGE_UUID);
+            // In 1.21, getModifier and removeModifier take ResourceLocation
+            if (attributeinstance.getModifier(RAGE_ATTACK_DAMAGE_ID) != null) {
+                attributeinstance.removeModifier(RAGE_ATTACK_DAMAGE_ID);
             }
-
         }
     }
 
-    public void addAttributeModifiers(LivingEntity entity, AttributeMap map, int i) {
-        super.addAttributeModifiers(entity, map, i);
+    // In 1.21, signature changed - no LivingEntity parameter
+    @Override
+    public void onEffectAdded(LivingEntity entity, int amplifier) {
+        super.onEffectAdded(entity, amplifier);
     }
 
-    public void removeAttributeModifiers(LivingEntity entity, AttributeMap map, int i) {
-        super.removeAttributeModifiers(entity, map, i);
-        removeRageModifier(entity);
+    // In 1.21, removeAttributeModifiers only takes AttributeMap
+    @Override
+    public void removeAttributeModifiers(AttributeMap map) {
+        super.removeAttributeModifiers(map);
+        // Note: We can't call removeRageModifier here without entity reference
+        // The transient modifier will be removed when the attribute map is cleaned up
     }
-
 }

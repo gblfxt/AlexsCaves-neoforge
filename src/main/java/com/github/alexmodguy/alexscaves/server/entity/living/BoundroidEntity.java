@@ -53,7 +53,7 @@ public class BoundroidEntity extends Monster {
     public int stopSlammingFor = 0;
     private int stayOnGroundFor = 0;
 
-    private static final AttributeModifier REMOVED_GRAVITY_MODIFIER = new AttributeModifier(UUID.fromString("B5B6CF2A-2F7C-31EF-9022-7C3E7D5E6BBA"), "remove gravity reduction", -0.08, AttributeModifier.Operation.ADDITION);
+    private static final AttributeModifier REMOVED_GRAVITY_MODIFIER = new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.github.alexmodguy.alexscaves.AlexsCaves.MODID, "remove_gravity_reduction"), -0.08, AttributeModifier.Operation.ADD_VALUE);
 
     public BoundroidEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);

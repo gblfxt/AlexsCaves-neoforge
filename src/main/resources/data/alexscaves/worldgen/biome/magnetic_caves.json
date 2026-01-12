@@ -110,7 +110,6 @@
       "minecraft:freeze_top_layer"
     ]
   ],
-  "precipitation": "rain",
   "spawn_costs": {
     "alexscaves:magnetron": {
       "charge": 1.0,

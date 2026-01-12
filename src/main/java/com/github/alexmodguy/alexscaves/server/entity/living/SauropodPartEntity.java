@@ -86,10 +86,7 @@ public class SauropodPartEntity extends PartEntity<SauropodBaseEntity> {
         return this == entityIn || this.getParent() == entityIn;
     }
 
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        throw new UnsupportedOperationException();
-    }
+    // getAddEntityPacket removed in 1.21 - PartEntity handles this internally
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

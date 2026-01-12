@@ -77,7 +77,7 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
                 }
                 this.discard();
                 for (Player player : level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(32))) {
-                    ACAdvancementTriggerRegistry.FROSTMINT_EXPLOSION.triggerForEntity(player);
+                    ACAdvancementTriggerRegistry.FROSTMINT_EXPLOSION.get().triggerForEntity(player);
                 }
                 return;
             }

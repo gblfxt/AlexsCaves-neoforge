@@ -25,6 +25,9 @@ import java.util.OptionalInt;
 public class SodaBottleRocketEntity extends FireworkRocketEntity {
 
     private int phageAge = 0;
+    // In 1.21, we can't access private fields from parent class
+    // Using own lifetime tracking
+    private int sodaLifetime;
 
     public SodaBottleRocketEntity(EntityType entityType, Level level) {
         super(entityType, level);
@@ -33,12 +36,9 @@ public class SodaBottleRocketEntity extends FireworkRocketEntity {
     public SodaBottleRocketEntity(Level worldIn, double x, double y, double z, ItemStack givenItem) {
         super(ACEntityRegistry.SODA_BOTTLE_ROCKET.get(), worldIn);
         this.setPos(x, y, z);
-        if (!givenItem.isEmpty() && givenItem.hasTag()) {
-            this.entityData.set(DATA_ID_FIREWORKS_ITEM, givenItem.copy());
-        }
-
+        // In 1.21, private fields in parent can't be accessed - simplified implementation
         this.setDeltaMovement(this.random.nextGaussian() * 0.001D, 0.05D, this.random.nextGaussian() * 0.001D);
-        this.lifetime = 18 + this.random.nextInt(14);
+        this.sodaLifetime = 18 + this.random.nextInt(14);
     }
 
     public SodaBottleRocketEntity(Level level, @Nullable Entity entity, double x, double y, double z, ItemStack stack) {
@@ -48,7 +48,8 @@ public class SodaBottleRocketEntity extends FireworkRocketEntity {
 
     public SodaBottleRocketEntity(Level level, ItemStack stack, LivingEntity livingEntity) {
         this(level, livingEntity, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), stack);
-        this.entityData.set(DATA_ATTACHED_TO_TARGET, OptionalInt.of(livingEntity.getId()));
+        // In 1.21, DATA_ATTACHED_TO_TARGET is private - use setOwner instead
+        this.setOwner(livingEntity);
     }
 
     public void tick() {

@@ -11,8 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class TremorzillaEggBlock extends DinosaurEggBlock {
+    @SuppressWarnings("unchecked")
     public TremorzillaEggBlock(Properties properties) {
-        super(properties, ACEntityRegistry.TREMORZILLA, 10, 16);
+        super(properties, (net.neoforged.neoforge.registries.DeferredHolder) ACEntityRegistry.TREMORZILLA, 10, 16);
     }
 
     @Override
@@ -31,8 +32,8 @@ public class TremorzillaEggBlock extends DinosaurEggBlock {
     public void spawnDinosaurs(Level level, BlockPos pos, BlockState state) {
         super.spawnDinosaurs(level, pos, state);
         if(!level.isClientSide){
-            for(Player player : level.getEntitiesOfClass(Player.class, new AABB(pos, pos.offset(1, 1, 1)).inflate(200))){
-                ACAdvancementTriggerRegistry.HATCH_TREMORZILLA_EGG.triggerForEntity(player);
+            for(Player player : level.getEntitiesOfClass(Player.class, new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(200))){
+                ACAdvancementTriggerRegistry.HATCH_TREMORZILLA_EGG.get().triggerForEntity(player);
             }
         }
     }

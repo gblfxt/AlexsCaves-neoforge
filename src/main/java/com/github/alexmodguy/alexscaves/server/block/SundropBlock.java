@@ -26,11 +26,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import com.mojang.serialization.MapCodec;
+
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Predicate;
 
 public class SundropBlock extends DirectionalBlock {
+
+    public static final MapCodec<SundropBlock> CODEC = simpleCodec(p -> new SundropBlock());
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
     public SundropBlock() {
         super(Properties.of().mapColor(DyeColor.YELLOW).strength(2.0F, 5.0F).sound(ACSoundTypes.SQUISHY_CANDY).lightLevel((i) -> 15).emissiveRendering((state, level, pos) -> true).randomTicks().noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
@@ -103,7 +112,7 @@ public class SundropBlock extends DirectionalBlock {
         int distance = (int) Math.sqrt(from.distSqr(to));
         // hit result
         /*
-        HitResult raytraceresult = serverLevel.clip(new ClipContext(from.getCenter(), to.getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+        HitResult raytraceresult = serverLevel.clip(new ClipContext(from.getCenter(), to.getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, (net.minecraft.world.entity.Entity) null));
         if (raytraceresult instanceof BlockHitResult) {
             BlockHitResult blockRayTraceResult = (BlockHitResult) raytraceresult;
             BlockPos pos = blockRayTraceResult.getBlockPos();

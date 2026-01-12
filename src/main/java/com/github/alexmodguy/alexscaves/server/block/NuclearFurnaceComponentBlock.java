@@ -218,7 +218,8 @@ public class NuclearFurnaceComponentBlock extends Block implements WorldlyContai
         }
     }
 
-    public InteractionResult use(BlockState state, Level level, BlockPos blockPos, Player player, InteractionHand hand, BlockHitResult result) {
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos blockPos, Player player, BlockHitResult result) {
         if(state.getValue(ACTIVE) && !player.isShiftKeyDown()){
             BlockPos corner = getCornerForFurnace(level, blockPos, true);
             if(corner != null && level.getBlockState(corner).is(ACBlockRegistry.NUCLEAR_FURNACE.get()) && isCornerForFurnace(level, corner, false, true) && level.getBlockEntity(corner) instanceof NuclearFurnaceBlockEntity nuclearFurnaceBlockEntity){
@@ -232,7 +233,7 @@ public class NuclearFurnaceComponentBlock extends Block implements WorldlyContai
                 }
             }
         }
-        return super.use(state, level, blockPos, player, hand, result);
+        return super.useWithoutItem(state, level, blockPos, player, result);
     }
 
     @Override

@@ -85,7 +85,8 @@ public class MagnetBlockEntity extends BlockEntity {
                                 BlockState moveState = level.getBlockState(pos);
                                 BlockEntity te = level.getBlockEntity(pos);
                                 BlockPos offset = pos.subtract(checkMetalAt);
-                                MovingBlockData data = new MovingBlockData(moveState, moveState.getShape(level, pos), offset, te == null ? null : te.saveWithoutMetadata());
+                                // In 1.21, saveWithoutMetadata requires Provider
+                                MovingBlockData data = new MovingBlockData(moveState, moveState.getShape(level, pos), offset, te == null ? null : te.saveWithoutMetadata(level.registryAccess()));
                                 level.removeBlockEntity(pos);
                                 allData.add(data);
                             }
@@ -274,14 +275,16 @@ public class MagnetBlockEntity extends BlockEntity {
         }
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.extenderIngots = tag.getInt("ExtenderIngots");
         this.retracterIngots = tag.getInt("RetractorIngots");
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt("ExtenderIngots", this.extenderIngots);
         tag.putInt("RetractorIngots", this.retracterIngots);
     }

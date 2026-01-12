@@ -170,7 +170,8 @@ public class LicowitchAttackGoal extends Goal {
             if (summonSpot != null) {
                 Mob summoned = licowitch.createRandomPossessedMob();
                 if (licowitch.level() instanceof ServerLevel serverLevel) {
-                    summoned.finalizeSpawn(serverLevel, licowitch.level().getCurrentDifficultyAt(BlockPos.containing(summonSpot)), MobSpawnType.MOB_SUMMONED, null, null);
+                    // In 1.21, finalizeSpawn no longer takes CompoundTag parameter
+                    summoned.finalizeSpawn(serverLevel, licowitch.level().getCurrentDifficultyAt(BlockPos.containing(summonSpot)), MobSpawnType.MOB_SUMMONED, null);
                 }
                 if (summoned instanceof PossessedByLicowitch possessed) {
                     possessed.setPossessedByLicowitch(licowitch);

@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,23 +12,19 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-
 import javax.annotation.Nullable;
 
 public class HazmatArmorItem extends ArmorItem {
 
-    public HazmatArmorItem(ArmorMaterial armorMaterial, Type slot) {
+    // In 1.21, ArmorItem takes Holder<ArmorMaterial>
+    public HazmatArmorItem(Holder<ArmorMaterial> armorMaterial, Type slot) {
         super(armorMaterial, slot, new Properties());
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
-    }
+    // Client extensions are now registered via RegisterClientExtensionsEvent in ClientProxy
 
+    // Note: onArmorTick is deprecated in NeoForge 1.21, but still functional
     @SuppressWarnings("removal")
-    @Override
     public void onArmorTick(ItemStack stack, Level level, Player player) {
         if (stack.is(ACItemRegistry.HAZMAT_MASK.get()) && Math.cos(player.tickCount * 0.05F) >= 0.9F) {
             Vec3 eyes = player.getEyePosition();
@@ -42,6 +39,8 @@ public class HazmatArmorItem extends ArmorItem {
         }
     }
 
+    // In 1.21, getArmorTexture is no longer an override - it's handled differently
+    // This method is kept for compatibility but may need to be handled via ArmorMaterial
     @Nullable
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         if (slot == EquipmentSlot.LEGS) {

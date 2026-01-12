@@ -30,8 +30,16 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import com.mojang.serialization.MapCodec;
 
 public class ConversionCrucibleBlock extends BaseEntityBlock {
+
+    public static final MapCodec<ConversionCrucibleBlock> CODEC = simpleCodec(p -> new ConversionCrucibleBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
 
     private static final VoxelShape INSIDE = box(3.0D, 2.0D, 3.0D, 13.0D, 16.0D, 13.0D);

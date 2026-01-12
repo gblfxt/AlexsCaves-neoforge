@@ -25,6 +25,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 
 import javax.annotation.Nullable;
 
@@ -76,26 +78,26 @@ public class NuclearBombBlock extends Block {
         return false;
     }
 
-    public InteractionResult use(BlockState state, Level level, BlockPos blockPos, Player player, InteractionHand hand, BlockHitResult result) {
-        ItemStack itemstack = player.getItemInHand(hand);
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack itemstack, BlockState state, Level level, BlockPos blockPos, Player player, InteractionHand hand, BlockHitResult result) {
         if (!itemstack.is(Items.FLINT_AND_STEEL) && !itemstack.is(Items.FIRE_CHARGE)) {
-            return super.use(state, level, blockPos, player, hand, result);
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         } else {
             onCaughtFire(state, level, blockPos, result.getDirection(), player);
             level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
             Item item = itemstack.getItem();
             if (!player.isCreative()) {
                 if (itemstack.is(Items.FLINT_AND_STEEL)) {
-                    itemstack.hurtAndBreak(1, player, (p_57425_) -> {
-                        p_57425_.broadcastBreakEvent(hand);
-                    });
+                    if (level instanceof ServerLevel serverLevel) {
+                        itemstack.hurtAndBreak(1, serverLevel, player, (p) -> {});
+                    }
                 } else {
                     itemstack.shrink(1);
                 }
             }
 
             player.awardStat(Stats.ITEM_USED.get(item));
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
     }
 

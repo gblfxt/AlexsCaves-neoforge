@@ -51,13 +51,15 @@ public class SirenLightBlockEntity extends BlockEntity {
         return (prevSirenRotation + (sirenRotation - prevSirenRotation) * partialTicks);
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.color = tag.getInt("Color");
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt("Color", this.color);
     }
 
@@ -67,7 +69,7 @@ public class SirenLightBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) {
         if (packet != null && packet.getTag() != null) {
             this.color = packet.getTag().getInt("Color");
         }
@@ -89,11 +91,12 @@ public class SirenLightBlockEntity extends BlockEntity {
     @OnlyIn(Dist.CLIENT)
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        return new AABB(pos.offset(-3, -3, -3), pos.offset(4, 4, 4));
+        return new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos.offset(-3, -3, -3)), net.minecraft.world.phys.Vec3.atLowerCornerOf(pos.offset(4, 4, 4)));
     }
 
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    @Override
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
 }

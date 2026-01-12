@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 
 public class QuarryBlockRenderer<T extends QuarryBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -38,7 +39,7 @@ public class QuarryBlockRenderer<T extends QuarryBlockEntity> implements BlockEn
         poseStack.mulPose(dir.getOpposite().getRotation());
         float spin = valve.getGrindRotation(partialTicks);
         GRINDER_MODEL.setupAnim(null, spin, 0, 0, 0, 0);
-        GRINDER_MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(GRINDER_TEXTURE)), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
+        GRINDER_MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(GRINDER_TEXTURE)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
         poseStack.popPose();
     }
 }

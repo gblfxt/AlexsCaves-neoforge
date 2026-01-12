@@ -23,7 +23,7 @@ public class ACArmorMaterial {
     private final int durability;
     private final int[] damageReduction;
     private final int enchantability;
-    private final SoundEvent sound;
+    private final Holder<SoundEvent> sound;  // Changed from SoundEvent to Holder<SoundEvent>
     private final float toughness;
     private final float knockbackResistance;
     private Supplier<Ingredient> repairIngredient = () -> Ingredient.EMPTY;
@@ -32,11 +32,12 @@ public class ACArmorMaterial {
 
     protected static final int[] MAX_DAMAGE_ARRAY = new int[]{13, 15, 16, 11};
 
-    public ACArmorMaterial(String name, int durability, int[] damageReduction, int enchantability, SoundEvent sound, float toughness) {
+    // In 1.21, SoundEvents.* returns Holder<SoundEvent>
+    public ACArmorMaterial(String name, int durability, int[] damageReduction, int enchantability, Holder<SoundEvent> sound, float toughness) {
         this(name, durability, damageReduction, enchantability, sound, toughness, 0.0F);
     }
 
-    public ACArmorMaterial(String name, int durability, int[] damageReduction, int enchantability, SoundEvent sound, float toughness, float knockbackResistance) {
+    public ACArmorMaterial(String name, int durability, int[] damageReduction, int enchantability, Holder<SoundEvent> sound, float toughness, float knockbackResistance) {
         this.name = name;
         this.durability = durability;
         this.damageReduction = damageReduction;
@@ -64,7 +65,7 @@ public class ACArmorMaterial {
             ArmorMaterial material = new ArmorMaterial(
                 defenseMap,
                 enchantability,
-                Holder.direct(sound),
+                sound,  // Now directly using the Holder<SoundEvent>
                 repairIngredient,
                 List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, name))),
                 toughness,

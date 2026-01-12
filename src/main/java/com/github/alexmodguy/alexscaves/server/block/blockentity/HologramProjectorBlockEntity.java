@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.HolderLookup;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
@@ -82,8 +84,9 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         }
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if (tag.contains("EntityType")) {
             String str = tag.getString("EntityType");
             this.entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
@@ -97,8 +100,9 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         }
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (this.entityType != null) {
             tag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.entityType).toString());
         }
@@ -115,7 +119,8 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
         float f = displayEntity == null ? 1.0F : Math.max(displayEntity.getBbWidth(), displayEntity.getBbHeight());
-        return new AABB(pos.offset(-1, -1, -1), pos.offset(2, 2, 2)).inflate(Math.max(f - 0.5F, 1F));
+        // In 1.21, AABB constructor takes Vec3 not BlockPos
+        return new AABB(Vec3.atLowerCornerOf(pos.offset(-1, -1, -1)), Vec3.atLowerCornerOf(pos.offset(2, 2, 2))).inflate(Math.max(f - 0.5F, 1F));
     }
 
     @Override
@@ -124,7 +129,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
         if (packet != null && packet.getTag() != null) {
             if (packet.getTag().contains("EntityType")) {
                 String str = packet.getTag().getString("EntityType");
@@ -138,7 +143,8 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         }
     }
 
-    public CompoundTag getUpdateTag() {
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag compoundtag = new CompoundTag();
         if (this.entityType != null) {
             compoundtag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.entityType).toString());

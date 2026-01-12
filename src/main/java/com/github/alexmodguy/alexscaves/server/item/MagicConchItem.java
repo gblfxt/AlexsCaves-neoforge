@@ -1,11 +1,15 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneBaseEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -18,14 +22,28 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class MagicConchItem extends Item {
+
+    // Magic Conch enchantments - ResourceKeys
+    public static final ResourceKey<Enchantment> TAXING_BELLOW = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "taxing_bellow"));
+    public static final ResourceKey<Enchantment> LASTING_MORALE = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "lasting_morale"));
+    public static final ResourceKey<Enchantment> CHARTING_CALL = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "charting_call"));
+
     public MagicConchItem(Item.Properties properties) {
         super(properties);
+    }
+
+    // Helper to get enchantment level in 1.21
+    private static int getEnchantLevel(Level level, ItemStack stack, ResourceKey<Enchantment> enchantment) {
+        var registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        var holder = registry.getHolder(enchantment);
+        return holder.map(stack::getEnchantmentLevel).orElse(0);
     }
 
     public boolean isFoil(ItemStack stack) {
@@ -34,21 +52,19 @@ public class MagicConchItem extends Item {
 
     public void releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
         level.playSound(null, player, ACSoundRegistry.MAGIC_CONCH_CAST.get(), SoundSource.RECORDS, 16.0F, 1.0F);
-        int i = this.getUseDuration(stack) - useTimeLeft;
+        int i = this.getUseDuration(stack, player) - useTimeLeft;
         boolean hurtRelations = false;
         if (i > 25) {
-            if(stack.getEnchantmentLevel(ACEnchantmentRegistry.TAXING_BELLOW.get()) > 0){
+            if(getEnchantLevel(level, stack, TAXING_BELLOW) > 0){
                 stack.setDamageValue(Math.min(0, stack.getDamageValue() - 1));
                 hurtRelations = true;
             }else{
-                stack.hurtAndBreak(1, player, (player1) -> {
-                    player1.broadcastBreakEvent(player1.getUsedItemHand());
-                });
+                stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
             }
             RandomSource randomSource = player.getRandom();
-            int time = 1200 + stack.getEnchantmentLevel(ACEnchantmentRegistry.LASTING_MORALE.get()) * 400;
+            int time = 1200 + getEnchantLevel(level, stack, LASTING_MORALE) * 400;
             if (!level.isClientSide) {
-                int chartingLevel = stack.getEnchantmentLevel(ACEnchantmentRegistry.CHARTING_CALL.get());
+                int chartingLevel = getEnchantLevel(level, stack, CHARTING_CALL);
                 DeepOneBaseEntity lastSummonedDeepOne = null;
                 int maxNormal = 3 + randomSource.nextInt(1);
                 int maxKnights = 2 + randomSource.nextInt(1);
@@ -117,7 +133,7 @@ public class MagicConchItem extends Item {
         return stack.getCount() == 1;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 1200;
     }
 
@@ -143,6 +159,7 @@ public class MagicConchItem extends Item {
             deepOne.yBodyRot = f;
             deepOne.setYHeadRot(f);
             deepOne.setSummonedBy(summoner, time);
+            // In 1.21, finalizeSpawn takes 4 parameters (no CompoundTag)
             deepOne.finalizeSpawn((ServerLevel) summoner.level(), summoner.level().getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.TRIGGERED, (SpawnGroupData) null);
             if (deepOne.checkSpawnObstruction(summoner.level())) {
                 summoner.level().addFreshEntity(deepOne);

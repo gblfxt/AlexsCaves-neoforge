@@ -37,7 +37,7 @@ public class AcidBlock extends LiquidBlock {
     private static Map<Block, Block> CORRODES_INTERACTIONS;
 
     public AcidBlock(DeferredHolder<Fluid, FlowingFluid> flowingFluid, BlockBehaviour.Properties properties) {
-        super(flowingFluid, properties);
+        super(flowingFluid.get(), properties);
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {
@@ -63,7 +63,8 @@ public class AcidBlock extends LiquidBlock {
                         if (item != null && item.isDamageableItem() && !(item.getItem() instanceof HazmatArmorItem)) {
                             armor = true;
                             if (living.getRandom().nextFloat() < 0.05F && !(entity instanceof Player player && player.isCreative())) {
-                                item.hurtAndBreak(1, living, e -> e.broadcastBreakEvent(slot));
+                                // In 1.21, hurtAndBreak signature changed - simplified version
+                                item.hurtAndBreak(1, living, slot);
                             }
                         }
                     }
@@ -71,7 +72,7 @@ public class AcidBlock extends LiquidBlock {
                 dmgMultiplier = 1.0F - (HazmatArmorItem.getWornAmount(living) / 4F);
             }
             if (armor) {
-                ACAdvancementTriggerRegistry.ENTER_ACID_WITH_ARMOR.triggerForEntity(entity);
+                ACAdvancementTriggerRegistry.ENTER_ACID_WITH_ARMOR.get().triggerForEntity(entity);
             }
             if (level.random.nextFloat() < dmgMultiplier) {
                 float golemAddition = entity.getType().is(ACTagRegistry.WEAK_TO_ACID) ? 10.0F : 0.0F;
@@ -81,11 +82,13 @@ public class AcidBlock extends LiquidBlock {
                 entity.playSound(ACSoundRegistry.ACID_BURN.get());
             }
         }
-        if (entity instanceof LivingEntity && entity.moveDist > entity.nextStep && !(entity instanceof RadgillEntity)) {
-            entity.nextStep = entity.moveDist + 1F;
+        // In 1.21, Entity.nextStep is private - use random chance for swim sounds instead
+        if (entity instanceof LivingEntity && level.random.nextFloat() < 0.1F && !(entity instanceof RadgillEntity)) {
             Vec3 vec3 = entity.getDeltaMovement();
-            float f1 = Math.min(1.0F, (float)vec3.length());
-            entity.playSound(ACSoundRegistry.ACID_SWIM.get(), f1, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+            if (vec3.lengthSqr() > 0.01) {
+                float f1 = Math.min(1.0F, (float)vec3.length());
+                entity.playSound(ACSoundRegistry.ACID_SWIM.get(), f1, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+            }
         }
     }
 
@@ -114,7 +117,7 @@ public class AcidBlock extends LiquidBlock {
                 Vec3 vec3 = offset.getCenter();
                 Player player = worldIn.getNearestPlayer(vec3.x, vec3.y, vec3.z, 8, false);
                 if (player != null) {
-                    ACAdvancementTriggerRegistry.ACID_CREATE_RUST.triggerForEntity(player);
+                    ACAdvancementTriggerRegistry.ACID_CREATE_RUST.get().triggerForEntity(player);
                 }
             }
         }

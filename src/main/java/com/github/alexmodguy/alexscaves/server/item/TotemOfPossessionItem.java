@@ -7,9 +7,8 @@ import com.github.alexmodguy.alexscaves.server.entity.util.TotemExplosion;
 import com.github.alexmodguy.alexscaves.server.message.UpdateItemTagMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -19,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -27,6 +25,7 @@ import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -40,14 +39,35 @@ import java.util.UUID;
 
 // Vanishable marker interface removed in 1.21 - vanishing curse handled via enchantment tags
 public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
-    private final Multimap<Attribute, AttributeModifier> defaultModifiers;
+    public static final net.minecraft.resources.ResourceLocation ATTACK_DAMAGE_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "totem_attack_damage");
+    public static final net.minecraft.resources.ResourceLocation ATTACK_SPEED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "totem_attack_speed");
 
     public TotemOfPossessionItem() {
-        super(new Item.Properties().durability(1000).rarity(Rarity.UNCOMMON));
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", 2.0D, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", (double) -2.4F, AttributeModifier.Operation.ADDITION));
-        this.defaultModifiers = builder.build();
+        super(new Item.Properties().durability(1000).rarity(Rarity.UNCOMMON)
+            .attributes(net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(ATTACK_DAMAGE_ID, 2.0D, AttributeModifier.Operation.ADD_VALUE), net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(ATTACK_SPEED_ID, -2.4D, AttributeModifier.Operation.ADD_VALUE), net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
+                .build()));
+    }
+
+    // Helper methods for 1.21 DataComponents API
+    private static CompoundTag getTagOrEmpty(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null ? customData.copyTag() : new CompoundTag();
+    }
+
+    private static void setTag(ItemStack stack, CompoundTag tag) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    private static boolean hasTag(ItemStack stack) {
+        return stack.has(DataComponents.CUSTOM_DATA);
+    }
+
+    // Helper to get enchantment level - enchantments are data-driven in 1.21
+    private static int getEnchantmentLevel(ItemStack stack, Object enchantmentKey) {
+        // TODO: Implement proper enchantment lookup using registry
+        return 0;
     }
 
     @Override
@@ -70,7 +90,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             setPossessed(controlledEntity, false);
             resetBound(itemstack);
         }
-        if (isBound(itemstack) && controlledEntity != null && (isEntityLookingAt(player, controlledEntity, 5F) || itemstack.getEnchantmentLevel(ACEnchantmentRegistry.SIGHTLESS.get()) > 0)) {
+        if (isBound(itemstack) && controlledEntity != null && (isEntityLookingAt(player, controlledEntity, 5F) || getEnchantmentLevel(itemstack, ACEnchantmentRegistry.SIGHTLESS) > 0)) {
             player.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
             player.startUsingItem(interactionHand);
             return InteractionResultHolder.consume(itemstack);
@@ -97,7 +117,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         Entity controlledEntity = getControlledEntity(level, stack);
 
         if (isBound(stack) && (controlledEntity == null || !controlledEntity.isAlive()) || stack.getDamageValue() >= stack.getMaxDamage()) {
-            if (controlledEntity != null && stack.getEnchantmentLevel(ACEnchantmentRegistry.DETONATING_DEATH.get()) > 0) {
+            if (controlledEntity != null && getEnchantmentLevel(stack, ACEnchantmentRegistry.DETONATING_DEATH) > 0) {
                 TotemExplosion explosion = new TotemExplosion(level, user, controlledEntity.getX(), controlledEntity.getY(), controlledEntity.getZ(), 2F + (float) Math.floor(controlledEntity.getBbWidth()), Explosion.BlockInteraction.KEEP);
                 explosion.explode();
                 explosion.finalizeExplosion(true);
@@ -110,7 +130,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             }
             return;
         }
-        if (!isBound(stack) || controlledEntity == null || !isEntityLookingAt(user, controlledEntity, 5F) && stack.getEnchantmentLevel(ACEnchantmentRegistry.SIGHTLESS.get()) == 0 || controlledEntity instanceof Player && !AlexsCaves.COMMON_CONFIG.totemOfPossessionPlayers.get()) {
+        if (!isBound(stack) || controlledEntity == null || !isEntityLookingAt(user, controlledEntity, 5F) && getEnchantmentLevel(stack, ACEnchantmentRegistry.SIGHTLESS) == 0 || controlledEntity instanceof Player && !AlexsCaves.COMMON_CONFIG.totemOfPossessionPlayers.get()) {
 
             user.stopUsingItem();
             if (level.isClientSide) {
@@ -123,17 +143,17 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             stack.setDamageValue(stack.getDamageValue() + 1);
         }
 
-        int i = getUseDuration(stack) - timeUsing;
+        int i = getUseDuration(stack, user) - timeUsing;
         int realStart = 15;
         float time = i < realStart ? i / (float) realStart : 1F;
         float maxDist = 32.0F * time;
-        float speed = 1.25F + 0.35F * stack.getEnchantmentLevel(ACEnchantmentRegistry.RAPID_POSSESSION.get());
+        float speed = 1.25F + 0.35F * getEnchantmentLevel(stack, ACEnchantmentRegistry.RAPID_POSSESSION);
         HitResult hitResult = ProjectileUtil.getHitResultOnViewVector(user, entity -> entity.canBeHitByProjectile() && !entity.equals(controlledEntity), maxDist);
         Vec3 vec3 = hitResult.getLocation();
         if (controlledEntity instanceof Mob mob) {
             PathNavigation pathNavigation = mob.getNavigation();
             pathNavigation.moveTo(vec3.x, vec3.y, vec3.z, time * speed);
-            if (stack.getEnchantmentLevel(ACEnchantmentRegistry.SIGHTLESS.get()) > 0) {
+            if (getEnchantmentLevel(stack, ACEnchantmentRegistry.SIGHTLESS) > 0) {
                 controlledEntity.setGlowingTag(true);
             }
         } else {
@@ -172,13 +192,16 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                             if (controlledEntity instanceof Mob mob) {
                                 mob.setTarget(target);
                                 mob.setLastHurtByMob(target);
-                                if (i % 4 == 0 && target.getHealth() > mob.getHealth() && !target.getType().is(ACTagRegistry.RESISTS_TOTEM_OF_POSSESSION) && stack.getEnchantmentLevel(ACEnchantmentRegistry.ASTRAL_TRANSFERRING.get()) > 0) {
+                                if (i % 4 == 0 && target.getHealth() > mob.getHealth() && !target.getType().is(ACTagRegistry.RESISTS_TOTEM_OF_POSSESSION) && getEnchantmentLevel(stack, ACEnchantmentRegistry.ASTRAL_TRANSFERRING) > 0) {
                                     setPossessed(target, true);
-                                    CompoundTag tag = stack.getOrCreateTag();
+                                    CompoundTag tag = getTagOrEmpty(stack);
                                     tag.putUUID("BoundEntityUUID", target.getUUID());
-                                    CompoundTag entityTag = target.serializeNBT();
+                                    // In 1.21, serializeNBT requires a provider - use saveWithoutId for entity data
+                                    CompoundTag entityTag = new CompoundTag();
+                                    target.saveAsPassenger(entityTag);
                                     entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
                                     tag.put("BoundEntityTag", entityTag);
+                                    setTag(stack, tag);
                                     user.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
                                     if (level instanceof ServerLevel serverLevel && user instanceof Player player) {
                                         updateEntityIdFromServer(serverLevel, player, stack);
@@ -199,26 +222,27 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         return UseAnim.BLOCK;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 
 
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.MAINHAND ? this.defaultModifiers : super.getDefaultAttributeModifiers(equipmentSlot);
-    }
+    // Attributes now set via Item.Properties in constructor
 
     private static void resetBound(ItemStack itemStack) {
-        CompoundTag tag = itemStack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(itemStack);
         tag.remove("BoundEntityTag");
         tag.remove("BoundEntityUUID");
         tag.remove("ControllingEntityID");
+        setTag(itemStack, tag);
     }
 
 
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
-        if (stack.getTag() != null) {
-            Tag entity = stack.getTag().get("BoundEntityTag");
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+        if (hasTag(stack)) {
+            CompoundTag tag = getTagOrEmpty(stack);
+            Tag entity = tag.get("BoundEntityTag");
             if (entity instanceof CompoundTag) {
                 Optional<EntityType<?>> optional = EntityType.by((CompoundTag) entity);
                 if (optional.isPresent()) {
@@ -227,21 +251,20 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                 }
             }
         }
-        super.appendHoverText(stack, worldIn, tooltip, flagIn);
+        super.appendHoverText(stack, context, tooltip, flagIn);
     }
 
     public static UUID getBoundEntityUUID(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag != null) {
+        if (hasTag(stack)) {
+            CompoundTag tag = getTagOrEmpty(stack);
             return tag.contains("BoundEntityUUID") ? tag.getUUID("BoundEntityUUID") : null;
-        } else {
-            return null;
         }
+        return null;
     }
 
     private static void updateEntityIdFromServer(ServerLevel level, Player player, ItemStack itemStack) {
         UUID uuid = getBoundEntityUUID(itemStack);
-        CompoundTag tag = itemStack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(itemStack);
         int prev = !tag.contains("ControllingEntityID") ? -1 : tag.getInt("ControllingEntityID");
         int set = -1;
         if (uuid != null) {
@@ -249,6 +272,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             set = entity == null ? -1 : entity.getId();
         }
         tag.putInt("ControllingEntityID", set);
+        setTag(itemStack, tag);
         if (prev != set) {
             AlexsCaves.sendMSGToAll(new UpdateItemTagMessage(player.getId(), itemStack));
         }
@@ -256,7 +280,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
 
     private Entity getControlledEntity(Level level, ItemStack itemStack) {
         if (level.isClientSide) {
-            CompoundTag tag = itemStack.getOrCreateTag();
+            CompoundTag tag = getTagOrEmpty(itemStack);
             int id = tag.contains("ControllingEntityID") ? tag.getInt("ControllingEntityID") : -1;
             return id == -1 ? null : level.getEntity(id);
         } else if (level instanceof ServerLevel serverLevel) {
@@ -288,11 +312,14 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             }
         } else {
             setPossessed(hurtMob, true);
-            CompoundTag tag = stack.getOrCreateTag();
+            CompoundTag tag = getTagOrEmpty(stack);
             tag.putUUID("BoundEntityUUID", hurtMob.getUUID());
-            CompoundTag entityTag = hurtMob.serializeNBT();
+            // In 1.21, serializeNBT requires a provider - use saveAsPassenger for entity data
+            CompoundTag entityTag = new CompoundTag();
+            hurtMob.saveAsPassenger(entityTag);
             entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(hurtMob.getType()).toString());
             tag.put("BoundEntityTag", entityTag);
+            setTag(stack, tag);
             livingEntity1.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
         }
 

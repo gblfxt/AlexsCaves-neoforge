@@ -10,13 +10,13 @@
       "item": "alexscaves:uranium_rod"
     },
     "B": {
-      "tag": "forge:storage_blocks/uranium"
+      "tag": "c:storage_blocks/uranium"
     },
     "F": {
       "item": "alexscaves:fissile_core"
     },
     "I": {
-      "tag": "forge:storage_blocks/iron"
+      "tag": "c:storage_blocks/iron"
     }
   },
   "result": {

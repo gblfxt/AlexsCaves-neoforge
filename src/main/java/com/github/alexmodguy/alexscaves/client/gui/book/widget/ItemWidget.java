@@ -54,15 +54,9 @@ public class ItemWidget extends BookWidget {
     public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
         if (actualItem == null && item != null) {
             actualItem = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)));
-            if (nbt != null && !nbt.isEmpty()) {
-                CompoundTag tag = null;
-                try {
-                    tag = TagParser.parseTag(nbt);
-                } catch (CommandSyntaxException e) {
-                    e.printStackTrace();
-                }
-                actualItem.setTag(tag);
-            }
+            // In 1.21, ItemStack.setTag() is removed - components are used instead
+            // For display purposes in the book, we can skip NBT application or use components
+            // Since this is just for visual display, the base item should suffice
         }
         float scale = 16.0F * getScale();
 

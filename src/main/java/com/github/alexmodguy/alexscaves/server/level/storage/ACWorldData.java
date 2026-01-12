@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -37,11 +38,18 @@ public class ACWorldData extends SavedData {
         super();
     }
 
+    // In 1.21, SavedData.Factory is required for computeIfAbsent
+    private static final SavedData.Factory<ACWorldData> FACTORY = new SavedData.Factory<>(
+        ACWorldData::new,
+        ACWorldData::load
+    );
+
     public static ACWorldData get(Level world) {
         if (world instanceof ServerLevel) {
             ServerLevel overworld = world.getServer().getLevel(Level.OVERWORLD);
             DimensionDataStorage storage = overworld.getDataStorage();
-            ACWorldData data = storage.computeIfAbsent(ACWorldData::load, ACWorldData::new, IDENTIFIER);
+            // In 1.21, computeIfAbsent takes a Factory
+            ACWorldData data = storage.computeIfAbsent(FACTORY, IDENTIFIER);
             if (data != null) {
                 data.setDirty();
             }
@@ -50,7 +58,7 @@ public class ACWorldData extends SavedData {
         return null;
     }
 
-    public static ACWorldData load(CompoundTag nbt) {
+    public static ACWorldData load(CompoundTag nbt, HolderLookup.Provider provider) {
         ACWorldData data = new ACWorldData();
         if (nbt.contains("DeepOneReputations")) {
             ListTag listtag = nbt.getList("DeepOneReputations", 10);
@@ -66,7 +74,7 @@ public class ACWorldData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
+    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
         if (!this.deepOneReputations.isEmpty()) {
             ListTag listTag = new ListTag();
             for (Map.Entry<UUID, Integer> reputations : deepOneReputations.entrySet()) {

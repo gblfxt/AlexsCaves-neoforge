@@ -51,9 +51,9 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        this.getEntityData().define(USING_PLAYER_ID, Optional.empty());
-        this.getEntityData().define(X_ROT, 0F);
-        this.getEntityData().define(Y_ROT, 0F);
+        builder.define(USING_PLAYER_ID, Optional.empty());
+        builder.define(X_ROT, 0F);
+        builder.define(Y_ROT, 0F);
     }
 
     public void tick() {

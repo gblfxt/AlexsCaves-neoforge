@@ -27,7 +27,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import javax.annotation.Nullable;
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin extends Entity implements HeadRotationEntityAccessor, WatcherPossessionAccessor, DarknessIncarnateUserAccessor, EntityDropChanceAccessor, FrostmintFreezableAccessor {
+public abstract class LivingEntityMixin extends Entity implements HeadRotationEntityAccessor, WatcherPossessionAccessor, DarknessIncarnateUserAccessor, EntityDropChanceAccessor, FrostmintFreezableAccessor, LivingJumpingAccessor {
+
+    @Shadow
+    protected boolean jumping;
 
     @Shadow
     public abstract float getYHeadRot();
@@ -172,5 +175,10 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
     @Unique
     private static boolean isPossessed(Entity e) {
         return e.getPersistentData().getBoolean("TotemPossessed");
+    }
+
+    @Override
+    public boolean ac_isJumping() {
+        return this.jumping;
     }
 }

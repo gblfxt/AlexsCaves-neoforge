@@ -213,15 +213,17 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
         return rotate;
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.cooldown = tag.getInt("Cooldown");
         this.gingerbreadTeamColor = tag.getInt("TeamColor");
         this.gingerbreadSpawns = tag.getInt("GingerbreadSpawns");
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt("Cooldown", this.cooldown);
         tag.putInt("TeamColor", this.gingerbreadTeamColor);
         tag.putInt("GingerbreadSpawns", this.gingerbreadSpawns);
@@ -233,11 +235,12 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
-        if (packet != null && packet.getTag() != null) {
-            this.cooldown = packet.getTag().getInt("Cooldown");
-            this.gingerbreadTeamColor = packet.getTag().getInt("TeamColor");
-            this.gingerbreadSpawns = packet.getTag().getInt("GingerbreadSpawns");
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) {
+        CompoundTag tag = packet.getTag();
+        if (tag != null) {
+            this.cooldown = tag.getInt("Cooldown");
+            this.gingerbreadTeamColor = tag.getInt("TeamColor");
+            this.gingerbreadSpawns = tag.getInt("GingerbreadSpawns");
         }
     }
 }

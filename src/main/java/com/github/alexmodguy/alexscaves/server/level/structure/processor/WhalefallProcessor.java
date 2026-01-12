@@ -4,7 +4,7 @@ import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.BaleenBoneBlock;
 import com.github.alexmodguy.alexscaves.server.block.ThinBoneBlock;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -19,15 +19,12 @@ import javax.annotation.Nullable;
 
 public class WhalefallProcessor extends StructureProcessor {
 
-    public static final Codec<WhalefallProcessor> CODEC = Codec.unit(() -> {
-        return WhalefallProcessor.INSTANCE_GRAVITY;
-    });
-
-    public static final Codec<WhalefallProcessor> CODEC_SKULL = Codec.unit(() -> {
-        return WhalefallProcessor.INSTANCE_NO_GRAVITY;
-    });
     public static final WhalefallProcessor INSTANCE_GRAVITY = new WhalefallProcessor(true);
     public static final WhalefallProcessor INSTANCE_NO_GRAVITY = new WhalefallProcessor(false);
+
+    // In 1.21, StructureProcessorType uses MapCodec
+    public static final MapCodec<WhalefallProcessor> CODEC = MapCodec.unit(INSTANCE_GRAVITY);
+    public static final MapCodec<WhalefallProcessor> CODEC_SKULL = MapCodec.unit(INSTANCE_NO_GRAVITY);
 
     private final boolean gravity;
 

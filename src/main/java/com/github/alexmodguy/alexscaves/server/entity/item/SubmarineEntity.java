@@ -270,7 +270,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -352,7 +352,8 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
             }
             float f1 = -(this.getXRot() / 40F);
             Vec3 seatOffset = new Vec3(0F, -0.2F, 0.8F + f1).xRot((float) Math.toRadians(this.getXRot())).yRot((float) Math.toRadians(-this.getYRot()));
-            double d0 = this.getY() + this.getBbHeight() * 0.5F + seatOffset.y + passenger.getMyRidingOffset();
+            // getMyRidingOffset() removed in 1.21 - passenger offset handled differently
+            double d0 = this.getY() + this.getBbHeight() * 0.5F + seatOffset.y;
             moveFunction.accept(passenger, this.getX() + seatOffset.x, d0, this.getZ() + seatOffset.z);
             living.setAirSupply(Math.min(living.getAirSupply() + 2, living.getMaxAirSupply()));
         } else {
@@ -426,9 +427,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
             if (itemStack.canPerformAction(ItemAbilities.AXE_SCRAPE) && (this.getOxidizationLevel() > 0 || this.isWaxed())) {
                 player.swing(hand);
                 if (!player.isCreative()) {
-                    itemStack.hurtAndBreak(1, player, (player1) -> {
-                        player1.broadcastBreakEvent(hand);
-                    });
+                    itemStack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 }
                 if (this.isWaxed()) {
                     this.playSound(SoundEvents.AXE_WAX_OFF, 1.0F, 1.0F);
@@ -558,7 +557,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     public float getWaterHeight() {
-        return (float) getFluidTypeHeight(NeoForgeMod.WATER_TYPE.get());
+        return (float) getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
     }
 
     @Override

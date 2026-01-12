@@ -498,7 +498,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         float advancementRange = 64.0F;
         for (Player player : level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(advancementRange))) {
             if (player.distanceTo(this) < advancementRange) {
-                ACAdvancementTriggerRegistry.UNDERZEALOT_SACRIFICE.triggerForEntity(player);
+                ACAdvancementTriggerRegistry.UNDERZEALOT_SACRIFICE.get().triggerForEntity(player);
             }
         }
     }

@@ -54,8 +54,9 @@ public class LicowitchPossessionLayer<T extends LivingEntity & PossessedByLicowi
                 }
                 float possessAlpha = (float) (0.35F + (1F + Math.sin(ageInTicks * 0.2F)) * 0.15F);
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.PURPLE_WITCH_SHADER);
-                model.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityTranslucent(texture)), packedLightIn, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), 1.0F, 0.3F, 1.0F, possessAlpha);
-                model.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getPurpleWitch(texture)), packedLightIn, LivingEntityRenderer.getOverlayCoords(entity, 0), 1F, 1F, 1F, 1.0F);
+                int possessColor = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(1.0F, 0.3F, 1.0F, possessAlpha);
+                model.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityTranslucent(texture)), packedLightIn, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), possessColor);
+                model.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getPurpleWitch(texture)), packedLightIn, LivingEntityRenderer.getOverlayCoords(entity, 0), -1);
             }
         }
     }

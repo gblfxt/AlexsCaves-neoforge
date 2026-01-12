@@ -11,10 +11,12 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 import javax.annotation.Nullable;
+import java.util.Optional;
 
 public class VillagerUndergroundCabinMapTrade implements VillagerTrades.ItemListing {
     private final int emeraldCost;
@@ -39,7 +41,8 @@ public class VillagerUndergroundCabinMapTrade implements VillagerTrades.ItemList
                 MapItem.renderBiomePreviewMap(serverlevel, itemstack);
                 MapItemSavedData.addTargetDecoration(itemstack, blockpos, "+", ACVanillaMapUtil.getUndergroundCabinMapDecoration());
                 itemstack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.translatable("item.alexscaves.underground_cabin_explorer_map"));
-                return new MerchantOffer(new ItemStack(Items.EMERALD, this.emeraldCost), new ItemStack(Items.COMPASS), itemstack, this.maxUses, this.villagerXp, 0.2F);
+                // In 1.21, MerchantOffer uses ItemCost instead of ItemStack for cost items
+                return new MerchantOffer(new ItemCost(Items.EMERALD, this.emeraldCost), Optional.of(new ItemCost(Items.COMPASS)), itemstack, this.maxUses, this.villagerXp, 0.2F);
             } else {
                 return null;
             }

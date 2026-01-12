@@ -32,9 +32,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.serialization.MapCodec;
+
 import java.util.Optional;
 
 public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<HologramProjectorBlock> CODEC = simpleCodec(p -> new HologramProjectorBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
@@ -62,8 +71,10 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
             CompoundTag entityTag = null;
             EntityType entityType = null;
             boolean flag = false;
-            if (heldItem.getTag() != null) {
-                CompoundTag entity = heldItem.getTag().getCompound("BoundEntityTag");
+            // In 1.21, getTag() removed - use DataComponents.ENTITY_DATA or custom data
+            net.minecraft.world.item.component.CustomData customData = heldItem.get(net.minecraft.core.component.DataComponents.ENTITY_DATA);
+            if (customData != null) {
+                CompoundTag entity = customData.copyTag();
                 Optional<EntityType<?>> optional = EntityType.by(entity);
                 if (optional.isPresent()) {
                     entityType = optional.get();

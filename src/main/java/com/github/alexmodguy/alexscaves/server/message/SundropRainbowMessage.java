@@ -9,14 +9,13 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 
 public class SundropRainbowMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<SundropRainbowMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "sundrop_rainbow_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SundropRainbowMessage> STREAM_CODEC = StreamCodec.of(SundropRainbowMessage::write, SundropRainbowMessage::read);
-
 
     public int fromX;
     public int fromY;
@@ -34,8 +33,6 @@ public class SundropRainbowMessage implements CustomPacketPayload {
         this.toZ = toZ;
     }
 
-    public SundropRainbowMessage(){}
-
     public static SundropRainbowMessage read(RegistryFriendlyByteBuf buf) {
         return new SundropRainbowMessage(buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt());
     }
@@ -49,10 +46,14 @@ public class SundropRainbowMessage implements CustomPacketPayload {
         buf.writeInt(message.toZ);
     }
 
-    public static void handle(SundropRainbowMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleClient(SundropRainbowMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                Vec3 from = new Vec3(message.fromX + 0.5, message.fromY + 0.5, message.fromZ + 0.5);
+                Vec3 to = new Vec3(message.toX + 0.5, message.toY + 0.5, message.toZ + 0.5);
+                player.level().addAlwaysVisibleParticle(ACParticleRegistry.RAINBOW.get(), true, from.x, from.y, from.z, to.x, to.y, to.z);
+            }
         });
     }
 

@@ -44,10 +44,11 @@ public class CaveBookProgress {
         CompoundTag tag = CitadelEntityData.getOrCreateCitadelTag(player);
         tag.put(PLAYER_CAVE_BOOK_PROGRESS_TAG, savedTag);
         CitadelEntityData.setCitadelTag(player, tag);
+        // In 1.21 Citadel, networking uses CitadelNetwork instead of Citadel class
         if (!player.level().isClientSide) {
-            Citadel.sendMSGToAll(new PropertiesMessage("CitadelTagUpdate", tag, player.getId()));
+            com.github.alexthe666.citadel.server.message.CitadelNetwork.sendMSGToAll(new PropertiesMessage("CitadelTagUpdate", tag, player.getId()));
         } else {
-            Citadel.sendMSGToServer(new PropertiesMessage("CitadelTagUpdate", tag, player.getId()));
+            com.github.alexthe666.citadel.server.message.CitadelNetwork.sendMSGToServer(new PropertiesMessage("CitadelTagUpdate", tag, player.getId()));
         }
     }
 

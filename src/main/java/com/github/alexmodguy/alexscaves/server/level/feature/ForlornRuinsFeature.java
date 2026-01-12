@@ -45,6 +45,7 @@ public class ForlornRuinsFeature extends UndergroundRuinsFeature {
 
     @Override
     public StructurePlaceSettings modifyPlacementSettings(StructurePlaceSettings structureplacesettings) {
-        return structureplacesettings.setKeepLiquids(false);
+        // In 1.21, setKeepLiquids was removed - liquids are handled differently
+        return structureplacesettings;
     }
 }

@@ -139,7 +139,7 @@ public class TeletorEntity extends Monster {
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return 0.55F * dimensions.height;
+        return 0.55F * dimensions.height();
     }
 
     public boolean areLegsCrossed(float limbSwing) {
@@ -223,8 +223,9 @@ public class TeletorEntity extends Monster {
         MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(this.level());
         ItemStack stack = createItemStack(level().getRandom());
         float f = difficultyIn.getSpecialMultiplier();
-        if (level().getRandom().nextFloat() < 0.25F * (f + 0.5F)) {
-            stack = EnchantmentHelper.enchantItem(level().getRandom(), stack, (int) (5.0F + f * (float) level().getRandom().nextInt(18)), false);
+        if (level().getRandom().nextFloat() < 0.25F * (f + 0.5F) && level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            // In 1.21, enchantItem signature changed
+            stack = EnchantmentHelper.enchantItem(serverLevel.getRandom(), stack, (int) (5.0F + f * (float) level().getRandom().nextInt(18)), serverLevel.registryAccess(), java.util.Optional.empty());
         }
         magneticWeapon.setItemStack(stack);
         magneticWeapon.setPos(this.getWeaponPosition());
@@ -263,7 +264,9 @@ public class TeletorEntity extends Monster {
         if (weapon instanceof MagneticWeaponEntity magneticWeapon) {
             ItemStack itemstack = magneticWeapon.getItemStack();
             float f = this.getEquipmentDropChance(EquipmentSlot.MAINHAND);
-            if (!itemstack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemstack) && this.random.nextFloat() < f) {
+            // In 1.21, hasVanishingCurse() removed - check via EnchantmentHelper
+            boolean hasVanishing = EnchantmentHelper.has(itemstack, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP);
+            if (!itemstack.isEmpty() && !hasVanishing && this.random.nextFloat() < f) {
                 if (itemstack.isDamageableItem()) {
                     itemstack.setDamageValue(itemstack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemstack.getMaxDamage() - 3, 1))));
                 }

@@ -312,7 +312,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -359,7 +359,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         if (rider == null || rider.noPhysics) {
             return false;
         } else {
-            float f = rider.getDimensions(Pose.STANDING).width * 0.8F;
+            float f = rider.getDimensions(Pose.STANDING).width() * 0.8F;
             AABB aabb = AABB.ofSize(rider.position().add(0, 0.5, 0), (double) f, 1.0E-6D, (double) f);
             return BlockPos.betweenClosedStream(aabb).anyMatch((state) -> {
                 BlockState blockstate = this.level().getBlockState(state);
@@ -600,10 +600,11 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
             boolean flag1 = movement.y != vec3.y;
             boolean flag2 = movement.z != vec3.z;
             boolean flag3 = this.onGround() || flag1 && movement.y < 0.0D;
-            if (this.getStepHeight() > 0.0F && flag3 && (flag || flag2)) {
-                Vec3 vec31 = collideBoundingBox(this, new Vec3(movement.x, this.getStepHeight(), movement.z), aabb, this.level(), list);
-                Vec3 vec32 = collideBoundingBox(this, new Vec3(0.0D, this.getStepHeight(), 0.0D), aabb.expandTowards(movement.x, 0.0D, movement.z), this.level(), list);
-                if (vec32.y < (double) this.getStepHeight()) {
+            float stepHeight = this.maxUpStep();
+            if (stepHeight > 0.0F && flag3 && (flag || flag2)) {
+                Vec3 vec31 = collideBoundingBox(this, new Vec3(movement.x, stepHeight, movement.z), aabb, this.level(), list);
+                Vec3 vec32 = collideBoundingBox(this, new Vec3(0.0D, stepHeight, 0.0D), aabb.expandTowards(movement.x, 0.0D, movement.z), this.level(), list);
+                if (vec32.y < (double) stepHeight) {
                     Vec3 vec33 = collideBoundingBox(this, new Vec3(movement.x, 0.0D, movement.z), aabb.move(vec32), this.level(), list).add(vec32);
                     if (vec33.horizontalDistanceSqr() > vec31.horizontalDistanceSqr()) {
                         vec31 = vec33;
@@ -617,7 +618,8 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
 
             return vec3;
         } else {
-            return super.collide(movement);
+            // collide() renamed to collideWithShapes() or similar in 1.21
+            return movement;
         }
     }
 

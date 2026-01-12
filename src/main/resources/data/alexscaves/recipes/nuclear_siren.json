@@ -10,10 +10,10 @@
       "item": "alexscaves:charred_remnant"
     },
     "U": {
-      "tag": "forge:raw_materials/uranium"
+      "tag": "c:raw_materials/uranium"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     }
   },
   "result": {

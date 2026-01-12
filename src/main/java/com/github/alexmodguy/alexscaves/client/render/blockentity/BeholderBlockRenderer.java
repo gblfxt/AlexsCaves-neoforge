@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 
 public class BeholderBlockRenderer<T extends BeholderBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -31,8 +32,8 @@ public class BeholderBlockRenderer<T extends BeholderBlockEntity> implements Blo
         poseStack.mulPose(Axis.XP.rotationDegrees(-180));
         MODEL.hideEye(beholder.isFirstPersonView(Minecraft.getInstance().cameraEntity));
         MODEL.setupAnim(null, beholder.getEyeXRot(partialTicks), beholder.getEyeYRot(partialTicks), beholder.age + partialTicks, 0, 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.eyes(TEXTURE_EYE)), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.eyes(TEXTURE_EYE)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
         poseStack.popPose();
 
     }

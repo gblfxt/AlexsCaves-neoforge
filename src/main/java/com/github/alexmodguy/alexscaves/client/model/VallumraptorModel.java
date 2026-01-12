@@ -179,6 +179,13 @@ public class VallumraptorModel extends AdvancedEntityModel<VallumraptorEntity> {
     }
 
     public void renderToBuffer(PoseStack matrixStackIn, VertexConsumer bufferIn, int packedLightIn, int packedOverlayIn, int color) {
+        // Extract color components and apply this.alpha modifier
+        int a = (int)(((color >> 24) & 0xFF) * this.alpha);
+        int r = (color >> 16) & 0xFF;
+        int g = (color >> 8) & 0xFF;
+        int b = color & 0xFF;
+        int modifiedColor = (a << 24) | (r << 16) | (g << 8) | b;
+
         if (this.young) {
             float f = 1.5F;
             head.setScale(f, f, f);
@@ -187,14 +194,14 @@ public class VallumraptorModel extends AdvancedEntityModel<VallumraptorEntity> {
             matrixStackIn.scale(0.5F, 0.5F, 0.5F);
             matrixStackIn.translate(0.0D, 1.5D, 0D);
             parts().forEach((p_228292_8_) -> {
-                p_228292_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alphaIn * this.alpha);
+                p_228292_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, modifiedColor);
             });
             matrixStackIn.popPose();
             head.setScale(1, 1, 1);
         } else {
             matrixStackIn.pushPose();
             parts().forEach((p_228290_8_) -> {
-                p_228290_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, red, green, blue, alphaIn * this.alpha);
+                p_228290_8_.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, modifiedColor);
             });
             matrixStackIn.popPose();
         }

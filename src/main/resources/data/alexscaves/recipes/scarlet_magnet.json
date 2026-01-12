@@ -10,7 +10,7 @@
       "item": "alexscaves:scarlet_neodymium_ingot"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     }
   },
   "result": {

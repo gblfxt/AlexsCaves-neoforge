@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.potion;
 import com.github.alexmodguy.alexscaves.server.entity.util.DarknessIncarnateUserAccessor;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -19,14 +20,17 @@ public class DarknessIncarnateEffect extends MobEffect {
 
     private int lastDuration = -1;
     private int firstDuration = -1;
+    // Store entity reference for removeAttributeModifiers
+    private LivingEntity lastEntity = null;
 
     protected DarknessIncarnateEffect() {
         super(MobEffectCategory.BENEFICIAL, 0X510E0E);
     }
 
 
-    public void applyEffectTick(LivingEntity entity, int amplifier) {
-        super.applyEffectTick(entity, amplifier);
+    // In 1.21, applyEffectTick returns boolean
+    @Override
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         toggleFlight(entity, true);
         if (entity.onGround()) {
             entity.setDeltaMovement(entity.getDeltaMovement().add(0, 0.1, 0));
@@ -34,17 +38,24 @@ public class DarknessIncarnateEffect extends MobEffect {
         if ((entity.tickCount + entity.getId() * 5) % 50 == 0 && entity.getRandom().nextInt(2) == 0) {
             entity.playSound(ACSoundRegistry.DARKNESS_INCARNATE_IDLE.get());
         }
+        return true;
     }
 
     public List<ItemStack> getCurativeItems() {
         return List.of();
     }
 
-    public void removeAttributeModifiers(LivingEntity living, AttributeMap attributeMap, int i) {
+    // In 1.21, removeAttributeModifiers only takes AttributeMap
+    @Override
+    public void removeAttributeModifiers(AttributeMap attributeMap) {
         lastDuration = -1;
         firstDuration = -1;
-        super.removeAttributeModifiers(living, attributeMap, i);
-        toggleFlight(living, false);
+        super.removeAttributeModifiers(attributeMap);
+        // Toggle flight off using stored entity reference
+        if (lastEntity != null) {
+            toggleFlight(lastEntity, false);
+            lastEntity = null;
+        }
     }
 
     public int getActiveTime() {
@@ -52,13 +63,18 @@ public class DarknessIncarnateEffect extends MobEffect {
     }
 
 
-    public void addAttributeModifiers(LivingEntity entity, AttributeMap map, int i) {
+    // In 1.21, use onEffectAdded instead of addAttributeModifiers with LivingEntity
+    @Override
+    public void onEffectAdded(LivingEntity entity, int amplifier) {
         lastDuration = -1;
         firstDuration = -1;
-        super.addAttributeModifiers(entity, map, i);
+        lastEntity = entity;
+        super.onEffectAdded(entity, amplifier);
     }
 
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    // In 1.21, isDurationEffectTick renamed to shouldApplyEffectTickThisTick
+    @Override
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         lastDuration = duration;
         if (duration <= 0) {
             lastDuration = -1;
@@ -100,16 +116,21 @@ public class DarknessIncarnateEffect extends MobEffect {
     }
 
     public static float getIntensity(LivingEntity player, float partialTicks, float scaleBy) {
-        MobEffectInstance instance = player.getEffect(ACEffectRegistry.DARKNESS_INCARNATE);
+        // In 1.21, getEffect takes Holder<MobEffect>
+        MobEffectInstance instance = player.getEffect((Holder<MobEffect>)(Holder<?>) ACEffectRegistry.DARKNESS_INCARNATE);
         if (instance == null) {
             return 0.0F;
         } else if (instance.isInfiniteDuration()) {
             return scaleBy;
         } else {
-            DarknessIncarnateEffect effect = (DarknessIncarnateEffect) instance.getEffect();
-            float j = effect.getActiveTime() + partialTicks;
-            int duration = instance.getDuration();
-            return Math.min(scaleBy, (Math.min(j, duration + partialTicks))) / scaleBy;
+            // In 1.21, instance.getEffect() returns Holder<MobEffect>, need to get value
+            MobEffect effect = instance.getEffect().value();
+            if (effect instanceof DarknessIncarnateEffect darknessEffect) {
+                float j = darknessEffect.getActiveTime() + partialTicks;
+                int duration = instance.getDuration();
+                return Math.min(scaleBy, (Math.min(j, duration + partialTicks))) / scaleBy;
+            }
+            return 0.0F;
         }
     }
 

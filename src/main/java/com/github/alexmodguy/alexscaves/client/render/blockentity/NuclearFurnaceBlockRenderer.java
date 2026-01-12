@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 
 public class NuclearFurnaceBlockRenderer<T extends NuclearFurnaceBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -41,8 +42,8 @@ public class NuclearFurnaceBlockRenderer<T extends NuclearFurnaceBlockEntity> im
         poseStack.mulPose(Axis.ZN.rotationDegrees(180));
         poseStack.translate(0.0F, -1.5F, 0.0F);
         MODEL.setupAnim(null, dir.toYRot() - 180, furnace.getCriticality(), furnace.age + partialTicks, furnace.getWasteScale(), 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(getRenderTypeFor(furnace, false)), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(getRenderTypeFor(furnace, true)), 240, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(getRenderTypeFor(furnace, false)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(getRenderTypeFor(furnace, true)), 240, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
         poseStack.popPose();
     }
 

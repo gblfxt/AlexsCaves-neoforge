@@ -64,9 +64,9 @@ public class TephraEntity extends Projectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        this.getEntityData().define(ARC_TOWARDS_ENTITY_UUID, Optional.empty());
-        this.getEntityData().define(MAX_SCALE, 1.0F);
-        this.getEntityData().define(SCALE, 0.1F);
+        builder.define(ARC_TOWARDS_ENTITY_UUID, Optional.empty());
+        builder.define(MAX_SCALE, 1.0F);
+        builder.define(SCALE, 0.1F);
     }
 
     public void tick() {
@@ -137,7 +137,7 @@ public class TephraEntity extends Projectile {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -164,7 +164,7 @@ public class TephraEntity extends Projectile {
     }
 
     private void explode() {
-        Explosion.BlockInteraction blockinteraction = net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(level(), this) ? level().getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
+        Explosion.BlockInteraction blockinteraction = level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? level().getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
         TephraExplosion explosion = new TephraExplosion(level(), this, this.getX(), this.getY(0.5), this.getZ(), 1.0F + getMaxScale(), blockinteraction);
         explosion.explode();
         explosion.finalizeExplosion(true);

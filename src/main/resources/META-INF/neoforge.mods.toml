@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="GNU LESSER GENERAL PUBLIC LICENSE"
+issueTrackerURL="https://github.com/AlexModGuy/AlexsCaves/issues"
+
+[[mods]]
+modId="alexscaves"
+version="${file.jarVersion}"
+displayName="Alex's Caves"
+displayURL=""
+authors="Alexthe668, Noonyeyz"
+credits="LudoCrypt, _Ninni, PrismaticPinky, RenRen, Gatetoh, arby698, PlummetStudios, HolidayRaptor"
+description='''Explore new rare cave biomes hidden under the surface of the Overworld...'''
+logoFile="assets/alexscaves/textures/misc/mod_logo.png"
+
+[[dependencies.alexscaves]]
+modId="citadel"
+type="required"
+versionRange="[2.6.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.alexscaves]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.alexscaves]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"

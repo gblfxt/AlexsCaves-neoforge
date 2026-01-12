@@ -31,6 +31,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class CopperValveBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    public static final com.mojang.serialization.MapCodec<CopperValveBlock> CODEC = simpleCodec(p -> new CopperValveBlock());
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty TURNED = BooleanProperty.create("turned");
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;

@@ -17,6 +17,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import com.github.alexmodguy.alexscaves.mixin.LevelChunkSectionAccessor;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -90,7 +91,7 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
                                     }
                                 }
                             }
-                            section.biomes = container;
+                            ((LevelChunkSectionAccessor)(Object)section).setBiomes(container);
                         }
                     }
                 }

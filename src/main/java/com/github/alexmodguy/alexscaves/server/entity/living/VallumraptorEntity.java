@@ -562,14 +562,16 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
         return !(blockState.getBlock() instanceof DoorBlock && blockState.getValue(DoorBlock.OPEN)) && super.isColliding(pos, blockState);
     }
 
-    @Override
     public Vec3 collide(Vec3 vec3) {
         return ICustomCollisions.getAllowedMovementForEntity(this, vec3);
     }
 
     @Override
     public boolean canTargetItem(ItemStack stack) {
-        return (stack.is(ACTagRegistry.VALLUMRAPTOR_STEALS) || stack.getItem().isEdible() && stack.getItem().getFoodProperties(stack, this).isMeat()) && !stack.is(ACBlockRegistry.VALLUMRAPTOR_EGG.get().asItem());
+        // In 1.21, isEdible() and isMeat() were removed. Check for food component and wolf_food tag instead.
+        boolean isFood = stack.has(net.minecraft.core.component.DataComponents.FOOD);
+        boolean isMeatLike = stack.is(net.minecraft.tags.ItemTags.WOLF_FOOD);
+        return (stack.is(ACTagRegistry.VALLUMRAPTOR_STEALS) || (isFood && isMeatLike)) && !stack.is(ACBlockRegistry.VALLUMRAPTOR_EGG.get().asItem());
     }
 
     public double getMaxDistToItem() {

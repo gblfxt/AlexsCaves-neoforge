@@ -69,8 +69,8 @@ public class WaterBoltEntity extends Projectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        this.getEntityData().define(BUBBLING, false);
-        this.getEntityData().define(ARC_TOWARDS_ENTITY_UUID, Optional.empty());
+        builder.define(BUBBLING, false);
+        builder.define(ARC_TOWARDS_ENTITY_UUID, Optional.empty());
     }
 
     public void tick() {
@@ -169,7 +169,7 @@ public class WaterBoltEntity extends Projectile {
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;

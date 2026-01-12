@@ -25,9 +25,18 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 
+import com.mojang.serialization.MapCodec;
+
 import javax.annotation.Nullable;
 
 public class VolcanicCoreBlock extends BaseEntityBlock {
+    public static final MapCodec<VolcanicCoreBlock> CODEC = simpleCodec(p -> new VolcanicCoreBlock());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     public VolcanicCoreBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().lightLevel((state) -> {
             return 8;
@@ -37,9 +46,9 @@ public class VolcanicCoreBlock extends BaseEntityBlock {
     }
 
     public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (!entity.isSteppingCarefully() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)) {
+        if (!entity.isSteppingCarefully() && entity instanceof LivingEntity && !entity.fireImmune()) {
             entity.hurt(level.damageSources().hotFloor(), 1.0F);
-            entity.setSecondsOnFire(3);
+            entity.igniteForSeconds(3);
         }
         super.stepOn(level, blockPos, blockState, entity);
     }

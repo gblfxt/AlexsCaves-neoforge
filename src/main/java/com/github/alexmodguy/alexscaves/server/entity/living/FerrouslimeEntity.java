@@ -181,7 +181,7 @@ public class FerrouslimeEntity extends Monster {
     }
 
     protected float getStandingEyeHeight(Pose p_33614_, EntityDimensions dimensions) {
-        return 0.625F * dimensions.height;
+        return 0.625F * dimensions.height();
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {

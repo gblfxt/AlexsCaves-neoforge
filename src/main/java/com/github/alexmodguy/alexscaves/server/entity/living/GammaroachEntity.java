@@ -138,7 +138,7 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
             if (this.getAnimationTick() == 10) {
                 AreaEffectCloud areaeffectcloud = new AreaEffectCloud(this.level(), this.getX(), this.getY() + 0.2F, this.getZ());
                 areaeffectcloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
-                areaeffectcloud.setFixedColor(0X77D60E);
+                // setColor() removed in 1.21 - color is now derived from potion effects
                 areaeffectcloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 2000));
                 areaeffectcloud.setRadius(2.3F);
                 areaeffectcloud.setDuration(200);

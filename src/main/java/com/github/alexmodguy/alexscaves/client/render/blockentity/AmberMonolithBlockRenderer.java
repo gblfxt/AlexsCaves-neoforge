@@ -104,7 +104,8 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
                         sauropodBaseModel.straighten = false;
                     }
                     matrixStack.scale(living.getScale(), -living.getScale(), living.getScale());
-                    model.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, 0.3F, 0.16F, 0.2F, transparency);
+                    int amberColor = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(0.3F, 0.16F, 0.2F, transparency);
+                    model.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, amberColor);
                     matrixStack.popPose();
                     if (model instanceof HumanoidModel<?> humanoidModel) {
                         humanoidModel.crouching = prevCrouching;

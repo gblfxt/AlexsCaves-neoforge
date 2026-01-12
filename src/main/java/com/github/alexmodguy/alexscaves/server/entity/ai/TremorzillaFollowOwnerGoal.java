@@ -7,8 +7,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 
 import java.util.EnumSet;
 
@@ -132,13 +132,17 @@ public class TremorzillaFollowOwnerGoal extends Goal {
     }
 
     private boolean canTeleportTo(BlockPos blockPos) {
-        PathType blockpathtypes = WalkNodeEvaluator.getBlockPathTypeStatic(this.level, blockPos.mutable());
-        if (blockpathtypes != PathType.WALKABLE) {
-            return false;
-        } else {
-            BlockPos blockpos = blockPos.subtract(this.tremorzilla.blockPosition());
-            return this.level.noCollision(this.tremorzilla, this.tremorzilla.getBoundingBox().move(blockpos));
+        // In 1.21, getBlockPathTypeStatic was removed - check manually if block is walkable
+        BlockState state = this.level.getBlockState(blockPos);
+        BlockState stateBelow = this.level.getBlockState(blockPos.below());
+        // Check if the block is air/passable and the block below is solid
+        if (!state.isPathfindable(PathComputationType.LAND) || state.isAir()) {
+            if (stateBelow.isSolid() || stateBelow.isCollisionShapeFullBlock(this.level, blockPos.below())) {
+                BlockPos blockpos = blockPos.subtract(this.tremorzilla.blockPosition());
+                return this.level.noCollision(this.tremorzilla, this.tremorzilla.getBoundingBox().move(blockpos));
+            }
         }
+        return false;
     }
 
     private int randomIntInclusive(int i, int j) {

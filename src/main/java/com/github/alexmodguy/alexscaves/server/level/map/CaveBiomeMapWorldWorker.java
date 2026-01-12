@@ -23,6 +23,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.common.WorldWorkerManager;
 
 import javax.annotation.Nullable;
@@ -93,7 +95,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
             if(ACBiomeRarity.isQuartInRareBiome(serverLevel.getSeed(), quartX, quartZ)){
                 for (int blockY : searchedHeights) {
                     int quartY = QuartPos.fromBlock(blockY);
-                    Biome biome = source.getNoiseBiome(quartX, quartY, quartZ, sampler).get();
+                    Biome biome = source.getNoiseBiome(quartX, quartY, quartZ, sampler).value();
                     if (verifyBiomeRespectRegistry(serverLevel, biome, biomeResourceKey)) {
                         lastBiomePos = new BlockPos(nextBlockX, blockY, nextBlockZ);
                     }
@@ -122,9 +124,19 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
         return false;
     }
 
+    // Helper methods for 1.21 DataComponents API
+    private static CompoundTag getOrCreateTag(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null ? customData.copyTag() : new CompoundTag();
+    }
+
+    private static void setTag(ItemStack stack, CompoundTag tag) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
     public void onWorkComplete(@Nullable BlockPos biomeCorner) {
         if(!complete){
-            CompoundTag tag = map.getOrCreateTag();
+            CompoundTag tag = getOrCreateTag(map);
             if (biomeCorner != null) {
                 BlockPos centered = calculateBiomeCenter(biomeCorner);
                 fillOutMapColors(centered, tag);
@@ -144,7 +156,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
             }
             tag.putBoolean("Loading", false);
             tag.remove("MapUUID");
-            map.setTag(tag);
+            setTag(map, tag);
             AlexsCaves.sendMSGToAll(new UpdateCaveBiomeMapTagMessage(player.getUUID(), getTaskUUID(), tag));
         }
         complete = true;

@@ -7,14 +7,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
 
 public class WorldEventMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<WorldEventMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "world_event_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, WorldEventMessage> STREAM_CODEC = StreamCodec.of(WorldEventMessage::write, WorldEventMessage::read);
-
 
     public int messageId;
     public int blockX;
@@ -28,8 +26,6 @@ public class WorldEventMessage implements CustomPacketPayload {
         this.blockZ = blockZ;
     }
 
-    public WorldEventMessage(){}
-
     public static WorldEventMessage read(RegistryFriendlyByteBuf buf) {
         return new WorldEventMessage(buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt());
     }
@@ -41,10 +37,13 @@ public class WorldEventMessage implements CustomPacketPayload {
         buf.writeInt(message.blockZ);
     }
 
-    public static void handle(WorldEventMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleClient(WorldEventMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                BlockPos pos = new BlockPos(message.blockX, message.blockY, message.blockZ);
+                AlexsCaves.PROXY.playWorldEvent(message.messageId, player.level(), pos);
+            }
         });
     }
 

@@ -25,7 +25,8 @@ public class RadiationRemovingFoodItem extends Item {
         MobEffectInstance mobEffectInstance = livingEntity.getEffect(ACEffectRegistry.IRRADIATED);
         FoodProperties foodProperties = this.getFoodProperties(stack, livingEntity);
         if (mobEffectInstance != null && foodProperties != null) {
-            float f = Math.min(livingEntity.getMaxHealth(), livingEntity.getHealth() + (float) Math.ceil(foodProperties.getNutrition() * 1.5F + 1));
+            // In 1.21, FoodProperties.getNutrition() changed to nutrition()
+            float f = Math.min(livingEntity.getMaxHealth(), livingEntity.getHealth() + (float) Math.ceil(foodProperties.nutrition() * 1.5F + 1));
             livingEntity.setHealth(f);
         }
         return super.finishUsingItem(stack, level, livingEntity);

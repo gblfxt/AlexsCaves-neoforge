@@ -24,10 +24,19 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.mojang.serialization.MapCodec;
+
 import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class GummyRingBlock extends DirectionalBlock implements BucketPickup, LiquidBlockContainer {
+
+    public static final MapCodec<GummyRingBlock> CODEC = simpleCodec(p -> new GummyRingBlock());
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
     public static final IntegerProperty LIQUID_LOGGED = IntegerProperty.create("liquid_logged", 0, 2);
     public static final BooleanProperty FLOATING = BooleanProperty.create("floating");
     private static final VoxelShape SHAPE_UP = Shapes.join(
@@ -128,7 +137,7 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
         return liquidType == 1 ? Fluids.WATER.getSource(false) : liquidType == 2 ? ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get().getSource(false) : super.getFluidState(state);
     }
 
-    public boolean canPlaceLiquid(BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(@Nullable net.minecraft.world.entity.player.Player player, BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return fluid == Fluids.WATER || fluid.getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get();
     }
 
@@ -149,7 +158,7 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
         }
     }
 
-    public ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
+    public ItemStack pickupBlock(@Nullable net.minecraft.world.entity.player.Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
         levelAccessor.setBlock(blockPos, state.setValue(LIQUID_LOGGED, 0), 3);
         if (liquidType > 0) {

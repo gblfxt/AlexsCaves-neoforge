@@ -10,9 +10,13 @@ import java.util.Optional;
 
 /**
  * Updated for 1.21 criterion trigger system.
- * AbstractCriterionTriggerInstance was removed - now uses SimpleInstance.
+ * SimpleCriterionTrigger no longer needs ResourceLocation - ID comes from registration.
  */
 public class ACAdvancementTrigger extends SimpleCriterionTrigger<ACAdvancementTrigger.TriggerInstance> {
+
+    // No-arg constructor - ID is assigned during registration
+    public ACAdvancementTrigger() {
+    }
 
     @Override
     public Codec<TriggerInstance> codec() {

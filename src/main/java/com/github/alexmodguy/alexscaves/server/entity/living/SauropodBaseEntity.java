@@ -30,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -320,7 +321,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         }
         int feetY = this.blockPosition().getY() - (int)lowestFoot;
         BlockPos center = new BlockPos(ringStartX, feetY, ringStartZ);
-        if(net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(this.level(), this) || this.isVehicle() && this.getControllingPassenger() instanceof Player){
+        if(this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || this.isVehicle() && this.getControllingPassenger() instanceof Player){
             for (int y = 0; y <= STOMP_CRUSH_HEIGHT; y++) {
                 List<MovingBlockData> dataPerYLevel = new ArrayList<>();
                 int currentBlocksInChunk = 0;
@@ -335,7 +336,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
                             } else {
                                 BlockEntity te = level().getBlockEntity(mutableBlockPos);
                                 BlockPos offset = mutableBlockPos.immutable().subtract(center);
-                                MovingBlockData data = new MovingBlockData(state, state.getShape(level(), mutableBlockPos), offset, te == null ? null : te.saveWithoutMetadata());
+                                MovingBlockData data = new MovingBlockData(state, state.getShape(level(), mutableBlockPos), offset, te == null ? null : te.saveWithoutMetadata(level().registryAccess()));
                                 dataPerYLevel.add(data);
 
                                 if (currentBlocksInChunk < 16) {
@@ -413,7 +414,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -548,12 +549,12 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         for(LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, aabb, EntitySelector.NO_CREATIVE_OR_SPECTATOR)){
             if(!living.is(this) && !living.isAlliedTo(this) && living.getType() != this.getType() && living.distanceToSqr(center.x, center.y, center.z) <= radius * radius){
                 if(living.isDamageSourceBlocked(damageSource) && disablesShields && living instanceof Player player){
-                    player.disableShield(true);
+                    player.disableShield();
                 }
                 if(living.hurt(damageSource, damageAmount)){
                     flag = true;
                     if(setsOnFire){
-                        living.setSecondsOnFire(10);
+                        living.igniteForSeconds(10);
                     }
                     living.knockback(knockbackAmount, center.x - living.getX(), center.z - living.getZ());
                 }

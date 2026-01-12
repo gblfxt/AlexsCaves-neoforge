@@ -240,7 +240,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource soundSource) {
+    public void equipSaddle(ItemStack saddle, @Nullable SoundSource soundSource) {
         this.setSaddled(true);
         if (soundSource != null) {
             this.level().playSound((Player)null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
@@ -550,9 +550,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         if (!interactionresult.consumesAction() && !type.consumesAction()) {
             if (itemstack.is(Items.SHEARS) && this.isSaddled() && isTame() && isOwnedBy(player)) {
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemstack.hurtAndBreak(1, player, (player1) -> {
-                    player1.broadcastBreakEvent(hand);
-                });
+                itemstack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 this.level().playSound((Player) null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
                 this.setSaddled(false);
                 this.spawnAtLocation(Items.SADDLE);
@@ -766,6 +764,11 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity p_20123_) {
         return new Vec3(this.getX(), this.getBoundingBox().minY, this.getZ());
+    }
+
+    // getPassengersRidingOffset removed in 1.21 - keeping as custom method
+    public double getPassengersRidingOffset() {
+        return this.getBbHeight() * 0.75D;
     }
 
     public boolean hasRidingMeter() {

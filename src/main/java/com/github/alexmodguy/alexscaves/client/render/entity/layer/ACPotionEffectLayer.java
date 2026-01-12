@@ -25,7 +25,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class ACPotionEffectLayer extends RenderLayer {
@@ -53,14 +52,14 @@ public class ACPotionEffectLayer extends RenderLayer {
     public static void renderBubbledFluid(Minecraft p110726, PoseStack poseStack, ResourceLocation texture, boolean translate) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, texture);
-        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
         BlockPos blockpos = BlockPos.containing(p110726.player.getX(), p110726.player.getEyeY(), p110726.player.getZ());
         float f = LightTexture.getBrightness(p110726.player.level().dimensionType(), p110726.player.level().getMaxLocalRawBrightness(blockpos));
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(f, f, f, translate ? 0.3F : 1.0F);
         Matrix4f matrix4f = poseStack.last().pose();
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        // In 1.21, Tesselator API changed
+        BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         if (translate) {
             float f7 = -p110726.player.getYRot() / 64.0F;
             float f8 = p110726.player.getXRot() / 64.0F;
@@ -77,7 +76,7 @@ public class ACPotionEffectLayer extends RenderLayer {
             bufferbuilder.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(max, min);
 
         }
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
     }
 
     @Override
@@ -89,7 +88,8 @@ public class ACPotionEffectLayer extends RenderLayer {
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(level >= IrradiatedEffect.BLUE_LEVEL ? ACRenderTypes.getBlueRadiationGlow(getTextureLocation(entity)) : ACRenderTypes.getRadiationGlow(getTextureLocation(entity)));
                 float alpha = level >= IrradiatedEffect.BLUE_LEVEL ? 0.9F : Math.min(level * 0.33F, 1F);
                 poseStack.pushPose();
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), 1, 1F, 1, alpha);
+                int glowColor = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(1F, 1F, 1F, alpha);
+                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), glowColor);
                 poseStack.popPose();
             }
             if (living.hasEffect(ACEffectRegistry.BUBBLED) && living.isAlive()) {
@@ -108,44 +108,45 @@ public class ACPotionEffectLayer extends RenderLayer {
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.entityTranslucent(getTextureLocation(entity)));
                 poseStack.pushPose();
                 float alpha = DarknessIncarnateEffect.getIntensity(living, partialTicks, 25F);
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, 0, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), 0F, 0F, 0F, alpha);
+                int darkColor = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(0F, 0F, 0F, alpha);
+                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, 0, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), darkColor);
                 poseStack.popPose();
             }
             if (living.hasEffect(ACEffectRegistry.SUGAR_RUSH) && getParentModel() instanceof HumanoidModel<?>) {
                 VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_SUGAR_RUSH));
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), 1, 1F, 1, 1);
+                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), -1);
             }
         }
     }
 
     private static void renderBubble(LivingEntity entity, float partialTicks, PoseStack poseStack, VertexConsumer consumer, float size, int packedLight, float textureScaleXZ, float textureScaleY, float uvOffset, boolean water) {
         Matrix4f cubeAt = poseStack.last().pose();
-        Matrix3f matrix3f = poseStack.last().setNormal();
+        PoseStack.Pose pose = poseStack.last();
         float cubeStart = size * -0.5F;
         float cubeEnd = size * 0.5F;
-        renderCubeFace(entity, cubeAt, matrix3f, consumer, packedLight, cubeStart, cubeEnd, cubeStart, cubeEnd, cubeEnd, cubeEnd, cubeEnd, cubeEnd, textureScaleXZ, textureScaleY, uvOffset, water);
-        renderCubeFace(entity, cubeAt, matrix3f, consumer, packedLight, cubeStart, cubeEnd, cubeEnd, cubeStart, cubeStart, cubeStart, cubeStart, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
-        renderCubeFace(entity, cubeAt, matrix3f, consumer, packedLight, cubeEnd, cubeEnd, cubeEnd, cubeStart, cubeStart, cubeEnd, cubeEnd, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
-        renderCubeFace(entity, cubeAt, matrix3f, consumer, packedLight, cubeStart, cubeStart, cubeStart, cubeEnd, cubeStart, cubeEnd, cubeEnd, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
-        renderCubeFace(entity, cubeAt, matrix3f, consumer, packedLight, cubeStart, cubeEnd, cubeStart, cubeStart, cubeStart, cubeStart, cubeEnd, cubeEnd, textureScaleXZ, textureScaleY, uvOffset, water);
-        renderCubeFace(entity, cubeAt, matrix3f, consumer, packedLight, cubeStart, cubeEnd, cubeEnd, cubeEnd, cubeEnd, cubeEnd, cubeStart, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
+        renderCubeFace(entity, cubeAt, pose, consumer, packedLight, cubeStart, cubeEnd, cubeStart, cubeEnd, cubeEnd, cubeEnd, cubeEnd, cubeEnd, textureScaleXZ, textureScaleY, uvOffset, water);
+        renderCubeFace(entity, cubeAt, pose, consumer, packedLight, cubeStart, cubeEnd, cubeEnd, cubeStart, cubeStart, cubeStart, cubeStart, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
+        renderCubeFace(entity, cubeAt, pose, consumer, packedLight, cubeEnd, cubeEnd, cubeEnd, cubeStart, cubeStart, cubeEnd, cubeEnd, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
+        renderCubeFace(entity, cubeAt, pose, consumer, packedLight, cubeStart, cubeStart, cubeStart, cubeEnd, cubeStart, cubeEnd, cubeEnd, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
+        renderCubeFace(entity, cubeAt, pose, consumer, packedLight, cubeStart, cubeEnd, cubeStart, cubeStart, cubeStart, cubeStart, cubeEnd, cubeEnd, textureScaleXZ, textureScaleY, uvOffset, water);
+        renderCubeFace(entity, cubeAt, pose, consumer, packedLight, cubeStart, cubeEnd, cubeEnd, cubeEnd, cubeEnd, cubeEnd, cubeStart, cubeStart, textureScaleXZ, textureScaleY, uvOffset, water);
     }
 
-    private static void renderCubeFace(LivingEntity entity, Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, int packedLightIn, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float textureScaleXZ, float textureScaleY, float uvOffset, boolean water) {
+    private static void renderCubeFace(LivingEntity entity, Matrix4f matrix4f, PoseStack.Pose pose, VertexConsumer vertexConsumer, int packedLightIn, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float textureScaleXZ, float textureScaleY, float uvOffset, boolean water) {
         int overlayCoords = OverlayTexture.NO_OVERLAY;
         int colorR = 255;
         int colorG = 255;
         int colorB = 255;
         int colorA = water ? 200 : 255;
         if (water) {
-            int waterColorAt = entity.level().getBiome(entity.blockPosition()).get().getWaterColor();
+            int waterColorAt = entity.level().getBiome(entity.blockPosition()).value().getWaterColor();
             colorR = waterColorAt >> 16 & 255;
             colorG = waterColorAt >> 8 & 255;
             colorB = waterColorAt & 255;
         }
-        vertexConsumer.addVertex(matrix4f, f1, f3, f5).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix4f, f2, f3, f6).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix4f, f2, f4, f7).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
-        vertexConsumer.addVertex(matrix4f, f1, f4, f8).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f1, f3, f5).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f2, f3, f6).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) textureScaleY + uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f2, f4, f7).setColor(colorR, colorG, colorB, colorA).setUv((float) textureScaleXZ, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(pose, 0.0F, -1.0F, 0.0F);
+        vertexConsumer.addVertex(matrix4f, f1, f4, f8).setColor(colorR, colorG, colorB, colorA).setUv((float) 0, (float) uvOffset).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 }

@@ -22,19 +22,23 @@ import javax.annotation.Nullable;
 public class LimestoneSpearEntity extends AbstractArrow {
     private boolean dealtDamage;
 
-    public LimestoneSpearEntity(EntityType entityType, Level level) {
+    public LimestoneSpearEntity(EntityType<? extends LimestoneSpearEntity> entityType, Level level) {
         super(entityType, level);
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
     public LimestoneSpearEntity(Level level, LivingEntity shooter, ItemStack itemStack) {
-        super(ACEntityRegistry.LIMESTONE_SPEAR.get(), shooter, level);
+        super(ACEntityRegistry.LIMESTONE_SPEAR.get(), shooter, level, itemStack, itemStack);
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
     public LimestoneSpearEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.LIMESTONE_SPEAR.get(), x, y, z, level);
+        super(ACEntityRegistry.LIMESTONE_SPEAR.get(), x, y, z, level, new ItemStack(ACItemRegistry.LIMESTONE_SPEAR.get()), new ItemStack(ACItemRegistry.LIMESTONE_SPEAR.get()));
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
-    protected ItemStack getPickupItem() {
+    @Override
+    protected ItemStack getDefaultPickupItem() {
         return new ItemStack(ACItemRegistry.LIMESTONE_SPEAR.get());
     }
 
@@ -47,9 +51,7 @@ public class LimestoneSpearEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult hitResult) {
         Entity entity = hitResult.getEntity();
         float f = 4.0F;
-        if (entity instanceof LivingEntity livingentity) {
-            f += EnchantmentHelper.getDamageBonus(this.getPickupItem(), livingentity.getMobType());
-        }
+        // EnchantmentHelper.getDamageBonus with MobType removed in 1.21
 
         Entity entity1 = this.getOwner();
         DamageSource damagesource = this.damageSources().trident(this, (Entity) (entity1 == null ? this : entity1));
@@ -62,11 +64,7 @@ public class LimestoneSpearEntity extends AbstractArrow {
 
             if (entity instanceof LivingEntity) {
                 LivingEntity livingentity1 = (LivingEntity) entity;
-                if (entity1 instanceof LivingEntity) {
-                    EnchantmentHelper.doPostHurtEffects(livingentity1, entity1);
-                    EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity1);
-                }
-
+                // EnchantmentHelper.doPostHurtEffects and doPostDamageEffects removed in 1.21
                 this.doPostHurtEffects(livingentity1);
             }
         }

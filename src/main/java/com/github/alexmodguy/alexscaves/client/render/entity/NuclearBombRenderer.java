@@ -73,7 +73,8 @@ public class NuclearBombRenderer extends EntityRenderer<NuclearBombEntity> {
             f = Mth.clamp(p_111061_, 0.0F, 1.0F);
             f1 = Mth.clamp(p_111062_, 0.0F, 1.0F);
             f2 = Mth.clamp(p_111063_, 0.0F, 1.0F);
-            p_111060_.putBulkData(p_111059_, bakedquad, f, f1, f2, p_111065_, p_111066_);
+            // In 1.21, putBulkData requires an alpha parameter
+            p_111060_.putBulkData(p_111059_, bakedquad, f, f1, f2, 1.0F, p_111065_, p_111066_);
         }
 
     }

@@ -7,13 +7,13 @@
   ],
   "key": {
     "U": {
-      "tag": "forge:raw_materials/uranium"
+      "tag": "c:raw_materials/uranium"
     },
     "B": {
       "item": "minecraft:blaze_rod"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     }
   },
   "result": {

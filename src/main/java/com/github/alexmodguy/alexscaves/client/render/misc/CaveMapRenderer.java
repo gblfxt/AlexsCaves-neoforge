@@ -55,7 +55,7 @@ public class CaveMapRenderer {
         this.target = target;
         this.mapBiomes = mapBiomes;
         this.texture = new DynamicTexture(128, 128, true);
-        ResourceLocation resourcelocation = Minecraft.getInstance().textureManager.register("cave_map/" + index + (transparent ? "" : "_frame"), this.texture);
+        ResourceLocation resourcelocation = Minecraft.getInstance().getTextureManager().register("cave_map/" + index + (transparent ? "" : "_frame"), this.texture);
         this.renderType = RenderType.text(resourcelocation);
         updateTexture();
         updateLabels();
@@ -209,7 +209,7 @@ public class CaveMapRenderer {
         if (biome.is(Tags.Biomes.IS_SNOWY) && biome.is(BiomeTags.IS_OCEAN)) {
             return DefaultMapBackgrounds.FROZEN_OCEAN.getMapColor(u, v);
         }
-        if (biome.is(Tags.Biomes.IS_WATER)) {
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER)) {
             return DefaultMapBackgrounds.WATER.getMapColor(u, v);
         }
         if (biome.is(Tags.Biomes.IS_DESERT)) {
@@ -224,7 +224,7 @@ public class CaveMapRenderer {
         if (biome.is(Tags.Biomes.IS_MOUNTAIN) && biome.is(Tags.Biomes.IS_SNOWY)) {
             return DefaultMapBackgrounds.SNOWY_MOUNTAIN.getMapColor(u, v);
         }
-        if (biome.is(Tags.Biomes.IS_CONIFEROUS) && biome.is(Tags.Biomes.IS_SNOWY)) {
+        if (biome.is(BiomeTags.IS_TAIGA) && biome.is(Tags.Biomes.IS_SNOWY)) {
             return DefaultMapBackgrounds.SNOWY_TAIGA.getMapColor(u, v);
         }
         if (biome.is(Tags.Biomes.IS_MOUNTAIN)) {
@@ -239,7 +239,7 @@ public class CaveMapRenderer {
         if (biome.is(Tags.Biomes.IS_SNOWY)) {
             return DefaultMapBackgrounds.SNOWY.getMapColor(u, v);
         }
-        if (biome.is(Tags.Biomes.IS_CONIFEROUS)) {
+        if (biome.is(BiomeTags.IS_TAIGA)) {
             return DefaultMapBackgrounds.TAIGA.getMapColor(u, v);
         }
         if (biome.is(Tags.Biomes.IS_MUSHROOM)) {

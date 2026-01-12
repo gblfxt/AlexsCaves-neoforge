@@ -8,6 +8,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -56,7 +58,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
 
     private float squishProgress;
     private float prevSquishProgress;
-    public static final ResourceLocation DIGESTION_LOOT_TABLE = ResourceLocation.fromNamespaceAndPath("alexscaves", "gameplay/sea_pig_digestion");
+    public static final ResourceKey<LootTable> DIGESTION_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("alexscaves", "gameplay/sea_pig_digestion"));
 
     public SeaPigEntity(EntityType entityType, Level level) {
         super(entityType, level);
@@ -182,7 +184,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
 
     private void digestItem() {
         if (!level().isClientSide) {
-            LootTable loottable = level().getServer().getLootData().getLootTable(DIGESTION_LOOT_TABLE);
+            LootTable loottable = level().getServer().reloadableRegistries().getLootTable(DIGESTION_LOOT_TABLE);
             List<ItemStack> items = loottable.getRandomItems((new LootParams.Builder((ServerLevel) this.level())).withParameter(LootContextParams.THIS_ENTITY, this).create(LootContextParamSets.PIGLIN_BARTER));
             items.forEach(this::spawnAtLocation);
         }
@@ -236,12 +238,15 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
     @Override
     public void saveToBucketTag(@Nonnull ItemStack bucket) {
         if (this.hasCustomName()) {
-            bucket.setHoverName(this.getCustomName());
+            bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
         CompoundTag platTag = new CompoundTag();
         this.addAdditionalSaveData(platTag);
-        CompoundTag compound = bucket.getOrCreateTag();
+        // In 1.21, use CustomData component instead of getOrCreateTag
+        net.minecraft.world.item.component.CustomData customData = bucket.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY);
+        CompoundTag compound = customData.copyTag();
         compound.put("FishBucketTag", platTag);
+        bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(compound));
     }
 
 

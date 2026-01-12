@@ -21,9 +21,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.mojang.serialization.MapCodec;
+
 import javax.annotation.Nullable;
 
 public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContainer {
+
+    public static final MapCodec<PingPongSpongeBlock> CODEC = simpleCodec(p -> new PingPongSpongeBlock());
+
+    @Override
+    public MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 16, 10);
     public static final VoxelShape SHAPE_TOP = Block.box(3, 0, 3, 13, 16, 13);
@@ -102,7 +111,7 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
     }
 
 
-    public boolean canPlaceLiquid(BlockGetter p_154505_, BlockPos p_154506_, BlockState p_154507_, Fluid p_154508_) {
+    public boolean canPlaceLiquid(@Nullable net.minecraft.world.entity.player.Player player, BlockGetter p_154505_, BlockPos p_154506_, BlockState p_154507_, Fluid p_154508_) {
         return false;
     }
 

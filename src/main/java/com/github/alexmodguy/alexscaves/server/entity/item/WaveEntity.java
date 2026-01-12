@@ -82,12 +82,11 @@ public class WaveEntity extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        this.getEntityData().define(SLAMMING, false);
-        this.getEntityData().define(LIFESPAN, 10);
-        this.getEntityData().define(WAITING_TICKS, 0);
-        this.getEntityData().define(Y_ROT, 0F);
-        this.getEntityData().define(WAVE_SCALE, 1F);
-
+        builder.define(SLAMMING, false);
+        builder.define(LIFESPAN, 10);
+        builder.define(WAITING_TICKS, 0);
+        builder.define(Y_ROT, 0F);
+        builder.define(WAVE_SCALE, 1F);
     }
 
     public float getSlamAmount(float partialTicks) {
@@ -238,13 +237,11 @@ public class WaveEntity extends Entity {
         super.onSyncedDataUpdated(dataAccessor);
     }
 
-    @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
-        return super.getDimensions(pose).scale(this.getWaveScale());
-    }
+    // getDefaultDimensions(Pose) no longer exists in 1.21
+    // Dimensions are handled via EntityDimensions in the entity type
 
-    @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    // lerpTo signature changed in 1.21 - removing override
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;

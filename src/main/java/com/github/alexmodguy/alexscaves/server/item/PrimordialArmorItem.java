@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,14 +14,12 @@ import javax.annotation.Nullable;
 
 public class PrimordialArmorItem extends ArmorItem {
 
-    public PrimordialArmorItem(ArmorMaterial armorMaterial, Type slot) {
+    // In 1.21, ArmorItem takes Holder<ArmorMaterial>
+    public PrimordialArmorItem(Holder<ArmorMaterial> armorMaterial, Type slot) {
         super(armorMaterial, slot, new Properties());
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
-    }
+    // Client extensions are now registered via RegisterClientExtensionsEvent in ClientProxy
 
     @Nullable
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {

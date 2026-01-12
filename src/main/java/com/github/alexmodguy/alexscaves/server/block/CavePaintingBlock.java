@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -12,6 +13,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
 
 public class CavePaintingBlock extends DirectionalBlock {
+
+    public static final MapCodec<CavePaintingBlock> CODEC = simpleCodec(p -> new CavePaintingBlock());
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
 
     private static String id = Util.makeDescriptionId("block", ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "cave_painting"));
 

@@ -166,7 +166,8 @@ public class FrostmintExplosion {
 
         for (int k2 = 0; k2 < list.size(); ++k2) {
             Entity entity = list.get(k2);
-            if (!entity.ignoreExplosion() && !(entity instanceof EnderMan)) {
+            // In 1.21, ignoreExplosion requires an Explosion parameter - use spectator check instead
+            if (!entity.isSpectator() && !(entity instanceof EnderMan)) {
                 double d12 = Math.sqrt(entity.distanceToSqr(vec3)) / (double) f2;
                 if (d12 <= 1.0D) {
                     double d5 = entity.getX() + (random.nextFloat() - 0.5F) - this.x;

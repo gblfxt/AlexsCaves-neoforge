@@ -76,11 +76,6 @@ public abstract class ACMultipartEntity<T extends Entity> extends PartEntity<T> 
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
 
     }

@@ -30,6 +30,7 @@ import com.github.alexmodguy.alexscaves.server.misc.*;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexmodguy.alexscaves.server.recipe.ACRecipeRegistry;
 import com.mojang.logging.LogUtils;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -45,6 +46,7 @@ import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.apache.commons.lang3.tuple.Pair;
@@ -60,6 +62,7 @@ public class AlexsCaves {
     public static final String MODID = "alexscaves";
     public static final Logger LOGGER = LogUtils.getLogger();
     public static CommonProxy PROXY;
+    public static IEventBus MOD_EVENT_BUS;
 
     public static final ACServerConfig COMMON_CONFIG;
     private static final ModConfigSpec COMMON_CONFIG_SPEC;
@@ -89,6 +92,7 @@ public class AlexsCaves {
     }
 
     public AlexsCaves(IEventBus modEventBus, ModContainer modContainer) {
+        MOD_EVENT_BUS = modEventBus;
         modContainer.registerConfig(ModConfig.Type.COMMON, COMMON_CONFIG_SPEC, "alexscaves-general.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, CLIENT_CONFIG_SPEC, "alexscaves-client.toml");
 
@@ -99,8 +103,8 @@ public class AlexsCaves {
         modEventBus.addListener(this::reloadConfig);
         modEventBus.addListener(this::registerLayerDefinitions);
 
-        NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.register(new CommonEvents());
+        NeoForge.EVENT_BUS.addListener(ACEffectRegistry::onRegisterBrewingRecipes);
 
         ACBlockRegistry.DEF_REG.register(modEventBus);
         ACBlockEntityRegistry.DEF_REG.register(modEventBus);
@@ -129,6 +133,7 @@ public class AlexsCaves {
         ACLootTableRegistry.LOOT_FUNCTION_DEF_REG.register(modEventBus);
         ACCreativeTabRegistry.DEF_REG.register(modEventBus);
         ACPotPatternRegistry.DEF_REG.register(modEventBus);
+        ACAdvancementTriggerRegistry.DEF_REG.register(modEventBus);
 
         PROXY.commonInit();
         ACBiomeRegistry.init();
@@ -144,8 +149,7 @@ public class AlexsCaves {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         PROXY.initPathfinding();
-        // TODO: Register network payloads using RegisterPayloadHandlersEvent
-        // The old SimpleChannel system is replaced with payload-based networking
+        // Network payloads are registered via ACNetworkRegistry using @EventBusSubscriber
         event.enqueueWork(() -> {
             ACSurfaceRules.setup();
             ACPlayerCapes.setup();
@@ -164,17 +168,22 @@ public class AlexsCaves {
         event.enqueueWork(() -> PROXY.clientInit());
     }
 
-    // TODO: Implement new networking using CustomPacketPayload
-    public static <MSG> void sendMSGToServer(MSG message) {
-        // NETWORK_WRAPPER.sendToServer(message);
-        LOGGER.warn("sendMSGToServer not yet implemented for NeoForge 1.21");
+    /**
+     * Send a packet from client to server
+     */
+    public static <MSG extends CustomPacketPayload> void sendMSGToServer(MSG message) {
+        PacketDistributor.sendToServer(message);
     }
 
-    public static <MSG> void sendMSGToAll(MSG message) {
-        // for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
-        //     sendNonLocal(message, player);
-        // }
-        LOGGER.warn("sendMSGToAll not yet implemented for NeoForge 1.21");
+    /**
+     * Send a packet from server to all connected players
+     */
+    public static <MSG extends CustomPacketPayload> void sendMSGToAll(MSG message) {
+        if (ServerLifecycleHooks.getCurrentServer() != null) {
+            for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+                sendNonLocal(message, player);
+            }
+        }
     }
 
     private void loadComplete(FMLLoadCompleteEvent event) {
@@ -182,9 +191,11 @@ public class AlexsCaves {
         event.enqueueWork(ACLoadedMods::afterAllModsLoaded);
     }
 
-    public static <MSG> void sendNonLocal(MSG msg, ServerPlayer player) {
-        // NETWORK_WRAPPER.sendTo(msg, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);
-        LOGGER.warn("sendNonLocal not yet implemented for NeoForge 1.21");
+    /**
+     * Send a packet from server to a specific player
+     */
+    public static <MSG extends CustomPacketPayload> void sendNonLocal(MSG msg, ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, msg);
     }
 
     private void registerLayerDefinitions(final EntityRenderersEvent.RegisterLayerDefinitions event) {

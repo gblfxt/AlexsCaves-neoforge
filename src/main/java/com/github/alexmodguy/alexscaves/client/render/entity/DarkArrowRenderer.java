@@ -41,7 +41,8 @@ public class DarkArrowRenderer extends EntityRenderer<DarkArrowEntity> {
         RenderType renderType = NeoForgeRenderTypes.getUnlitTranslucent(this.getTextureLocation(entity));
         VertexConsumer vertexconsumer = bufferSource.getBuffer(renderType);
         MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
-        MODEL.renderToBuffer(poseStack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY, entity.getArrowRed(partialTicks), 0.0F, 0.0F, alpha);
+        int color = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(entity.getArrowRed(partialTicks), 0.0F, 0.0F, alpha);
+        MODEL.renderToBuffer(poseStack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY, color);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, lighting);
     }

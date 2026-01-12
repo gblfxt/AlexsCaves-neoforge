@@ -18,9 +18,18 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.mojang.serialization.MapCodec;
+
 import javax.annotation.Nullable;
 
 public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
+    public static final MapCodec<OceanFloraBlock> CODEC = simpleCodec(p -> new OceanFloraBlock());
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
+
     public static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 12, 15);
 
     public OceanFloraBlock() {
@@ -80,7 +89,7 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
     }
 
 
-    public boolean canPlaceLiquid(BlockGetter p_154505_, BlockPos p_154506_, BlockState p_154507_, Fluid p_154508_) {
+    public boolean canPlaceLiquid(@javax.annotation.Nullable net.minecraft.world.entity.player.Player player, BlockGetter p_154505_, BlockPos p_154506_, BlockState p_154507_, Fluid p_154508_) {
         return false;
     }
 

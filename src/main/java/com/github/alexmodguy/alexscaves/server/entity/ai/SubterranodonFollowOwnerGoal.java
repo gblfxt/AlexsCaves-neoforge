@@ -10,7 +10,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
 import java.util.EnumSet;
 
@@ -149,22 +148,26 @@ public class SubterranodonFollowOwnerGoal extends Goal {
     }
 
     private boolean isTeleportFriendlyBlock(BlockPos pos) {
-        if (this.world.getBlockState(pos).isAir()) {
+        // Check if position is passable (air or passable block)
+        BlockState stateAtPos = this.world.getBlockState(pos);
+        if (stateAtPos.isAir()) {
             BlockPos blockpos = pos.subtract(this.subterranodon.blockPosition());
             return this.world.noCollision(this.subterranodon, this.subterranodon.getBoundingBox().move(blockpos));
         }
-        PathType pathnodetype = WalkNodeEvaluator.getBlockPathTypeStatic(this.world, pos.mutable());
-        if (pathnodetype != PathType.WALKABLE) {
-            return false;
-        } else {
+        // In 1.21, getBlockPathTypeStatic was removed - check manually
+        // Check if block at position is passable and block below is solid
+        if (!stateAtPos.isSolid()) {
             BlockState blockstate = this.world.getBlockState(pos.below());
             if (!this.teleportToLeaves && blockstate.getBlock() instanceof LeavesBlock) {
                 return false;
-            } else {
-                BlockPos blockpos = pos.subtract(this.subterranodon.blockPosition());
-                return this.world.noCollision(this.subterranodon, this.subterranodon.getBoundingBox().move(blockpos));
             }
+            if (!blockstate.isSolid()) {
+                return false;
+            }
+            BlockPos blockpos = pos.subtract(this.subterranodon.blockPosition());
+            return this.world.noCollision(this.subterranodon, this.subterranodon.getBoundingBox().move(blockpos));
         }
+        return false;
     }
 
     private int getRandomNumber(int min, int max) {

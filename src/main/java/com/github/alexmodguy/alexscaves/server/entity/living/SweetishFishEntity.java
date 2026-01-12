@@ -162,12 +162,15 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     @Override
     public void saveToBucketTag(@Nonnull ItemStack bucket) {
         if (this.hasCustomName()) {
-            bucket.setHoverName(this.getCustomName());
+            bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
         CompoundTag platTag = new CompoundTag();
         this.addAdditionalSaveData(platTag);
-        CompoundTag compound = bucket.getOrCreateTag();
+        // In 1.21, use CustomData component instead of getOrCreateTag
+        net.minecraft.world.item.component.CustomData customData = bucket.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY);
+        CompoundTag compound = customData.copyTag();
         compound.put("FishBucketTag", platTag);
+        bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(compound));
     }
 
     @Override
@@ -199,7 +202,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
                 break;
         }
         if (this.hasCustomName()) {
-            stack.setHoverName(this.getCustomName());
+            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
         return stack;
     }

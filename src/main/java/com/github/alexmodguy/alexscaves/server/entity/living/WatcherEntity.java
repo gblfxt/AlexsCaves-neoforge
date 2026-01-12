@@ -276,7 +276,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
                 isPossessionBreakable = true;
             }
             if (living instanceof Player player && isPossessionBreakable) {
-                player.jumping = false;
+                player.setJumping(false);
                 Player clientSidePlayer = AlexsCaves.PROXY.getClientSidePlayer();
                 if (AlexsCaves.PROXY.isKeyDown(-1) && player == clientSidePlayer) {
                     AlexsCaves.sendMSGToServer(new PossessionKeyMessage(this.getId(), player.getId(), 0));

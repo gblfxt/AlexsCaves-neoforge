@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.potion;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.UpdateEffectVisualityEntityMessage;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -14,27 +15,34 @@ public class MagnetizedEffect extends MobEffect {
         super(MobEffectCategory.NEUTRAL, 0X53556C);
     }
 
-    public void applyEffectTick(LivingEntity entity, int tick) {
+    // In 1.21, applyEffectTick returns boolean
+    @Override
+    public boolean applyEffectTick(LivingEntity entity, int tick) {
         if (!entity.level().isClientSide && entity.tickCount % 20 == 0) {
-            MobEffectInstance instance = entity.getEffect(this);
+            // In 1.21, getEffect() takes Holder<MobEffect>
+            MobEffectInstance instance = entity.getEffect((Holder<MobEffect>)(Holder<?>) ACEffectRegistry.MAGNETIZING);
             if (instance != null) {
                 AlexsCaves.sendMSGToAll(new UpdateEffectVisualityEntityMessage(entity.getId(), entity.getId(), 2, instance.getDuration()));
             }
         }
+        return true;
     }
 
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    // In 1.21, isDurationEffectTick renamed to shouldApplyEffectTickThisTick
+    @Override
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration > 0;
     }
 
-    public void addAttributeModifiers(LivingEntity entity, AttributeMap map, int i) {
+    // In 1.21, use onEffectAdded instead of addAttributeModifiers with LivingEntity
+    @Override
+    public void onEffectAdded(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide) {
-            MobEffectInstance instance = entity.getEffect(this);
+            MobEffectInstance instance = entity.getEffect((Holder<MobEffect>)(Holder<?>) ACEffectRegistry.MAGNETIZING);
             if (instance != null) {
                 AlexsCaves.sendMSGToAll(new UpdateEffectVisualityEntityMessage(entity.getId(), entity.getId(), 2, instance.getDuration()));
             }
         }
-        super.addAttributeModifiers(entity, map, i);
+        super.onEffectAdded(entity, amplifier);
     }
-
 }

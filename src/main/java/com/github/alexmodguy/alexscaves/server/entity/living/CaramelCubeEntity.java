@@ -327,7 +327,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return 0.5F * dimensions.height;
+        return 0.5F * dimensions.height();
     }
 
     public int getExperienceReward() {

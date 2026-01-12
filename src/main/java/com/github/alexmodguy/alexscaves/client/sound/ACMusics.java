@@ -21,7 +21,8 @@ public class ACMusics {
 
         @Override
         public Holder<SoundEvent> getEvent() {
-            return this.registryObject.getHolder().get();
+            // In 1.21, DeferredHolder implements Holder directly
+            return this.registryObject;
         }
     }
 }

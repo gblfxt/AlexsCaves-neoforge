@@ -68,7 +68,8 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
         VertexConsumer textureVertexConsumer = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, textureVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         VertexConsumer activeVertexConsumer = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
-        QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, activeVertexConsumer, 240, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1F - inactive);
+        int glowColor = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(1.0F, 1.0F, 1.0F, 1F - inactive);
+        QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, activeVertexConsumer, 240, OverlayTexture.NO_OVERLAY, glowColor);
         poseStack.popPose();
 
         if (!entity.isInactive() && entity.lastMiningArea != null) {

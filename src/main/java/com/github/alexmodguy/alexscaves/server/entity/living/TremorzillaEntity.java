@@ -58,6 +58,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -105,7 +106,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     protected float tailXRot;
     protected float tailYRot;
     public TremorzillaLegSolver legSolver = new TremorzillaLegSolver(1F, 2.15F, 3);
-    private static final EntityDimensions SWIMMING_SIZE = new EntityDimensions(4.0F, 5.0F, true);
+    private static final EntityDimensions SWIMMING_SIZE = EntityDimensions.fixed(4.0F, 5.0F);
     private Animation currentAnimation;
     private int animationTick;
     private float lastYawBeforeWhip;
@@ -164,7 +165,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.setPathfindingMalus(PathType.LEAVES, 0.0F);
-        dummyExplosion = new Explosion(level(), null, this.getX(), this.getY(), this.getZ(), 10.0F, List.of());
+        // In 1.21, Explosion constructor changed
+        dummyExplosion = new Explosion(level(), null, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.KEEP);
     }
 
     protected PathNavigation createNavigation(Level level) {
@@ -363,7 +365,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                 if(killCountFromBeam > 20 && !this.level().isClientSide){
                     if(this.isVehicle()){
                         for(Entity passenger : this.getPassengers()){
-                            ACAdvancementTriggerRegistry.TREMORZILLA_KILL_BEAM.triggerForEntity(passenger);
+                            ACAdvancementTriggerRegistry.TREMORZILLA_KILL_BEAM.get().triggerForEntity(passenger);
                         }
                     }
                 }
@@ -637,7 +639,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide) {
-            if (net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(this.level(), this) && blockBreakCounter <= 0) {
+            if (this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && blockBreakCounter <= 0) {
                 this.breakBlocksInBoundingBox(0.1F);
                 blockBreakCounter = 10;
             }
@@ -866,7 +868,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     public void knockbackTarget(Entity target, double strength, double x, double z, boolean ignoreResistance) {
-        net.minecraftforge.event.entity.living.LivingKnockBackEvent event = net.neoforged.neoforge.common.CommonHooks.onLivingKnockBack(this, (float) strength, x, z);
+        // In 1.21, LivingKnockBackEvent moved to NeoForge package
+        net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent event = net.neoforged.neoforge.common.CommonHooks.onLivingKnockBack(this, (float) strength, x, z);
         if (event.isCanceled()) return;
         strength = event.getStrength();
         x = event.getRatioX();
@@ -883,7 +886,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     public boolean breakBlocksAround(Vec3 center, float radius, boolean square, boolean triggerExplosions, float dropChance) {
-        if (this.isBaby() || !net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(this.level(), this) || level().isClientSide) {
+        if (this.isBaby() || !this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || level().isClientSide) {
             return false;
         }
         boolean flag = false;
@@ -911,7 +914,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     public boolean breakBlocksInBoundingBox(float dropChance) {
-        if (this.isBaby() || !net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(this.level(), this) || level().isClientSide) {
+        if (this.isBaby() || !this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || level().isClientSide) {
             return false;
         }
         boolean flag = false;
@@ -1032,7 +1035,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
 
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -1203,7 +1206,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     protected float getBlockSpeedFactor() {
-        return this.isTremorzillaSwimming() || this.onSoulSpeedBlock() ? 1.0F : super.getBlockSpeedFactor();
+        // onSoulSpeedBlock() removed in 1.21, check for soul sand/soil directly if needed
+        return this.isTremorzillaSwimming() ? 1.0F : super.getBlockSpeedFactor();
     }
 
     protected float getWaterSlowDown() {

@@ -194,9 +194,7 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
             this.level().playSound(player, this.getX(), this.getY(), this.getZ(), soundevent, this.getSoundSource(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             if (!this.level().isClientSide) {
                 this.setExploding(true);
-                itemstack.hurtAndBreak(1, player, (p_32290_) -> {
-                    p_32290_.broadcastBreakEvent(hand);
-                });
+                itemstack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
 
             return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -348,8 +346,8 @@ public class GumbeeperEntity extends Monster implements PowerableMob, PossessedB
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource damageSource, int experience, boolean idk) {
-        super.dropCustomDeathLoot(damageSource, experience, idk);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel serverLevel, DamageSource damageSource, boolean playerKill) {
+        super.dropCustomDeathLoot(serverLevel, damageSource, playerKill);
         if (damageSource.getEntity() instanceof CaniacEntity) {
             this.spawnAtLocation(ACItemRegistry.MUSIC_DISC_TASTY_FRAGMENT.get());
         }

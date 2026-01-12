@@ -7,7 +7,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -18,7 +17,6 @@ public class BeholderRotateMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<BeholderRotateMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "beholder_rotate_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BeholderRotateMessage> STREAM_CODEC = StreamCodec.of(BeholderRotateMessage::write, BeholderRotateMessage::read);
 
-
     public int beholderId;
     public float rotX;
     public float rotY;
@@ -27,10 +25,6 @@ public class BeholderRotateMessage implements CustomPacketPayload {
         this.beholderId = beholderId;
         this.rotX = rotX;
         this.rotY = rotY;
-    }
-
-
-    public BeholderRotateMessage() {
     }
 
     public static BeholderRotateMessage read(RegistryFriendlyByteBuf buf) {
@@ -43,10 +37,29 @@ public class BeholderRotateMessage implements CustomPacketPayload {
         buf.writeFloat(message.rotY);
     }
 
-    public static void handle(BeholderRotateMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleServer(BeholderRotateMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = context.player();
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.beholderId);
+                if (entity instanceof BeholderEyeEntity beholder) {
+                    beholder.setEyeXRot(message.rotX);
+                    beholder.setEyeYRot(message.rotY);
+                }
+            }
+        });
+    }
+
+    public static void handleClient(BeholderRotateMessage message, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.beholderId);
+                if (entity instanceof BeholderEyeEntity beholder) {
+                    beholder.setEyeXRot(message.rotX);
+                    beholder.setEyeYRot(message.rotY);
+                }
+            }
         });
     }
 

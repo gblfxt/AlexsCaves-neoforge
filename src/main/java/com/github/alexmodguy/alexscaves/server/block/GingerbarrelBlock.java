@@ -65,7 +65,8 @@ public class GingerbarrelBlock extends BarrelBlock {
     }
 
     public void setPlacedBy(Level level, BlockPos pos, BlockState blockState, @Nullable LivingEntity entity, ItemStack stack) {
-        if (stack.hasCustomHoverName()) {
+        // In 1.21, hasCustomHoverName() removed - check via component
+        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
             BlockEntity blockentity = level.getBlockEntity(pos);
             if (blockentity instanceof GingerbarrelBlockEntity) {
                 ((GingerbarrelBlockEntity) blockentity).setCustomName(stack.getHoverName());

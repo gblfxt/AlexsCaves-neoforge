@@ -96,7 +96,7 @@ public class InkBombEntity extends ThrowableItemProjectile {
             this.discard();
             AreaEffectCloud areaeffectcloud = new AreaEffectCloud(this.level(), this.getX(), this.getY() + 0.2F, this.getZ());
             areaeffectcloud.setParticle(isGlowingBomb() ? ParticleTypes.GLOW_SQUID_INK : ParticleTypes.SQUID_INK);
-            areaeffectcloud.setFixedColor(0);
+            // In 1.21, setFixedColor removed - color is handled by the particle type
             areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100));
             if (isGlowingBomb()) {
                 areaeffectcloud.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300));

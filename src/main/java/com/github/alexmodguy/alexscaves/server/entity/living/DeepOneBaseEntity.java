@@ -20,6 +20,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -221,7 +223,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
                         double advancementRange = 20.0D;
                         for (Player player : level().getNearbyPlayers(TargetingConditions.forNonCombat().range(advancementRange), this, this.getBoundingBox().inflate(advancementRange))) {
                             if (player.distanceTo(this) < advancementRange) {
-                                ACAdvancementTriggerRegistry.DEEP_ONE_TRADE.triggerForEntity(player);
+                                ACAdvancementTriggerRegistry.DEEP_ONE_TRADE.get().triggerForEntity(player);
                             }
                         }
                         spawnedLootItem = true;
@@ -298,7 +300,8 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     private List<ItemStack> generateBarterLoot() {
-        LootTable loottable = this.level().getServer().getLootData().getLootTable(getBarterLootTable());
+        ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, getBarterLootTable());
+        LootTable loottable = this.level().getServer().reloadableRegistries().getLootTable(lootKey);
         return loottable.getRandomItems((new LootParams.Builder((ServerLevel) this.level())).withParameter(LootContextParams.THIS_ENTITY, this).create(LootContextParamSets.PIGLIN_BARTER));
     }
 
@@ -358,7 +361,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
             compound.putInt("AltarZ", lastAltarPos.getZ());
         }
         if (!swappedItem.isEmpty()) {
-            compound.put("SwappedItem", swappedItem.save(new CompoundTag()));
+            compound.put("SwappedItem", swappedItem.save(this.registryAccess()));
         }
         compound.putBoolean("ConchSummoned", this.isSummoned());
         if (summonerUUID != null) {
@@ -372,8 +375,8 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (compound.contains("AltarX") && compound.contains("AltarY") && compound.contains("AltarZ")) {
             this.setLastAltarPos(new BlockPos(compound.getInt("AltarX"), compound.getInt("AltarY"), compound.getInt("AltarZ")));
         }
-        if (compound.contains("SwappedWeapon")) {
-            swappedItem = ItemStack.of(compound.getCompound("SwappedWeapon"));
+        if (compound.contains("SwappedItem")) {
+            swappedItem = ItemStack.parse(this.registryAccess(), compound.getCompound("SwappedItem")).orElse(ItemStack.EMPTY);
         }
         this.setSummoned(compound.getBoolean("ConchSummoned"));
         if (compound.contains("ConchUUID")) {
@@ -480,10 +483,10 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
             Player player = level().getPlayerByUUID(playerUUID);
             if (player != null) {
                 if (newReaction == DeepOneReaction.NEUTRAL) {
-                    ACAdvancementTriggerRegistry.DEEP_ONE_NEUTRAL.triggerForEntity(player);
+                    ACAdvancementTriggerRegistry.DEEP_ONE_NEUTRAL.get().triggerForEntity(player);
                 }
                 if (newReaction == DeepOneReaction.HELPFUL) {
-                    ACAdvancementTriggerRegistry.DEEP_ONE_HELPFUL.triggerForEntity(player);
+                    ACAdvancementTriggerRegistry.DEEP_ONE_HELPFUL.get().triggerForEntity(player);
                 }
                 player.displayClientMessage(Component.translatable("entity.alexscaves.deep_one.reaction_" + newReaction.toString().toLowerCase(Locale.ROOT)), true);
             }

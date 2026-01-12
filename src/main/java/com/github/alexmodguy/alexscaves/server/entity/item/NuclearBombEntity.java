@@ -25,6 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -153,13 +154,13 @@ public class NuclearBombEntity extends Entity {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.is(Tags.Items.SHEARS)) {
+        if (itemStack.is(Tags.Items.TOOLS_SHEAR)) {
             player.swing(hand);
             this.playSound(ACSoundRegistry.NUCLEAR_BOMB_DEFUSE.get());
             this.remove(RemovalReason.KILLED);
             this.spawnAtLocation(new ItemStack(ACBlockRegistry.NUCLEAR_BOMB.get()));
             if (!player.getAbilities().instabuild) {
-                itemStack.hurtAndBreak(1, player, e -> e.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
             return InteractionResult.SUCCESS;
         } else if (player.isSecondaryUseActive()) {
@@ -177,7 +178,8 @@ public class NuclearBombEntity extends Entity {
             float expandScale = 1F + (float) Math.sin(progress * progress * Math.PI) * 0.5F;
             float f1 = -(this.getXRot() / 40F);
             float j = expandScale - progress * 0.3F;
-            double d0 = this.getY() + j + passenger.getMyRidingOffset() - 0.2F;
+            // getMyRidingOffset removed in 1.21
+            double d0 = this.getY() + j - 0.2F;
             moveFunction.accept(passenger, this.getX(), d0, this.getZ());
             passenger.fallDistance = 0.0F;
         } else {

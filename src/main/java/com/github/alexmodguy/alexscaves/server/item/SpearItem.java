@@ -21,41 +21,33 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class SpearItem extends Item {
 
-    private final Multimap<Attribute, AttributeModifier> defaultModifiers;
-
     public SpearItem(Properties properties, double damage) {
-        super(properties);
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", damage, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", (double) -3F, AttributeModifier.Operation.ADDITION));
-        this.defaultModifiers = builder.build();
+        super(properties.attributes(createAttributes(damage)));
+    }
+
+    public static net.minecraft.world.item.component.ItemAttributeModifiers createAttributes(double damage) {
+        return net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+            .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "spear_damage"), damage, AttributeModifier.Operation.ADD_VALUE), net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
+            .add(Attributes.ATTACK_SPEED, new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "spear_speed"), -3.0D, AttributeModifier.Operation.ADD_VALUE), net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND)
+            .build();
     }
 
     public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
-        stack.hurtAndBreak(1, player, (entity) -> {
-            entity.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-        });
+        stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         return true;
     }
 
     public boolean mineBlock(ItemStack itemStack, Level level, BlockState state, BlockPos blockPos, LivingEntity livingEntity) {
         if ((double) state.getDestroySpeed(level, blockPos) != 0.0D) {
-            itemStack.hurtAndBreak(2, livingEntity, (entity) -> {
-                entity.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-            });
+            itemStack.hurtAndBreak(2, livingEntity, EquipmentSlot.MAINHAND);
         }
 
         return true;
     }
 
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.MAINHAND ? this.defaultModifiers : super.getDefaultAttributeModifiers(equipmentSlot);
-    }
+    // Attributes now set via Item.Properties in constructor
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
-    }
+    // Client extensions are now registered via RegisterClientExtensionsEvent in ClientProxy
 
     public UseAnim getUseAnimation(ItemStack stack) {
         return UseAnim.SPEAR;

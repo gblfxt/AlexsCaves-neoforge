@@ -190,7 +190,7 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
         if (isDigging() && surfacePosition != null) {
             if (level().isClientSide && isMoving()) {
                 BlockState surfaceState = this.level().getBlockState(BlockPos.containing(surfacePosition).below());
-                BlockState onState = this.getFeetBlockState();
+                BlockState onState = this.getBlockStateOn();
                 if (surfaceState.isSolid()) {
                     Vec3 head = new Vec3(0, 0, 0.7F).yRot(-this.yBodyRot * ((float) Math.PI / 180F)).add(this.getX(), surfacePosition.y, this.getZ());
                     level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, surfaceState), true, head.x, head.y, head.z, random.nextFloat() - 0.5F, random.nextFloat() + 0.5F, random.nextFloat() - 0.5F);
@@ -326,8 +326,15 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
         return d0 + d1 * partialTick;
     }
 
-    public Vec3 collide(Vec3 vec3) {
-        return !isDigging() ? super.collide(vec3) : ICustomCollisions.getAllowedMovementForEntity(this, vec3);
+    // In 1.21, collide() is no longer overridable - handle collision in move() or use ICustomCollisions
+    @Override
+    public void move(net.minecraft.world.entity.MoverType moverType, Vec3 movement) {
+        if (isDigging()) {
+            Vec3 allowedMovement = ICustomCollisions.getAllowedMovementForEntity(this, movement);
+            super.move(moverType, allowedMovement);
+        } else {
+            super.move(moverType, movement);
+        }
     }
 
     public void remove(Entity.RemovalReason removalReason) {
@@ -480,7 +487,8 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
     static class DiggingNodeEvaluator extends FlyNodeEvaluator {
 
         protected PathType evaluateBlockPathType(BlockGetter level, BlockPos pos, PathType typeIn) {
-            PathType def = getBlockPathTypeStatic(level, pos.mutable());
+            // In 1.21, getPathTypeStatic requires PathfindingContext - use a simpler approach
+            PathType def = typeIn;
             if (def == PathType.LAVA || def == PathType.OPEN || def == PathType.WATER || def == PathType.WATER_BORDER || def == PathType.DANGER_OTHER || def == PathType.DAMAGE_FIRE || def == PathType.DANGER_POWDER_SNOW) {
                 return PathType.BLOCKED;
             }

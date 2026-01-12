@@ -26,14 +26,18 @@ public class DarkArrowEntity extends AbstractArrow {
 
     public DarkArrowEntity(EntityType entityType, Level level) {
         super(entityType, level);
+        this.pickup = AbstractArrow.Pickup.DISALLOWED;
     }
 
     public DarkArrowEntity(Level level, LivingEntity shooter) {
-        super(ACEntityRegistry.DARK_ARROW.get(), shooter, level);
+        super(ACEntityRegistry.DARK_ARROW.get(), shooter, level, ItemStack.EMPTY, null);
+        this.pickup = AbstractArrow.Pickup.DISALLOWED;
     }
 
     public DarkArrowEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.DARK_ARROW.get(), x, y, z, level);
+        super(ACEntityRegistry.DARK_ARROW.get(), level);
+        this.setPos(x, y, z);
+        this.pickup = AbstractArrow.Pickup.DISALLOWED;
     }
 
     @Override
@@ -44,12 +48,12 @@ public class DarkArrowEntity extends AbstractArrow {
     }
 
     @Override
-    protected ItemStack getPickupItem() {
+    protected ItemStack getDefaultPickupItem() {
         return ItemStack.EMPTY;
     }
 
-    @Override
-    public void startFalling() {
+    // startFalling() removed in 1.21 - handle ground state in tick() instead
+    public void handleFalling() {
         this.inGround = false;
     }
 

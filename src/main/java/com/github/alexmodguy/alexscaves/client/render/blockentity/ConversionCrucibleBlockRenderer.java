@@ -72,7 +72,7 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
         MODEL.hideSauce(true);
         MODEL.setupAnim(null, splashProgress, conversionProgress, ageInTicks, 0, 0);
         MODEL.setFilledLevel(crucible.getFilledLevel());
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
         if(conversionProgress > 0){
             poseStack.pushPose();
             poseStack.translate(0, 1.3F, 0);
@@ -89,11 +89,11 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
         if(crucible.getFilledLevel() > 0){
             MODEL.hideBeam(true);
             MODEL.hideSauce(false);
-            MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getVoidBeingCloud(TEXTURE_FLUID)), combinedLightIn, combinedOverlayIn, r, g, b, 1.0F);
+            MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getVoidBeingCloud(TEXTURE_FLUID)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1.0F, r, g, b));
         }
         MODEL.hideBeam(false);
         MODEL.hideSauce(true);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getVoidBeingCloud(TEXTURE_OVERLAY)), combinedLightIn, combinedOverlayIn, r, g, b, Math.max(splashProgress, bob1 * conversionProgress));
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(ACRenderTypes.getVoidBeingCloud(TEXTURE_OVERLAY)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(Math.max(splashProgress, bob1 * conversionProgress), r, g, b));
         poseStack.popPose();
         float cameraY = Minecraft.getInstance().getEntityRenderDispatcher().camera.getYRot();
         float lightLength = 1.25F + bob2;
@@ -128,12 +128,11 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
             poseStack.mulPose(Axis.YP.rotationDegrees(180 - cameraY));
             PoseStack.Pose posestack$pose1 = poseStack.last();
             Matrix4f matrix4f2 = posestack$pose1.pose();
-            Matrix3f matrix3f2 = posestack$pose1.normal();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getCrucibleItemBeam());
-            shineOriginVertex(lightConsumer, matrix4f2, matrix3f2, 0, 0, r, g, b, 12 * showItemProgress);
-            shineLeftCornerVertex(lightConsumer, matrix4f2, matrix3f2, lightLength, lightWidth, 0, 0, r, g, b, 0);
-            shineRightCornerVertex(lightConsumer, matrix4f2, matrix3f2, lightLength, lightWidth, 0, 0, r, g, b, 0);
-            shineLeftCornerVertex(lightConsumer, matrix4f2, matrix3f2, lightLength, lightWidth, 0, 0, r, g, b, 0);
+            shineOriginVertex(lightConsumer, matrix4f2, posestack$pose1, 0, 0, r, g, b, 12 * showItemProgress);
+            shineLeftCornerVertex(lightConsumer, matrix4f2, posestack$pose1, lightLength, lightWidth, 0, 0, r, g, b, 0);
+            shineRightCornerVertex(lightConsumer, matrix4f2, posestack$pose1, lightLength, lightWidth, 0, 0, r, g, b, 0);
+            shineLeftCornerVertex(lightConsumer, matrix4f2, posestack$pose1, lightLength, lightWidth, 0, 0, r, g, b, 0);
             poseStack.popPose();
         }
     }
@@ -164,16 +163,16 @@ public class ConversionCrucibleBlockRenderer<T extends ConversionCrucibleBlockEn
     }
 
 
-    private static void shineOriginVertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, float xOffset, float yOffset, float r, float g, float b, float a) {
-        vertexConsumer.addVertex(matrix4f, 0.0F, 0.0F, 0.0F).setColor(r, g, b, a).setUv(xOffset + 0.5F, yOffset).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, 1.0F, 0.0F);
+    private static void shineOriginVertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, PoseStack.Pose pose, float xOffset, float yOffset, float r, float g, float b, float a) {
+        vertexConsumer.addVertex(matrix4f, 0.0F, 0.0F, 0.0F).setColor(r, g, b, a).setUv(xOffset + 0.5F, yOffset).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void shineLeftCornerVertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, float length, float width, float xOffset, float yOffset, float r, float g, float b, float a) {
-        vertexConsumer.addVertex(matrix4f, -ACMath.HALF_SQRT_3 * width, length, 0).setColor(r, g, b, a).setUv(xOffset, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+    private static void shineLeftCornerVertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, PoseStack.Pose pose, float length, float width, float xOffset, float yOffset, float r, float g, float b, float a) {
+        vertexConsumer.addVertex(matrix4f, -ACMath.HALF_SQRT_3 * width, length, 0).setColor(r, g, b, a).setUv(xOffset, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
-    private static void shineRightCornerVertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, float length, float width, float xOffset, float yOffset, float r, float g, float b, float a) {
-        vertexConsumer.addVertex(matrix4f, ACMath.HALF_SQRT_3 * width, length, 0).setColor(r, g, b, a).setUv(xOffset + 1, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(posestack$pose, 0.0F, -1.0F, 0.0F);
+    private static void shineRightCornerVertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, PoseStack.Pose pose, float length, float width, float xOffset, float yOffset, float r, float g, float b, float a) {
+        vertexConsumer.addVertex(matrix4f, ACMath.HALF_SQRT_3 * width, length, 0).setColor(r, g, b, a).setUv(xOffset + 1, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
     public int getViewDistance() {

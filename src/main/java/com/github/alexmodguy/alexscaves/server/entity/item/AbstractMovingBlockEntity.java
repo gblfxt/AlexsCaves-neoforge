@@ -84,12 +84,12 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                         if (dataBlock.blockData != null && dataBlock.getState().hasBlockEntity()) {
                             BlockEntity blockentity = this.level().getBlockEntity(set);
                             if (blockentity != null) {
-                                CompoundTag compoundtag = blockentity.saveWithoutMetadata();
+                                CompoundTag compoundtag = blockentity.saveWithoutMetadata(level().registryAccess());
                                 for (String s : dataBlock.blockData.getAllKeys()) {
                                     compoundtag.put(s, dataBlock.blockData.get(s).copy());
                                 }
                                 try {
-                                    blockentity.load(compoundtag);
+                                    blockentity.loadWithComponents(compoundtag, level().registryAccess());
                                 } catch (Exception exception) {
                                 }
                                 blockentity.setChanged();
@@ -119,7 +119,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             if (!entity.noPhysics && !(entity instanceof MovingMetalBlockEntity)) {
                 double gravity = entity.isNoGravity() ? 0 : 0.08D;
                 if (entity instanceof LivingEntity living) {
-                    AttributeInstance attribute = living.getAttribute(net.neoforged.neoforge.common.NeoNeoForgeMod.ENTITY_GRAVITY.get());
+                    AttributeInstance attribute = living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY);
                     gravity = attribute.getValue();
                 }
                 float f2 = 1.0F;

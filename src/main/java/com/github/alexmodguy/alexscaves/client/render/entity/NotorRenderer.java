@@ -96,14 +96,12 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                     poseStack.mulPose(Axis.YN.rotationDegrees(90));
                 }
                 PoseStack.Pose posestack$pose = poseStack.last();
-                Matrix4f matrix4f1 = posestack$pose.pose();
-                Matrix3f matrix3f1 = posestack$pose.normal();
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.HOLOGRAM_SHADER);
                 VertexConsumer lightConsumer = source.getBuffer(ACRenderTypes.getHologramLights());
-                shineOriginVertex(lightConsumer, matrix4f1, matrix3f1, 0, 0);
-                shineLeftCornerVertex(lightConsumer, matrix4f1, matrix3f1, length, width, 0, 0);
-                shineRightCornerVertex(lightConsumer, matrix4f1, matrix3f1, length, width, 0, 0);
-                shineLeftCornerVertex(lightConsumer, matrix4f1, matrix3f1, length, width, 0, 0);
+                shineOriginVertex(lightConsumer, posestack$pose, 0, 0);
+                shineLeftCornerVertex(lightConsumer, posestack$pose, length, width, 0, 0);
+                shineRightCornerVertex(lightConsumer, posestack$pose, length, width, 0, 0);
+                shineLeftCornerVertex(lightConsumer, posestack$pose, length, width, 0, 0);
                 poseStack.popPose();
             }
         }
@@ -235,16 +233,16 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
         }
     }
 
-    private static void shineOriginVertex(VertexConsumer p_114220_, Matrix4f p_114221_, Matrix3f p_114092_, float xOffset, float yOffset) {
-        p_114220_.addVertex(p_114221_, 0.0F, 0.0F, 0.0F).setColor(255, 255, 255, 230).setUv(xOffset + 0.5F, yOffset).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, 1.0F, 0.0F);
+    private static void shineOriginVertex(VertexConsumer p_114220_, PoseStack.Pose pose, float xOffset, float yOffset) {
+        p_114220_.addVertex(pose, 0.0F, 0.0F, 0.0F).setColor(255, 255, 255, 230).setUv(xOffset + 0.5F, yOffset).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void shineLeftCornerVertex(VertexConsumer p_114215_, Matrix4f p_114216_, Matrix3f p_114092_, float p_114217_, float p_114218_, float xOffset, float yOffset) {
-        p_114215_.addVertex(p_114216_, -ACMath.HALF_SQRT_3 * p_114218_, p_114217_, 0).setColor(0, 0, 255, 0).setUv(xOffset, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, -1.0F, 0.0F);
+    private static void shineLeftCornerVertex(VertexConsumer p_114215_, PoseStack.Pose pose, float p_114217_, float p_114218_, float xOffset, float yOffset) {
+        p_114215_.addVertex(pose, -ACMath.HALF_SQRT_3 * p_114218_, p_114217_, 0).setColor(0, 0, 255, 0).setUv(xOffset, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
-    private static void shineRightCornerVertex(VertexConsumer p_114224_, Matrix4f p_114225_, Matrix3f p_114092_, float p_114226_, float p_114227_, float xOffset, float yOffset) {
-        p_114224_.addVertex(p_114225_, ACMath.HALF_SQRT_3 * p_114227_, p_114226_, 0).setColor(0, 0, 255, 0).setUv(xOffset + 1, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_114092_, 0.0F, -1.0F, 0.0F);
+    private static void shineRightCornerVertex(VertexConsumer p_114224_, PoseStack.Pose pose, float p_114226_, float p_114227_, float xOffset, float yOffset) {
+        p_114224_.addVertex(pose, ACMath.HALF_SQRT_3 * p_114227_, p_114226_, 0).setColor(0, 0, 255, 0).setUv(xOffset + 1, yOffset + 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
 
@@ -269,7 +267,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
             } else {
                 ivertexbuilder2 = bufferIn.getBuffer(RenderType.eyes(TEXTURE_EYES));
             }
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), 1.0F, 1.0F, 1.0F, 1);
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
 
         }
     }

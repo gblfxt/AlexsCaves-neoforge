@@ -11,6 +11,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import com.github.alexmodguy.alexscaves.mixin.LevelChunkSectionAccessor;
 
 public class FillBiomeAboveFeature extends Feature<FillBiomeAboveConfiguration> {
 
@@ -42,7 +43,7 @@ public class FillBiomeAboveFeature extends Feature<FillBiomeAboveConfiguration> 
                                 }
                             }
                         }
-                        section.biomes = container;
+                        ((LevelChunkSectionAccessor)(Object)section).setBiomes(container);
                     }
                 }
             }

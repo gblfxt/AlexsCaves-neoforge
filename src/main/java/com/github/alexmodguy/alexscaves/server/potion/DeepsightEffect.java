@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -20,7 +21,9 @@ public class DeepsightEffect extends MobEffect {
         return firstDuration - lastDuration;
     }
 
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    // In 1.21, isDurationEffectTick renamed to shouldApplyEffectTickThisTick
+    @Override
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         lastDuration = duration;
         if (duration <= 0) {
             lastDuration = -1;
@@ -32,30 +35,39 @@ public class DeepsightEffect extends MobEffect {
         return duration > 0;
     }
 
-    public void removeAttributeModifiers(LivingEntity entity, AttributeMap map, int i) {
+    // In 1.21, removeAttributeModifiers only takes AttributeMap
+    @Override
+    public void removeAttributeModifiers(AttributeMap map) {
         lastDuration = -1;
         firstDuration = -1;
-        super.removeAttributeModifiers(entity, map, i);
+        super.removeAttributeModifiers(map);
     }
 
-    public void addAttributeModifiers(LivingEntity entity, AttributeMap map, int i) {
+    // In 1.21, use onEffectAdded instead of addAttributeModifiers with LivingEntity
+    @Override
+    public void onEffectAdded(LivingEntity entity, int amplifier) {
         lastDuration = -1;
         firstDuration = -1;
-        super.addAttributeModifiers(entity, map, i);
+        super.onEffectAdded(entity, amplifier);
     }
 
 
     public static float getIntensity(Player player, float partialTicks) {
-        MobEffectInstance instance = player.getEffect(ACEffectRegistry.DEEPSIGHT);
+        // In 1.21, getEffect takes Holder<MobEffect>
+        MobEffectInstance instance = player.getEffect((Holder<MobEffect>)(Holder<?>) ACEffectRegistry.DEEPSIGHT);
         if (instance == null) {
             return 0.0F;
         } else if(instance.isInfiniteDuration()) {
             return 1.0F;
         } else {
-            DeepsightEffect deepsightEffect = (DeepsightEffect) instance.getEffect();
-            float j = deepsightEffect.getActiveTime() + partialTicks;
-            int duration = instance.getDuration();
-            return Math.min(20, (Math.min(j, duration + partialTicks))) * 0.05F;
+            // In 1.21, instance.getEffect() returns Holder<MobEffect>, need to get value
+            MobEffect effect = instance.getEffect().value();
+            if (effect instanceof DeepsightEffect deepsightEffect) {
+                float j = deepsightEffect.getActiveTime() + partialTicks;
+                int duration = instance.getDuration();
+                return Math.min(20, (Math.min(j, duration + partialTicks))) * 0.05F;
+            }
+            return 0.0F;
         }
     }
 }

@@ -100,7 +100,8 @@ public class FloaterEntity extends Entity {
 
     public void positionRider(Entity passenger, MoveFunction moveFunction) {
         if (this.isPassengerOfSameVehicle(passenger) && passenger instanceof LivingEntity living && !this.touchingUnloadedChunk()) {
-            double d0 = this.getY() + 0.7F + passenger.getMyRidingOffset();
+            // In 1.21, getMyRidingOffset was removed - passenger positioning is handled differently
+            double d0 = this.getY() + 0.7F;
             moveFunction.accept(passenger, this.getX(), d0, this.getZ());
             passenger.fallDistance = 0.0F;
         } else {

@@ -54,7 +54,7 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
                     item.getItem().shrink(1);
                     if(!level.isClientSide){
                         for(Player player : level.getEntitiesOfClass(Player.class, aabb, EntitySelector.NO_SPECTATORS)){
-                            ACAdvancementTriggerRegistry.SUMMON_LUXTRUCTOSAURUS.triggerForEntity(player);
+                            ACAdvancementTriggerRegistry.SUMMON_LUXTRUCTOSAURUS.get().triggerForEntity(player);
                         }
                     }
                 }
@@ -70,14 +70,16 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
         }
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    @Override
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.tephraSpawnCooldown = tag.getInt("TephraSpawnCooldown");
         this.bossSpawnCooldown = tag.getInt("BossSpawnCooldown");
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    @Override
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt("TephraSpawnCooldown", this.tephraSpawnCooldown);
         tag.putInt("BossSpawnCooldown", this.bossSpawnCooldown);
     }

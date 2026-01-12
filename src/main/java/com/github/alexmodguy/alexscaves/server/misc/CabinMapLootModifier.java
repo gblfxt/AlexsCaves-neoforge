@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.misc;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
@@ -13,19 +13,20 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
+import java.util.Arrays;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class CabinMapLootModifier implements IGlobalLootModifier {
-    public static final Supplier<Codec<CabinMapLootModifier>> CODEC = () ->
-            RecordCodecBuilder.create(inst ->
+    // In 1.21, IGlobalLootModifier.codec() returns MapCodec
+    public static final Supplier<MapCodec<CabinMapLootModifier>> CODEC = () ->
+            RecordCodecBuilder.mapCodec(inst ->
                     inst.group(
-                                    LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
+                                    IGlobalLootModifier.LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
                             )
                             .apply(inst, CabinMapLootModifier::new));
 
@@ -35,7 +36,8 @@ public class CabinMapLootModifier implements IGlobalLootModifier {
 
     protected CabinMapLootModifier(LootItemCondition[] conditionsIn) {
         this.conditions = conditionsIn;
-        this.orConditions = LootItemConditions.orConditions(conditionsIn);
+        // In 1.21, LootItemConditions.orConditions was removed - use stream-based approach
+        this.orConditions = ctx -> Arrays.stream(conditionsIn).anyMatch(condition -> condition.test(ctx));
     }
 
     @NotNull
@@ -67,7 +69,7 @@ public class CabinMapLootModifier implements IGlobalLootModifier {
     }
 
     @Override
-    public Codec<? extends IGlobalLootModifier> codec() {
+    public MapCodec<? extends IGlobalLootModifier> codec() {
         return CODEC.get();
     }
 }

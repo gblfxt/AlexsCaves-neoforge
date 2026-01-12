@@ -119,10 +119,7 @@ public class VesperAttackGoal extends Goal {
             if (damage >= 3.0F) {
                 int i = 1 + Mth.floor(damage);
                 InteractionHand hand = holder.getUsedItemHand();
-                holder.getUseItem().hurtAndBreak(i, holder, (p_213833_1_) -> {
-                    p_213833_1_.broadcastBreakEvent(hand);
-                    net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(holder, holder.getUseItem(), hand);
-                });
+                holder.getUseItem().hurtAndBreak(i, holder, EquipmentSlot.MAINHAND);
                 if (holder.getUseItem().isEmpty()) {
                     if (hand == InteractionHand.MAIN_HAND) {
                         holder.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);

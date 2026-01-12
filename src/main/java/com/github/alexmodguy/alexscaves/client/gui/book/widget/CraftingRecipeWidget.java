@@ -147,8 +147,10 @@ public class CraftingRecipeWidget extends BookWidget {
     private Recipe getRecipeByName(String registryName) {
         try {
             RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
-            if (manager.byKey(ResourceLocation.parse(registryName)).isPresent()) {
-                return manager.byKey(ResourceLocation.parse(registryName)).get();
+            // In 1.21, byKey returns RecipeHolder, need to call .value() to get Recipe
+            var holder = manager.byKey(ResourceLocation.parse(registryName));
+            if (holder.isPresent()) {
+                return holder.get().value();
             }
         } catch (Exception e) {
             e.printStackTrace();

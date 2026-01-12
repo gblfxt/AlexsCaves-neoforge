@@ -6,14 +6,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
 
 public class UpdateBossEruptionStatus implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<UpdateBossEruptionStatus> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "update_boss_eruption_status"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateBossEruptionStatus> STREAM_CODEC = StreamCodec.of(UpdateBossEruptionStatus::write, UpdateBossEruptionStatus::read);
-
 
     private int entityId;
     private boolean erupting;
@@ -22,7 +20,6 @@ public class UpdateBossEruptionStatus implements CustomPacketPayload {
         this.entityId = entityId;
         this.erupting = erupting;
     }
-
 
     public static UpdateBossEruptionStatus read(RegistryFriendlyByteBuf buf) {
         return new UpdateBossEruptionStatus(buf.readInt(), buf.readBoolean());
@@ -33,10 +30,12 @@ public class UpdateBossEruptionStatus implements CustomPacketPayload {
         buf.writeBoolean(message.erupting);
     }
 
-    public static void handle(UpdateBossEruptionStatus message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleClient(UpdateBossEruptionStatus message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                AlexsCaves.PROXY.setPrimordialBossActive(player.level(), message.entityId, message.erupting);
+            }
         });
     }
 
@@ -44,5 +43,4 @@ public class UpdateBossEruptionStatus implements CustomPacketPayload {
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
-
 }

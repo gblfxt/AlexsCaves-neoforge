@@ -110,7 +110,13 @@ public class GingerbreadManStealGoal extends Goal {
         if(!canStealFromEntityType(entity)){
             return false;
         }
-        IItemHandler handler = entity.level().getCapability(Capabilities.ItemHandler.ENTITY, entity, Direction.DOWN);
+        // In NeoForge 1.21, entity capabilities are queried via the capability object
+        // ENTITY has Void context, ENTITY_AUTOMATION has Direction context
+        IItemHandler handler = Capabilities.ItemHandler.ENTITY.getCapability(entity, null);
+        if (handler == null) {
+            // Try automation cap with direction if regular entity cap fails
+            handler = Capabilities.ItemHandler.ENTITY_AUTOMATION.getCapability(entity, Direction.DOWN);
+        }
         if (handler != null) {
             for (int i = 0; i < handler.getSlots(); i++) {
                 if (handler.getStackInSlot(i).is(ACTagRegistry.GINGERBREAD_MAN_STEALS)) {
@@ -129,7 +135,11 @@ public class GingerbreadManStealGoal extends Goal {
     }
 
     public ItemStack stealOneFrom(Entity entity) {
-        IItemHandler handler = entity.level().getCapability(Capabilities.ItemHandler.ENTITY, entity, Direction.DOWN);
+        // In NeoForge 1.21, entity capabilities are queried via the capability object
+        IItemHandler handler = Capabilities.ItemHandler.ENTITY.getCapability(entity, null);
+        if (handler == null) {
+            handler = Capabilities.ItemHandler.ENTITY_AUTOMATION.getCapability(entity, Direction.DOWN);
+        }
         if (handler != null) {
             List<Integer> validSlots = new ArrayList<>();
             for (int i = 0; i < handler.getSlots(); i++) {

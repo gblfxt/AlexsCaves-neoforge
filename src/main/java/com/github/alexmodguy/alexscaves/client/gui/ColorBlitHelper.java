@@ -31,16 +31,20 @@ public class ColorBlitHelper {
 
     private static void blitWithColor(GuiGraphics guiGraphics, ResourceLocation texture, int startX, int endX, int startY, int endY, int zLevel, float u0, float u1, float v0, float v1, float r, float g, float b, float a) {
         RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        // In 1.21, use getPositionColorTexLightmapShader instead
+        RenderSystem.setShader(GameRenderer::getPositionColorTexLightmapShader);
         RenderSystem.enableBlend();
         Matrix4f matrix4f = guiGraphics.pose().last().pose();
-        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        bufferbuilder.addVertex(matrix4f, (float) startX, (float) startY, (float) zLevel).setColor(r, g, b, a).setUv(u0, v0);
-        bufferbuilder.addVertex(matrix4f, (float) startX, (float) endY, (float) zLevel).setColor(r, g, b, a).setUv(u0, v1);
-        bufferbuilder.addVertex(matrix4f, (float) endX, (float) endY, (float) zLevel).setColor(r, g, b, a).setUv(u1, v1);
-        bufferbuilder.addVertex(matrix4f, (float) endX, (float) startY, (float) zLevel).setColor(r, g, b, a).setUv(u1, v0);
-        BufferUploader.drawWithShader(bufferbuilder.end());
+        // In 1.21, Tesselator API changed - begin returns BufferBuilder, use build() instead of end()
+        BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
+        bufferbuilder.addVertex(matrix4f, (float) startX, (float) startY, (float) zLevel).setColor(r, g, b, a).setUv(u0, v0).setLight(240);
+        bufferbuilder.addVertex(matrix4f, (float) startX, (float) endY, (float) zLevel).setColor(r, g, b, a).setUv(u0, v1).setLight(240);
+        bufferbuilder.addVertex(matrix4f, (float) endX, (float) endY, (float) zLevel).setColor(r, g, b, a).setUv(u1, v1).setLight(240);
+        bufferbuilder.addVertex(matrix4f, (float) endX, (float) startY, (float) zLevel).setColor(r, g, b, a).setUv(u1, v0).setLight(240);
+        MeshData meshData = bufferbuilder.build();
+        if (meshData != null) {
+            BufferUploader.drawWithShader(meshData);
+        }
         RenderSystem.disableBlend();
     }
 }

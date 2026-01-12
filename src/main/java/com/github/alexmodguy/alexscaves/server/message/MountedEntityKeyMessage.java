@@ -7,15 +7,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.util.KeybindUsingMount;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 
 public class MountedEntityKeyMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<MountedEntityKeyMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "mounted_entity_key_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MountedEntityKeyMessage> STREAM_CODEC = StreamCodec.of(MountedEntityKeyMessage::write, MountedEntityKeyMessage::read);
-
 
     public int mountId;
     public int playerId;
@@ -25,10 +24,6 @@ public class MountedEntityKeyMessage implements CustomPacketPayload {
         this.mountId = mountId;
         this.playerId = playerId;
         this.type = type;
-    }
-
-
-    public MountedEntityKeyMessage() {
     }
 
     public static MountedEntityKeyMessage read(RegistryFriendlyByteBuf buf) {
@@ -41,10 +36,29 @@ public class MountedEntityKeyMessage implements CustomPacketPayload {
         buf.writeInt(message.type);
     }
 
-    public static void handle(MountedEntityKeyMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    private static void handleInternal(MountedEntityKeyMessage message, Level level) {
+        Entity mount = level.getEntity(message.mountId);
+        Entity keyPresser = level.getEntity(message.playerId);
+        if (mount instanceof KeybindUsingMount keybindUsingMount && keyPresser != null) {
+            keybindUsingMount.onKeyPacket(keyPresser, message.type);
+        }
+    }
+
+    public static void handleServer(MountedEntityKeyMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = context.player();
+            if (player != null) {
+                handleInternal(message, player.level());
+            }
+        });
+    }
+
+    public static void handleClient(MountedEntityKeyMessage message, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                handleInternal(message, player.level());
+            }
         });
     }
 

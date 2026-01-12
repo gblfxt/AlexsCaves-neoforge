@@ -3,7 +3,10 @@ package com.github.alexmodguy.alexscaves.client.render.entity.layer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.google.common.collect.ImmutableList;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
@@ -29,16 +32,21 @@ public class ClientLayerRegistry {
         entityTypes.forEach((entityType -> {
             addLayerIfApplicable(entityType, event);
         }));
-        for (String skinType : event.getSkins()) {
-            event.getSkin(skinType).addLayer(new ACPotionEffectLayer(event.getSkin(skinType)));
+        // In 1.21, getSkins() returns Set<PlayerSkin.Model> instead of Set<String>
+        for (PlayerSkin.Model skinType : event.getSkins()) {
+            PlayerRenderer playerRenderer = event.getSkin(skinType);
+            if (playerRenderer != null) {
+                playerRenderer.addLayer(new ACPotionEffectLayer(playerRenderer));
+            }
         }
     }
 
+    @SuppressWarnings("unchecked")
     private static void addLayerIfApplicable(EntityType<? extends LivingEntity> entityType, EntityRenderersEvent.AddLayers event) {
-        LivingEntityRenderer renderer = null;
+        LivingEntityRenderer<?, ?> renderer = null;
         if (entityType != EntityType.ENDER_DRAGON) {
             try {
-                renderer = event.getRenderer(entityType);
+                renderer = (LivingEntityRenderer<?, ?>) event.getRenderer(entityType);
             } catch (Exception e) {
                 AlexsCaves.LOGGER.warn("Could not apply radiation glow layer to " + BuiltInRegistries.ENTITY_TYPE.getKey(entityType) + ", has custom renderer that is not LivingEntityRenderer.");
             }

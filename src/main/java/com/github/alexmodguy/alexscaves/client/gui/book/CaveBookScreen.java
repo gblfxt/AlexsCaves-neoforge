@@ -210,14 +210,15 @@ public class CaveBookScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics) {
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.fillGradient(0, 0, this.width, this.height, -1000, -1072689136, -804253680);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.ScreenEvent.BackgroundRendered(this, guiGraphics));
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float fakePartialTickThatsZeroForSomeReason) {
-        float partialTick = Minecraft.getInstance().getPartialTick();
+        // In 1.21, getPartialTick() -> getTimer().getGameTimeDeltaPartialTick(true)
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
         PoseStack poseStack = guiGraphics.pose();
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
         float ageInTicks = tickCount + partialTick;
@@ -253,7 +254,7 @@ public class CaveBookScreen extends Screen {
             currentEntry.mouseOver(this, entryPageNumber, mouseLeanX, mouseLeanY);
         }
         super.render(guiGraphics, mouseX, mouseY, fakePartialTickThatsZeroForSomeReason);
-        this.renderBackground(guiGraphics);
+        this.renderBackground(guiGraphics, mouseX, mouseY, fakePartialTickThatsZeroForSomeReason);
         if(unlockTooltip){
             List<Component> list = new ArrayList<>();
             list.add(Component.translatable("book.alexscaves.page_locked_0").withStyle(ChatFormatting.GRAY));

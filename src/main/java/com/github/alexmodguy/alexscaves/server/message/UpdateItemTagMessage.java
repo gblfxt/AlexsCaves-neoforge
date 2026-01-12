@@ -8,7 +8,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.item.UpdatesStackTags;
 import com.github.alexthe666.citadel.server.message.PacketBufferUtils;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,7 +19,6 @@ public class UpdateItemTagMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<UpdateItemTagMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "update_item_tag_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateItemTagMessage> STREAM_CODEC = StreamCodec.of(UpdateItemTagMessage::write, UpdateItemTagMessage::read);
 
-
     private int entityId;
     private ItemStack itemStackFrom;
 
@@ -28,7 +26,6 @@ public class UpdateItemTagMessage implements CustomPacketPayload {
         this.entityId = entityId;
         this.itemStackFrom = itemStackFrom;
     }
-
 
     public static UpdateItemTagMessage read(RegistryFriendlyByteBuf buf) {
         return new UpdateItemTagMessage(buf.readInt(), PacketBufferUtils.readItemStack(buf));
@@ -39,10 +36,21 @@ public class UpdateItemTagMessage implements CustomPacketPayload {
         PacketBufferUtils.writeItemStack(buf, message.itemStackFrom);
     }
 
-    public static void handle(UpdateItemTagMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleClient(UpdateItemTagMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                Entity entity = player.level().getEntity(message.entityId);
+                if (entity instanceof LivingEntity living && message.itemStackFrom.getItem() instanceof UpdatesStackTags updatesStackTags) {
+                    for (InteractionHand hand : InteractionHand.values()) {
+                        ItemStack heldStack = living.getItemInHand(hand);
+                        if (ItemStack.isSameItem(heldStack, message.itemStackFrom)) {
+                            // Update the held stack's data from the server-provided stack
+                            updatesStackTags.updateTagFromServer(living, heldStack, message.itemStackFrom.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag());
+                        }
+                    }
+                }
+            }
         });
     }
 
@@ -50,5 +58,4 @@ public class UpdateItemTagMessage implements CustomPacketPayload {
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
-
 }

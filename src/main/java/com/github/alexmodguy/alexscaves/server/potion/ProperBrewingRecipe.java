@@ -25,7 +25,7 @@ class ProperBrewingRecipe extends BrewingRecipe {
                 return stack.isEmpty();
             } else {
                 for (ItemStack itemstack : matchingStacks) {
-                    if (ItemStack.isSameItemSameTags(itemstack, stack)) {
+                    if (ItemStack.isSameItemSameComponents(itemstack, stack)) {
                         return true;
                     }
                 }

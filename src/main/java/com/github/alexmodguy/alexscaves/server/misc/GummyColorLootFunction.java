@@ -40,6 +40,6 @@ public class GummyColorLootFunction extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunctionType<? extends LootItemConditionalFunction> getType() {
-        return ACLootRegistry.GUMMY_COLOR.get();
+        return ACLootTableRegistry.GUMMY_COLORS_LOOT_FUNCTION.get();
     }
 }

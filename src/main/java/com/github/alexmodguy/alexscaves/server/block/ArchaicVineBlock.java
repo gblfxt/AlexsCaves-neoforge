@@ -14,6 +14,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ArchaicVineBlock extends GrowingPlantHeadBlock {
+    public static final com.mojang.serialization.MapCodec<ArchaicVineBlock> CODEC = simpleCodec(p -> new ArchaicVineBlock());
+    @Override protected com.mojang.serialization.MapCodec<? extends GrowingPlantHeadBlock> codec() { return CODEC; }
+
     protected static final VoxelShape SHAPE = Block.box(4.0D, 9.0D, 4.0D, 12.0D, 16.0D, 12.0D);
 
     public ArchaicVineBlock() {

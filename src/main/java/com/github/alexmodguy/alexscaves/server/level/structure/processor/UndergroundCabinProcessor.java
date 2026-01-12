@@ -1,6 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.processor;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -19,9 +19,8 @@ public class UndergroundCabinProcessor extends StructureProcessor {
 
     private static final UndergroundCabinProcessor INSTANCE = new UndergroundCabinProcessor();
 
-    public static final Codec<UndergroundCabinProcessor> CODEC = Codec.unit(() -> {
-        return UndergroundCabinProcessor.INSTANCE;
-    });
+    // In 1.21, StructureProcessorType uses MapCodec
+    public static final MapCodec<UndergroundCabinProcessor> CODEC = MapCodec.unit(UndergroundCabinProcessor.INSTANCE);
 
     public UndergroundCabinProcessor() {
     }

@@ -457,7 +457,7 @@ public class MagnetronEntity extends Monster {
             ListTag listTag = data.getList("BlockPos", 10);
             for (int i = 0; i < listTag.size(); ++i) {
                 CompoundTag innerTag = listTag.getCompound(i);
-                list.add(NbtUtils.readBlockPos(innerTag));
+                list.add(NbtUtils.readBlockPos(innerTag, "").orElse(BlockPos.ZERO));
             }
         }
         return list;
@@ -604,7 +604,7 @@ public class MagnetronEntity extends Monster {
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return 0.55F * dimensions.height;
+        return 0.55F * dimensions.height();
     }
 
     public void spawnGroundEffects() {

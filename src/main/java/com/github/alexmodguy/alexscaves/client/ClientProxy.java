@@ -22,6 +22,8 @@ import com.github.alexmodguy.alexscaves.server.block.ActivatedByAltar;
 import com.github.alexmodguy.alexscaves.server.block.FrostedChocolateBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.*;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
+import com.github.alexmodguy.alexscaves.server.block.fluid.AcidFluidType;
+import com.github.alexmodguy.alexscaves.server.block.fluid.PurpleSodaFluidType;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.QuarrySmasherEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
@@ -37,7 +39,9 @@ import com.github.alexthe666.citadel.server.tick.ServerTickRateTracker;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -72,6 +76,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -125,25 +130,25 @@ public class ClientProxy extends CommonProxy {
     public static Vec3 acSkyOverrideColor = Vec3.ZERO;
     public static boolean disabledBiomeAmbientLightByOtherMod = false;
 
-    @SuppressWarnings("removal")
     @Override
     public void commonInit() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        IEventBus bus = AlexsCaves.MOD_EVENT_BUS;
         bus.addListener(this::setupParticles);
         bus.addListener(this::registerKeybinds);
         bus.addListener(this::onItemColors);
         bus.addListener(this::onBlockColors);
         bus.addListener(this::onRegisterTooltips);
+        bus.addListener(this::registerMenuScreens);
     }
 
-    @SuppressWarnings("removal")
     @Override
     public void clientInit() {
         NeoForge.EVENT_BUS.register(new ClientEvents());
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        IEventBus bus = AlexsCaves.MOD_EVENT_BUS;
         bus.addListener(ClientLayerRegistry::addLayers);
         bus.addListener(this::bakeModels);
         bus.addListener(this::registerShaders);
+        bus.addListener(this::registerClientExtensions);
         EntityRenderers.register(ACEntityRegistry.BOAT.get(), (context) -> {
             return new AlexsCavesBoatRenderer(context, false);
         });
@@ -286,7 +291,7 @@ public class ClientProxy extends CommonProxy {
             return holder != null && CandyCaneHookItem.isActive(stack) ? 1.0F : 0.0F;
         });
         ItemProperties.register(ACItemRegistry.SACK_OF_SATING.get(), ResourceLocation.withDefaultNamespace("open"), (stack, level, living, j) -> {
-            return level != null && SackOfSatingItem.isChewing(stack, level.getGameTime()) ? 1.0F : stack.getTag() == null || living instanceof Player player && player.containerMenu != null && SackOfSatingItem.calculateWholeStackHungerValue(player.containerMenu.getCarried(), player) > 0 ? 0.5F : 0.0F;
+            return level != null && SackOfSatingItem.isChewing(stack, level.getGameTime()) ? 1.0F : stack.getComponentsPatch().isEmpty() || living instanceof Player player && player.containerMenu != null && SackOfSatingItem.calculateWholeStackHungerValue(player.containerMenu.getCarried(), player) > 0 ? 0.5F : 0.0F;
         });
         ItemProperties.register(ACItemRegistry.FROSTMINT_SPEAR.get(), ResourceLocation.withDefaultNamespace("throwing"), (stack, level, living, j) -> {
             return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
@@ -295,8 +300,7 @@ public class ClientProxy extends CommonProxy {
         PostEffectRegistry.registerEffect(IRRADIATED_SHADER);
         PostEffectRegistry.registerEffect(HOLOGRAM_SHADER);
         PostEffectRegistry.registerEffect(PURPLE_WITCH_SHADER);
-        MenuScreens.register(ACMenuRegistry.SPELUNKERY_TABLE_MENU.get(), SpelunkeryTableScreen::new);
-        MenuScreens.register(ACMenuRegistry.NUCLEAR_FURNACE_MENU.get(), NuclearFurnaceScreen::new);
+        // MenuScreens registration moved to registerMenuScreens event handler
         hasACSplashText = random.nextInt(300) == 0;
         ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_SOURCE.get(), RenderType.cutoutMipped());
         ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_FLOWING.get(), RenderType.cutoutMipped());
@@ -423,10 +427,15 @@ public class ClientProxy extends CommonProxy {
         registry.register(SackOfSatingTooltip.class, ClientSackOfSatingTooltip::new);
     }
 
+    private void registerMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ACMenuRegistry.SPELUNKERY_TABLE_MENU.get(), SpelunkeryTableScreen::new);
+        event.register(ACMenuRegistry.NUCLEAR_FURNACE_MENU.get(), NuclearFurnaceScreen::new);
+    }
+
     private void bakeModels(final ModelEvent.ModifyBakingResult e) {
         if (AlexsCaves.CLIENT_CONFIG.emissiveBlockModels.get()) {
             long time = System.currentTimeMillis();
-            for (ResourceLocation id : e.getModels().keySet()) {
+            for (net.minecraft.client.resources.model.ModelResourceLocation id : e.getModels().keySet()) {
                 if (FULLBRIGHTS.stream().anyMatch(str -> id.toString().startsWith(str))) {
                     e.getModels().put(id, new BakedModelShadeLayerFullbright(e.getModels().get(id)));
                 }
@@ -440,8 +449,8 @@ public class ClientProxy extends CommonProxy {
         try {
             e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_ferrouslime_gel"), DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeFerrouslimeGelShader);
             e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_hologram"), DefaultVertexFormat.POSITION_COLOR), ACInternalShaders::setRenderTypeHologramShader);
-            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_irradiated"), DefaultVertexFormat.POSITION_COLOR_TEX), ACInternalShaders::setRenderTypeIrradiatedShader);
-            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_blue_irradiated"), DefaultVertexFormat.POSITION_COLOR_TEX), ACInternalShaders::setRenderTypeBlueIrradiatedShader);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_irradiated"), DefaultVertexFormat.POSITION_TEX_COLOR), ACInternalShaders::setRenderTypeIrradiatedShader);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_blue_irradiated"), DefaultVertexFormat.POSITION_TEX_COLOR), ACInternalShaders::setRenderTypeBlueIrradiatedShader);
             e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_bubbled"), DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeBubbledShader);
             e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_sepia"), DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeSepiaShader);
             e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "rendertype_red_ghost"), DefaultVertexFormat.NEW_ENTITY), ACInternalShaders::setRenderTypeRedGhostShader);
@@ -539,8 +548,64 @@ public class ClientProxy extends CommonProxy {
         return armorProperties;
     }
 
+    /**
+     * NeoForge 1.21+ uses RegisterClientExtensionsEvent instead of initializeClient on items.
+     * This method registers all item client extensions in one place.
+     */
+    private void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        // Register ISTER properties for items with custom rendering
+        event.registerItem(isterProperties,
+            ACItemRegistry.GALENA_GAUNTLET.get(),
+            ACItemRegistry.RESISTOR_SHIELD.get(),
+            ACItemRegistry.PRIMITIVE_CLUB.get(),
+            ACItemRegistry.EXTINCTION_SPEAR.get(),
+            ACItemRegistry.RAYGUN.get(),
+            ACItemRegistry.ORTHOLANCE.get(),
+            ACItemRegistry.MAGIC_CONCH.get(),
+            ACItemRegistry.SEA_STAFF.get(),
+            ACItemRegistry.DREADBOW.get(),
+            ACItemRegistry.FROSTMINT_SPEAR.get(),
+            ACItemRegistry.SHARPENED_CANDY_CANE.get(),
+            ACItemRegistry.CANDY_CANE_HOOK.get(),
+            ACItemRegistry.SUGAR_STAFF.get(),
+            ACItemRegistry.SHOT_GUM.get(),
+            ACItemRegistry.CAVE_MAP.get(),
+            ACItemRegistry.DESOLATE_DAGGER.get(),
+            ACItemRegistry.TOTEM_OF_POSSESSION.get(),
+            // Block items with ISTER
+            ACBlockRegistry.NUCLEAR_BOMB.get().asItem(),
+            ACBlockRegistry.WASTE_DRUM.get().asItem()
+        );
+
+        // Register armor properties for armor items with custom models
+        event.registerItem(armorProperties,
+            ACItemRegistry.DIVING_HELMET.get(),
+            ACItemRegistry.DIVING_CHESTPLATE.get(),
+            ACItemRegistry.DIVING_LEGGINGS.get(),
+            ACItemRegistry.DIVING_BOOTS.get(),
+            ACItemRegistry.HAZMAT_MASK.get(),
+            ACItemRegistry.HAZMAT_CHESTPLATE.get(),
+            ACItemRegistry.HAZMAT_LEGGINGS.get(),
+            ACItemRegistry.HAZMAT_BOOTS.get(),
+            ACItemRegistry.HOOD_OF_DARKNESS.get(),
+            ACItemRegistry.CLOAK_OF_DARKNESS.get(),
+            ACItemRegistry.PRIMORDIAL_HELMET.get(),
+            ACItemRegistry.PRIMORDIAL_TUNIC.get(),
+            ACItemRegistry.PRIMORDIAL_PANTS.get(),
+            ACItemRegistry.GINGERBREAD_HELMET.get(),
+            ACItemRegistry.GINGERBREAD_CHESTPLATE.get(),
+            ACItemRegistry.GINGERBREAD_LEGGINGS.get(),
+            ACItemRegistry.GINGERBREAD_BOOTS.get(),
+            ACItemRegistry.RAINBOUNCE_BOOTS.get()
+        );
+
+        // Register fluid type extensions
+        event.registerFluidType(((AcidFluidType)ACFluidRegistry.ACID_FLUID_TYPE.get()).getClientExtensions(), ACFluidRegistry.ACID_FLUID_TYPE.get());
+        event.registerFluidType(((PurpleSodaFluidType)ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()).getClientExtensions(), ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get());
+    }
+
     public float getPartialTicks() {
-        return Minecraft.getInstance().getPartialTick();
+        return Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
     }
 
     public void setSpelunkeryTutorialComplete(boolean completedTutorial) {
@@ -885,7 +950,8 @@ public class ClientProxy extends CommonProxy {
     }
 
     private boolean isSoundPlaying(AbstractTickableSoundInstance sound) {
-        return Minecraft.getInstance().getSoundManager().soundEngine.queuedTickableSounds.contains(sound) || Minecraft.getInstance().getSoundManager().soundEngine.tickingSounds.contains(sound);
+        // In 1.21, soundEngine is private - use the public isActive method instead
+        return Minecraft.getInstance().getSoundManager().isActive(sound);
     }
 
     public void playWorldEvent(int messageId, Level level, BlockPos pos) {
@@ -980,14 +1046,15 @@ public class ClientProxy extends CommonProxy {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, nukeFlashAmount * screenEffectIntensity);
             RenderSystem.setShaderTexture(0, ClientProxy.BOMB_FLASH);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferbuilder = tesselator.getBuilder();
-            bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder.addVertex(0.0D, screenHeight, -90.0D).setUv(0.0F, 1.0F);
-            bufferbuilder.addVertex(screenWidth, screenHeight, -90.0D).setUv(1.0F, 1.0F);
-            bufferbuilder.addVertex(screenWidth, 0.0D, -90.0D).setUv(1.0F, 0.0F);
-            bufferbuilder.addVertex(0.0D, 0.0D, -90.0D).setUv(0.0F, 0.0F);
-            tesselator.end();
+            BufferBuilder bufferbuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            bufferbuilder.addVertex(0.0F, screenHeight, -90.0F).setUv(0.0F, 1.0F);
+            bufferbuilder.addVertex(screenWidth, screenHeight, -90.0F).setUv(1.0F, 1.0F);
+            bufferbuilder.addVertex(screenWidth, 0.0F, -90.0F).setUv(1.0F, 0.0F);
+            bufferbuilder.addVertex(0.0F, 0.0F, -90.0F).setUv(0.0F, 0.0F);
+            MeshData meshData = bufferbuilder.build();
+            if (meshData != null) {
+                BufferUploader.drawWithShader(meshData);
+            }
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -1002,14 +1069,15 @@ public class ClientProxy extends CommonProxy {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, watcherPossessionStrength * screenEffectIntensity);
             RenderSystem.setShaderTexture(0, ClientProxy.WATCHER_EFFECT);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferbuilder = tesselator.getBuilder();
-            bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder.addVertex(0.0D, screenHeight, -90.0D).setUv(0.0F, 1.0F);
-            bufferbuilder.addVertex(screenWidth, screenHeight, -90.0D).setUv(1.0F, 1.0F);
-            bufferbuilder.addVertex(screenWidth, 0.0D, -90.0D).setUv(1.0F, 0.0F);
-            bufferbuilder.addVertex(0.0D, 0.0D, -90.0D).setUv(0.0F, 0.0F);
-            tesselator.end();
+            BufferBuilder bufferbuilder2 = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            bufferbuilder2.addVertex(0.0F, screenHeight, -90.0F).setUv(0.0F, 1.0F);
+            bufferbuilder2.addVertex(screenWidth, screenHeight, -90.0F).setUv(1.0F, 1.0F);
+            bufferbuilder2.addVertex(screenWidth, 0.0F, -90.0F).setUv(1.0F, 0.0F);
+            bufferbuilder2.addVertex(0.0F, 0.0F, -90.0F).setUv(0.0F, 0.0F);
+            MeshData meshData2 = bufferbuilder2.build();
+            if (meshData2 != null) {
+                BufferUploader.drawWithShader(meshData2);
+            }
             RenderSystem.depthMask(true);
             RenderSystem.enableDepthTest();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

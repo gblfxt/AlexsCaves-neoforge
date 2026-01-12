@@ -25,8 +25,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class PurpleSodaBlock extends LiquidBlock {
 
+    @SuppressWarnings("deprecation")
     public PurpleSodaBlock(DeferredHolder<Fluid, FlowingFluid> flowingFluid, BlockBehaviour.Properties properties) {
-        super(flowingFluid, properties);
+        super(flowingFluid.get(), properties);
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {
@@ -43,11 +44,13 @@ public class PurpleSodaBlock extends LiquidBlock {
     @Override
     public void entityInside(BlockState blockState, Level level, BlockPos pos, Entity entity) {
         entity.fallDistance = 0.0F;
-        if (entity instanceof LivingEntity && entity.moveDist > entity.nextStep && !(entity instanceof SweetishFishEntity)) {
-            entity.nextStep = entity.moveDist + 1F;
+        // Note: nextStep is private in 1.21, using random chance for sound instead
+        if (entity instanceof LivingEntity && level.random.nextInt(20) == 0 && !(entity instanceof SweetishFishEntity)) {
             Vec3 vec3 = entity.getDeltaMovement();
             float f1 = Math.min(1.0F, (float) vec3.length());
-            entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+            if (f1 > 0.1F) {
+                entity.playSound(ACSoundRegistry.PURPLE_SODA_SWIM.get(), f1, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
+            }
         }
     }
 

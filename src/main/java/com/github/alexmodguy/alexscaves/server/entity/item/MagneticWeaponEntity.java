@@ -5,7 +5,6 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.TeletorEntity;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
-import com.google.common.collect.Multimap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -21,15 +20,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
@@ -144,8 +140,8 @@ public class MagneticWeaponEntity extends Entity {
                 float maxDist = 30F;
                 if(getController() instanceof LivingEntity living && living.getUseItem().is(ACItemRegistry.GALENA_GAUNTLET.get())){
                     ItemStack useItem = living.getUseItem();
-                    haste = useItem.getEnchantmentLevel(ACEnchantmentRegistry.FERROUS_HASTE.get()) > 0;
-                    int fieldExtension = useItem.getEnchantmentLevel(ACEnchantmentRegistry.FIELD_EXTENSION.get());
+                    haste = ACEnchantmentRegistry.getEnchantmentLevel(useItem, ACEnchantmentRegistry.FERROUS_HASTE, level().registryAccess()) > 0;
+                    int fieldExtension = ACEnchantmentRegistry.getEnchantmentLevel(useItem, ACEnchantmentRegistry.FIELD_EXTENSION, level().registryAccess());
                     maxDist += fieldExtension * 5F;
                 }
                 BlockPos miningBlock = null;
@@ -201,9 +197,8 @@ public class MagneticWeaponEntity extends Entity {
                             damageItem(1);
                             ItemStack itemStack = getItemStack();
                             itemStack.mineBlock(this.level(), miningState, miningBlock, player);
-                            int fortuneLevel = itemStack.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE);
-                            int silkTouchLevel = itemStack.getEnchantmentLevel(Enchantments.SILK_TOUCH);
-                            int exp = miningState.getExpDrop(level(), level().random, miningBlock, fortuneLevel, silkTouchLevel);
+                            // In 1.21, getExpDrop signature: (LevelAccessor, BlockPos, BlockEntity, Entity, ItemStack)
+                            int exp = level() instanceof ServerLevel serverLevel ? miningState.getExpDrop(serverLevel, miningBlock, level().getBlockEntity(miningBlock), player, itemStack) : 0;
                             net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(player, itemStack, InteractionHand.MAIN_HAND);
                             boolean flag;
                             if (miningState.getBlock() instanceof ShulkerBoxBlock) {
@@ -268,9 +263,7 @@ public class MagneticWeaponEntity extends Entity {
         if (getController() instanceof LivingEntity living && !(living instanceof Player player && player.isCreative())) {
             ItemStack stack = getItemStack();
             if(stack.isDamageableItem()){
-                stack.hurtAndBreak(damageAmount, living, (player1) -> {
-                    player1.broadcastBreakEvent(player1.getUsedItemHand());
-                });
+                stack.hurtAndBreak(damageAmount, living, EquipmentSlot.MAINHAND);
                 if(stack.getDamageValue() >= stack.getMaxDamage()){
                     this.remove(RemovalReason.DISCARDED);
                 }
@@ -282,7 +275,7 @@ public class MagneticWeaponEntity extends Entity {
         ItemStack stack = getItemStack();
         float f = stack.getDestroySpeed(state);
         if (f > 1.0F) {
-            int i = EnchantmentHelper.getBlockEfficiency(player);
+            int i = ACEnchantmentRegistry.getBlockEfficiency(player);
             if (i > 0 && !stack.isEmpty()) {
                 f += (float) (i * i + 1);
             }
@@ -312,7 +305,7 @@ public class MagneticWeaponEntity extends Entity {
             f *= f1;
         }
 
-        if (this.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(player)) {
+        if (this.isEyeInFluid(FluidTags.WATER) && !ACEnchantmentRegistry.hasAquaAffinity(player)) {
             f /= 5.0F;
         }
 
@@ -329,15 +322,15 @@ public class MagneticWeaponEntity extends Entity {
         float f = (float)holder.getAttributeValue(Attributes.ATTACK_DAMAGE) + (float) getDamageForItem(itemStack);
         float f1 = (float)holder.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
         if (target instanceof LivingEntity) {
-            f += EnchantmentHelper.getDamageBonus(itemStack, ((LivingEntity)target).getMobType());
-            f1 += (float)EnchantmentHelper.getEnchantmentLevel(Enchantments.KNOCKBACK, holder);
+            // In 1.21, getDamageBonus with MobType is removed - enchantment damage is applied via components
+            f1 += (float) ACEnchantmentRegistry.getEnchantmentLevelFromEntity(holder, Enchantments.KNOCKBACK);
         }
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, itemStack);
+        int i = ACEnchantmentRegistry.getEnchantmentLevel(itemStack, Enchantments.FIRE_ASPECT, level().registryAccess());
         if (i > 0) {
-            target.setSecondsOnFire(i * 4);
+            target.igniteForSeconds(i * 4);
         }
         if(target.hurt(damageSources().mobAttack(holder), f)){
-            holder.doEnchantDamageEffects(holder, target);
+            // doEnchantDamageEffects removed in 1.21 - post-attack effects handled via enchantment components
             damageItem(1);
             if (f1 > 0.0F && target instanceof LivingEntity) {
                 ((LivingEntity)target).knockback((double)(f1 * 0.5F), (double)Mth.sin(this.getYRot() * ((float)Math.PI / 180F)), (double)(-Mth.cos(this.getYRot() * ((float)Math.PI / 180F))));
@@ -345,13 +338,13 @@ public class MagneticWeaponEntity extends Entity {
             }
         }
         if(this.isOnFire()){
-            target.setSecondsOnFire(5);
+            target.igniteForSeconds(5);
         }
         if (holder instanceof Player player && target instanceof LivingEntity living) {
             itemStack.hurtEnemy(living, player);
             living.setLastHurtByPlayer(player);
             if(living.getHealth() <= 0.0F && player.distanceTo(target) >= 19.5F){
-                ACAdvancementTriggerRegistry.KILL_MOB_WITH_GALENA_GAUNTLET.triggerForEntity(player);
+                ACAdvancementTriggerRegistry.KILL_MOB_WITH_GALENA_GAUNTLET.get().triggerForEntity(player);
             }
         }
     }
@@ -380,7 +373,7 @@ public class MagneticWeaponEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         if (tag.contains("WeaponStack")) {
-            this.setItemStack(ItemStack.of(tag.getCompound("WeaponStack")));
+            this.setItemStack(ItemStack.parseOptional(level().registryAccess(), tag.getCompound("WeaponStack")));
         }
         if (tag.hasUUID("ControllerUUID")) {
             this.setControllerUUID(tag.getUUID("ControllerUUID"));
@@ -388,23 +381,21 @@ public class MagneticWeaponEntity extends Entity {
     }
 
     public double getDamageForItem(ItemStack itemStack) {
-        Multimap<Attribute, AttributeModifier> map = itemStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
-        if (!map.isEmpty()) {
-            double d = 0;
-            for (AttributeModifier mod : map.get(Attributes.ATTACK_DAMAGE)) {
-                d += mod.getAmount();
+        // In 1.21, getAttributeModifiers() returns ItemAttributeModifiers
+        var modifiers = itemStack.getAttributeModifiers();
+        double d = 0;
+        for (var entry : modifiers.modifiers()) {
+            if (entry.attribute().is(Attributes.ATTACK_DAMAGE)) {
+                d += entry.modifier().amount();
             }
-            return d;
         }
-        return 0;
+        return d;
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         if (!this.getItemStack().isEmpty()) {
-            CompoundTag stackTag = new CompoundTag();
-            this.getItemStack().save(stackTag);
-            tag.put("WeaponStack", stackTag);
+            tag.put("WeaponStack", this.getItemStack().save(level().registryAccess()));
         }
         if (this.getControllerUUID() != null) {
             tag.putUUID("ControllerUUID", this.getControllerUUID());

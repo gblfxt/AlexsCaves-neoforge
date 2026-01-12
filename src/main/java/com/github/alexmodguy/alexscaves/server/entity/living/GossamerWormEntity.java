@@ -91,7 +91,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return 0.5F * dimensions.height;
+        return 0.5F * dimensions.height();
     }
 
 
@@ -282,12 +282,15 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
     @Override
     public void saveToBucketTag(@Nonnull ItemStack bucket) {
         if (this.hasCustomName()) {
-            bucket.setHoverName(this.getCustomName());
+            bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
         }
         CompoundTag platTag = new CompoundTag();
         this.addAdditionalSaveData(platTag);
-        CompoundTag compound = bucket.getOrCreateTag();
+        // In 1.21, use CustomData component instead of getOrCreateTag
+        net.minecraft.world.item.component.CustomData customData = bucket.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY);
+        CompoundTag compound = customData.copyTag();
         compound.put("FishBucketTag", platTag);
+        bucket.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(compound));
     }
 
 

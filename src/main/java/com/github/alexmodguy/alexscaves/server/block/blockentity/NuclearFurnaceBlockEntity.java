@@ -80,10 +80,21 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
 
 
     protected NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
-    private final RecipeManager.CachedCheck<Container, ? extends AbstractCookingRecipe> quickCheck = RecipeManager.createCheck(getRecipeType());
+    // In 1.21, RecipeManager.CachedCheck uses SingleRecipeInput instead of Container
+    private final RecipeManager.CachedCheck<net.minecraft.world.item.crafting.SingleRecipeInput, ? extends AbstractCookingRecipe> quickCheck = RecipeManager.createCheck(getRecipeType());
+
+    @Override
+    protected void setItems(NonNullList<ItemStack> itemsIn) {
+        this.items = itemsIn;
+    }
+
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        return this.items;
+    }
     private final Object2IntOpenHashMap<ResourceLocation> recipesUsed = new Object2IntOpenHashMap<>();
 
-    private AbstractCookingRecipe currentRecipe;
+    private net.minecraft.world.item.crafting.RecipeHolder<? extends AbstractCookingRecipe> currentRecipeHolder;
 
     protected final ContainerData dataAccess = new ContainerData() {
         public int get(int type) {
@@ -155,11 +166,11 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             ItemStack rodStack = entity.items.get(1);
             ItemStack barrelStack = entity.items.get(2);
             if (!cookStack.isEmpty()) {
-                if (entity.currentRecipe == null || !entity.currentRecipe.getIngredients().get(0).test(cookStack)) {
-                    entity.currentRecipe = entity.getRecipeFor(cookStack).orElse(null);
+                if (entity.currentRecipeHolder == null || !entity.currentRecipeHolder.value().getIngredients().get(0).test(cookStack)) {
+                    entity.currentRecipeHolder = entity.getRecipeFor(cookStack).orElse(null);
                 } else {
-                    ItemStack cookResult = entity.currentRecipe.getResultItem(level.registryAccess());
-                    entity.maxCookTime = Math.max((int) Math.ceil(entity.currentRecipe.getCookingTime() * getSpeedReduction()), 5);
+                    ItemStack cookResult = entity.currentRecipeHolder.value().getResultItem(level.registryAccess());
+                    entity.maxCookTime = Math.max((int) Math.ceil(entity.currentRecipeHolder.value().getCookingTime() * getSpeedReduction()), 5);
                     if (entity.canFitInResultSlot(cookResult, 3)) {
                         if (entity.fissionTime <= 0) {
                             if (!rodStack.isEmpty() && rodStack.is(ACTagRegistry.NUCLEAR_FURNACE_RODS)) {
@@ -172,7 +183,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
                             flag = true;
                             entity.cookTime++;
                         } else {
-                            entity.setRecipeUsed(entity.currentRecipe);
+                            entity.setRecipeUsed(entity.currentRecipeHolder);
                             entity.resetCookTime();
                             cookStack.shrink(1);
                             if (ItemStack.isSameItem(entity.items.get(3), cookResult)) {
@@ -187,7 +198,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
                     }
                 }
             } else {
-                entity.currentRecipe = null;
+                entity.currentRecipeHolder = null;
                 entity.resetCookTime();
             }
             if (entity.fissionTime > 0) {
@@ -205,7 +216,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
                     float prevCriticality = entity.getCriticality();
                     entity.currentWaste -= getWastePerBarrel();
                     if(prevCriticality == 3 && entity.getCriticality() <= 2 && entity.lastInteractedWithPlayer != null){
-                        ACAdvancementTriggerRegistry.STOP_NUCLEAR_FURNACE_MELTDOWN.triggerForEntity(entity.lastInteractedWithPlayer);
+                        ACAdvancementTriggerRegistry.STOP_NUCLEAR_FURNACE_MELTDOWN.get().triggerForEntity(entity.lastInteractedWithPlayer);
                     }
                     if (ItemStack.isSameItem(entity.items.get(4), wasteDrum)) {
                         entity.items.get(4).grow(1);
@@ -262,7 +273,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
         } else {
             AreaEffectCloud areaeffectcloud = new AreaEffectCloud(level, vec3.x, vec3.y - 1F, vec3.z);
             areaeffectcloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
-            areaeffectcloud.setFixedColor(0X77D60E);
+            // Note: setColor/setFixedColor removed in 1.21 - color is determined by potion effects
             areaeffectcloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 9600, this.getCriticality()));
             areaeffectcloud.setRadius(8.0F);
             areaeffectcloud.setDuration(12000);
@@ -350,17 +361,18 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     @OnlyIn(Dist.CLIENT)
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        return new AABB(pos.offset(-1, -1, -1), pos.offset(2, 2, 2));
+        return new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(pos.offset(-1, -1, -1)), net.minecraft.world.phys.Vec3.atLowerCornerOf(pos.offset(2, 2, 2)));
     }
 
-    public void load(CompoundTag compoundTag) {
-        super.load(compoundTag);
+    @Override
+    protected void loadAdditional(CompoundTag compoundTag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(compoundTag, registries);
         this.items.clear();
-        ContainerHelper.loadAllItems(compoundTag, this.items);
-        loadAdditional(compoundTag);
+        ContainerHelper.loadAllItems(compoundTag, this.items, registries);
+        loadAdditionalData(compoundTag);
     }
 
-    private void loadAdditional(CompoundTag compoundTag) {
+    private void loadAdditionalData(CompoundTag compoundTag) {
         currentWaste = compoundTag.getInt("Waste");
         cookTime = compoundTag.getInt("CookTime");
         maxCookTime = compoundTag.getInt("MaxCookTime");
@@ -372,9 +384,10 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
         }
     }
 
-    protected void saveAdditional(CompoundTag compoundTag) {
-        super.saveAdditional(compoundTag);
-        ContainerHelper.saveAllItems(compoundTag, this.items, true);
+    @Override
+    protected void saveAdditional(CompoundTag compoundTag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(compoundTag, registries);
+        ContainerHelper.saveAllItems(compoundTag, this.items, true, registries);
         compoundTag.putInt("Waste", currentWaste);
         compoundTag.putInt("CookTime", cookTime);
         compoundTag.putInt("MaxCookTime", maxCookTime);
@@ -384,21 +397,22 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
         this.recipesUsed.forEach((resLoc, count) -> {
             compoundtag.putInt(resLoc.toString(), count);
         });
-        compoundtag.put("RecipesUsed", compoundtag);
+        compoundTag.put("RecipesUsed", compoundtag);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    @Override
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return this.saveWithoutMetadata(registries);
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) {
         if (packet != null && packet.getTag() != null) {
-            this.loadAdditional(packet.getTag());
+            this.loadAdditionalData(packet.getTag());
         }
     }
 
@@ -430,7 +444,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
 
     public void setItem(int slot, ItemStack itemStack) {
         ItemStack itemstack = this.items.get(slot);
-        boolean flag = !itemStack.isEmpty() && ItemStack.isSameItemSameTags(itemstack, itemStack);
+        boolean flag = !itemStack.isEmpty() && ItemStack.isSameItemSameComponents(itemstack, itemStack);
         this.items.set(slot, itemStack);
         if (itemStack.getCount() > this.getMaxStackSize()) {
             itemStack.setCount(this.getMaxStackSize());
@@ -449,8 +463,10 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
         return (slot != 0 || getRecipeFor(stack).isPresent()) && slot != 3 && slot != 4;
     }
 
-    private Optional<? extends AbstractCookingRecipe> getRecipeFor(ItemStack itemStack) {
-        return this.quickCheck.getRecipeFor(new SimpleContainer(itemStack), this.level);
+    @SuppressWarnings("unchecked")
+    private Optional<net.minecraft.world.item.crafting.RecipeHolder<? extends AbstractCookingRecipe>> getRecipeFor(ItemStack itemStack) {
+        // In 1.21, use SingleRecipeInput instead of SimpleContainer
+        return (Optional) this.quickCheck.getRecipeFor(new net.minecraft.world.item.crafting.SingleRecipeInput(itemStack), this.level);
     }
 
     public void clearContent() {
@@ -493,34 +509,34 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     // TODO: Capability exposed via RegisterCapabilitiesEvent in NeoForge 1.21
 
 
-    public void setRecipeUsed(@javax.annotation.Nullable Recipe<?> recipe) {
-        if (recipe != null) {
-            ResourceLocation resourcelocation = recipe.getId();
+    // In 1.21, setRecipeUsed takes RecipeHolder
+    public void setRecipeUsed(@javax.annotation.Nullable net.minecraft.world.item.crafting.RecipeHolder<?> recipeHolder) {
+        if (recipeHolder != null) {
+            ResourceLocation resourcelocation = recipeHolder.id();
             this.recipesUsed.addTo(resourcelocation, 1);
         }
-
     }
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer serverPlayer) {
-        List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(serverPlayer.serverLevel(), serverPlayer.position());
+        List<net.minecraft.world.item.crafting.RecipeHolder<?>> list = this.getRecipesToAwardAndPopExperience(serverPlayer.serverLevel(), serverPlayer.position());
         serverPlayer.awardRecipes(list);
 
-        for(Recipe<?> recipe : list) {
-            if (recipe != null) {
-                serverPlayer.triggerRecipeCrafted(recipe, this.items);
+        for(net.minecraft.world.item.crafting.RecipeHolder<?> recipeHolder : list) {
+            if (recipeHolder != null) {
+                serverPlayer.triggerRecipeCrafted(recipeHolder, this.items);
             }
         }
 
         this.recipesUsed.clear();
     }
 
-    public List<Recipe<?>> getRecipesToAwardAndPopExperience(ServerLevel serverLevel, Vec3 vec3) {
-        List<Recipe<?>> list = Lists.newArrayList();
+    public List<net.minecraft.world.item.crafting.RecipeHolder<?>> getRecipesToAwardAndPopExperience(ServerLevel serverLevel, Vec3 vec3) {
+        List<net.minecraft.world.item.crafting.RecipeHolder<?>> list = Lists.newArrayList();
 
         for(Object2IntMap.Entry<ResourceLocation> entry : this.recipesUsed.object2IntEntrySet()) {
-            serverLevel.getRecipeManager().byKey(entry.getKey()).ifPresent((p_155023_) -> {
-                list.add(p_155023_);
-                createExperience(serverLevel, vec3, entry.getIntValue(), ((AbstractCookingRecipe)p_155023_).getExperience());
+            serverLevel.getRecipeManager().byKey(entry.getKey()).ifPresent((recipeHolder) -> {
+                list.add(recipeHolder);
+                createExperience(serverLevel, vec3, entry.getIntValue(), ((AbstractCookingRecipe)recipeHolder.value()).getExperience());
             });
         }
 

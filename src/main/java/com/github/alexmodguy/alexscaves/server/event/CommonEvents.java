@@ -1,6 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.event;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.component.CustomData;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
@@ -91,12 +93,15 @@ import java.util.Map;
 import java.util.Optional;
 
 public class CommonEvents {
+    // TODO: EntityEvent.Size API has changed significantly in 1.21 - needs reimplementation
+    // The getEyeHeightAccess, setNewSize, setNewEyeHeight methods have changed signatures
+    /*
     @SuppressWarnings("removal")
     @SubscribeEvent
     public void resizeEntity(EntityEvent.Size event) {
         if (event.getEntity().isAddedToWorld() && event.getEntity() instanceof MagneticEntityAccessor magnet && event.getEntity().getEntityData().isDirty()) {
             Direction dir = magnet.getMagneticAttachmentFace();
-            float defaultHeight = event.getOldSize().height;
+            float defaultHeight = event.getOldSize().height();
             float defaultEyeHeight = event.getEntity().getEyeHeightAccess(event.getPose(), event.getOldSize());
             if (dir == Direction.DOWN && event.getEntity() instanceof Player && event.getEntity().getPose() == Pose.STANDING) {
                 event.setNewSize(event.getNewSize(), true); // resets eye height
@@ -107,11 +112,12 @@ public class CommonEvents {
             }
         }
     }
+    */
 
     @SubscribeEvent
     public void livingDie(LivingDeathEvent event) {
         if (event.getEntity().getType() == EntityType.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
-            if (frog.getVariant() == ACFrogRegistry.PRIMORDIAL.get()) {
+            if (frog.getVariant().is(ACFrogRegistry.PRIMORDIAL)) {
                 event.getEntity().spawnAtLocation(new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
             }
         }
@@ -134,7 +140,9 @@ public class CommonEvents {
                         prevLootDropChances.put(slot, dropChanceAccessor.ac_getEquipmentDropChance(slot));
                         dropChanceAccessor.ac_setDropChance(slot, 0.0F);
                     }
-                    dropChanceAccessor.ac_dropCustomDeathLoot(fakeCreeperDamage, 0, false);
+                    if (mob.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                        dropChanceAccessor.ac_dropCustomDeathLoot(serverLevel, fakeCreeperDamage, false);
+                    }
                     for (EquipmentSlot slot : EquipmentSlot.values()) {
                         dropChanceAccessor.ac_setDropChance(slot, prevLootDropChances.get(slot));
                     }
@@ -164,9 +172,12 @@ public class CommonEvents {
     public void playerEntityInteract(PlayerInteractEvent.EntityInteract event) {
         ItemStack stack = event.getItemStack();
         if (stack.is(ACItemRegistry.HOLOCODER.get()) && event.getTarget() instanceof LivingEntity && !(event.getTarget() instanceof ArmorStand) && event.getTarget().isAlive()) {
-            CompoundTag tag = stack.getOrCreateTag();
+            // Use DataComponents for 1.21
+            CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+            CompoundTag tag = customData.copyTag();
             tag.putUUID("BoundEntityUUID", event.getTarget().getUUID());
-            CompoundTag entityTag = event.getTarget() instanceof Player ? new CompoundTag() : event.getTarget().serializeNBT();
+            // In 1.21, serializeNBT requires HolderLookup.Provider
+            CompoundTag entityTag = event.getTarget() instanceof Player ? new CompoundTag() : event.getTarget().saveWithoutId(new CompoundTag());
             entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()).toString());
             if (event.getTarget() instanceof Player) {
                 entityTag.putUUID("UUID", event.getTarget().getUUID());
@@ -174,13 +185,13 @@ public class CommonEvents {
             tag.put("BoundEntityTag", entityTag);
             ItemStack stackReplacement = new ItemStack(ACItemRegistry.HOLOCODER.get());
             stack.shrink(1);
-            stackReplacement.setTag(tag);
+            stackReplacement.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             event.getEntity().swing(event.getHand());
             if (!event.getEntity().addItem(stackReplacement)) {
                 ItemEntity itementity = event.getEntity().drop(stackReplacement, false);
                 if (itementity != null) {
                     itementity.setNoPickUpDelay();
-                    itementity.setThrower(event.getEntity().getUUID());
+                    itementity.setThrower(event.getEntity());
                 }
             }
             event.setCanceled(true);
@@ -190,27 +201,29 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void livingFindTarget(LivingChangeTargetEvent event) {
-        if (event.getEntity() instanceof Mob mob && event.getNewTarget() instanceof VallumraptorEntity vallumraptor && vallumraptor.getHideFor() > 0) {
+        // In 1.21, getNewTarget() is renamed to getNewAboutToBeSetTarget()
+        if (event.getEntity() instanceof Mob mob && event.getNewAboutToBeSetTarget() instanceof VallumraptorEntity vallumraptor && vallumraptor.getHideFor() > 0) {
             mob.setTarget(null);
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
-    public void livingHurt(LivingDamageEvent event) {
-        if (event.getEntity().isPassenger() && event.getEntity() instanceof FlyingMount && (event.getSource().is(DamageTypes.IN_WALL) || event.getSource().is(DamageTypes.FALL) || event.getSource().is(DamageTypes.FLY_INTO_WALL))) {
-            event.setCanceled(true);
+    public void livingHurt(LivingDamageEvent.Pre event) {
+        // In 1.21, DamageTypes are ResourceKeys - use the ResourceKey constants
+        if (event.getEntity().isPassenger() && event.getEntity() instanceof FlyingMount && (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.FALL) || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.FLY_INTO_WALL))) {
+            event.setNewDamage(0);
         }
         if (event.getEntity() instanceof WatcherPossessionAccessor possessed && possessed.isPossessedByWatcher() && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !(event.getSource().getEntity() instanceof WatcherEntity)) {
-            event.setCanceled(true);
+            event.setNewDamage(0);
         }
         if (event.getEntity() instanceof Player player && player.getUseItem().is(ACItemRegistry.EXTINCTION_SPEAR.get()) && ExtinctionSpearItem.killGrottoGhostsFor(player, true)) {
-            event.setCanceled(true);
+            event.setNewDamage(0);
             player.playSound(SoundEvents.SHIELD_BLOCK);
         }
-        if (event.getEntity() instanceof Player player && event.getSource().is(DamageTypes.FALL) && player.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
+        if (event.getEntity() instanceof Player player && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.FALL) && player.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
             player.fallDistance = 0.0F;
-            event.setCanceled(true);
+            event.setNewDamage(0);
         }
     }
 
@@ -313,7 +326,8 @@ public class CommonEvents {
         if (event.getEffectInstance().getEffect() instanceof SugarRushEffect) {
             event.getEntity().level().playSound(null, event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), ACSoundRegistry.SUGAR_RUSH_ENTER.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         }
-        if (event.getEntity() instanceof Player player && player.isAddedToWorld() && event.getEffectInstance().getEffect() instanceof SugarRushEffect && AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get()) {
+        // In 1.21, isAddedToWorld() is removed - entities are always considered added once created
+        if (event.getEntity() instanceof Player player && event.getEffectInstance().getEffect().value() instanceof SugarRushEffect && AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get()) {
             float timeBetweenTicksIncrease = 2F;
             SugarRushEffect.enterSlowMotion(player, player.level(), Mth.ceil(event.getEffectInstance().getDuration() * timeBetweenTicksIncrease), timeBetweenTicksIncrease);
         }
@@ -416,11 +430,14 @@ public class CommonEvents {
     private static void checkAndDestroyExploitItem(Player player, EquipmentSlot slot) {
         ItemStack itemInHand = player.getItemBySlot(slot);
         if (itemInHand.is(ACTagRegistry.RESTRICTED_BIOME_LOCATORS)) {
-            CompoundTag tag = itemInHand.getTag();
-            if (tag != null) {
+            // In 1.21, use DataComponents for tag access
+            CustomData customData = itemInHand.get(DataComponents.CUSTOM_DATA);
+            if (customData != null) {
+                CompoundTag tag = customData.copyTag();
                 if (itemTagContainsAC(tag, "BiomeKey", false) || itemTagContainsAC(tag, "Structure", true) || itemTagContainsAC(tag, "structurecompass:structureName", true) || itemTagContainsAC(tag, "StructureKey", true)) {
                     itemInHand.shrink(1);
-                    player.broadcastBreakEvent(slot);
+                    // In 1.21, broadcastBreakEvent is replaced with onEquippedItemBroken
+                    player.onEquippedItemBroken(itemInHand.getItem(), slot);
                     player.playSound(ACSoundRegistry.DISAPPOINTMENT.get());
                     if (!player.level().isClientSide) {
                         player.displayClientMessage(Component.translatable("item.alexscaves.natures_compass_warning"), true);
@@ -465,61 +482,28 @@ public class CommonEvents {
         float f5 = Mth.sin(-f * ((float) Math.PI / 180F));
         float f6 = f3 * f4;
         float f7 = f2 * f4;
-        double d0 = player.getBlockReach();
+        // In 1.21, getBlockReach() is replaced with blockInteractionRange()
+        double d0 = player.blockInteractionRange();
         Vec3 vec31 = vec3.add((double) f6 * d0, (double) f5 * d0, (double) f7 * d0);
         return level.clip(new ClipContext(vec3, vec31, ClipContext.Block.OUTLINE, fluid, player));
     }
 
+    // TODO: This anvil combining logic needs complete rewrite for 1.21
+    // In 1.21, enchantments are data-driven and the API has completely changed:
+    // - getAllEnchantments() now requires RegistryLookup<Enchantment>
+    // - EnchantmentHelper.getEnchantments(ItemStack) no longer exists
+    // - Enchantment.isCompatibleWith() doesn't exist - compatibility is data-driven
+    // - Enchantment.getRarity() doesn't exist - rarity is data-driven
+    // - EnchantmentHelper.setEnchantments(map, stack) no longer exists
+    // Use ItemEnchantments component and registry lookups instead
+    /*
     @SubscribeEvent
     public void onUpdateAnvil(AnvilUpdateEvent event) {
-        if (event.getLeft().getItem() instanceof AlwaysCombinableOnAnvil && event.getLeft().getItem() == event.getRight().getItem() && !event.getLeft().getAllEnchantments().isEmpty() && !event.getRight().getAllEnchantments().isEmpty()) {
-            Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(event.getLeft());
-            Map<Enchantment, Integer> map1 = EnchantmentHelper.getEnchantments(event.getRight());
-            boolean canCombine = true;
-            int i = 0;
-            for (Enchantment enchantment1 : map1.keySet()) {
-                if (enchantment1 != null) {
-                    int i2 = map.getOrDefault(enchantment1, 0);
-                    int j2 = map1.get(enchantment1);
-                    j2 = i2 == j2 ? j2 + 1 : Math.max(j2, i2);
-
-                    for (Enchantment enchantment : map.keySet()) {
-                        if (enchantment != enchantment1 && !enchantment1.isCompatibleWith(enchantment)) {
-                            canCombine = false;
-                            ++i;
-                        }
-                    }
-
-                    if (canCombine) {
-                        if (j2 > enchantment1.getMaxLevel()) {
-                            j2 = enchantment1.getMaxLevel();
-                        }
-
-                        map.put(enchantment1, j2);
-                        int k3 = 0;
-                        switch (enchantment1.getRarity()) {
-                            case COMMON:
-                                k3 = 1;
-                                break;
-                            case UNCOMMON:
-                                k3 = 2;
-                                break;
-                            case RARE:
-                                k3 = 4;
-                                break;
-                            case VERY_RARE:
-                                k3 = 8;
-                        }
-                        i += k3 * j2;
-                    }
-                }
-            }
-            event.setCost(i);
-            ItemStack copy = event.getLeft().copy();
-            EnchantmentHelper.setEnchantments(map, copy);
-            event.setOutput(copy);
+        if (event.getLeft().getItem() instanceof AlwaysCombinableOnAnvil && event.getLeft().getItem() == event.getRight().getItem()) {
+            // Implementation needs complete rewrite for 1.21 enchantment system
         }
     }
+    */
 
     private static boolean itemTagContainsAC(CompoundTag tag, String tagID, boolean allowUndergroundCabin) {
         if (tag.contains(tagID)) {

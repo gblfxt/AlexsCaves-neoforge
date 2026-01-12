@@ -51,21 +51,20 @@ public class RaygunRenderHelper {
         PoseStack.Pose matrixstack$entry = poseStack.last();
         poseStack.pushPose();
         Matrix4f matrix4f = matrixstack$entry.pose();
-        Matrix3f matrix3f = matrixstack$entry.normal();
 
-        vertex(ivertexbuilder, matrix4f, matrix3f, startMiddle, 0.0F, 0, j, k, l, 0.5F, v);
-        vertex(ivertexbuilder, matrix4f, matrix3f, -endWidth, length, 0, j, k, l, 0.0F, v1);
-        vertex(ivertexbuilder, matrix4f, matrix3f, endWidth, length, 0, j, k, l, 1.0F, v1);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, startMiddle, 0.0F, 0, j, k, l, 0.5F, v);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, -endWidth, length, 0, j, k, l, 0.0F, v1);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, endWidth, length, 0, j, k, l, 1.0F, v1);
 
-        vertex(ivertexbuilder, matrix4f, matrix3f, 0, 0.0F, startMiddle, j, k, l, 0.5F, v);
-        vertex(ivertexbuilder, matrix4f, matrix3f, 0, length, endWidth, j, k, l, 1F, v1);
-        vertex(ivertexbuilder, matrix4f, matrix3f, 0, length, -endWidth, j, k, l, 0F, v1);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, 0, 0.0F, startMiddle, j, k, l, 0.5F, v);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, 0, length, endWidth, j, k, l, 1F, v1);
+        vertex(ivertexbuilder, matrix4f, matrixstack$entry, 0, length, -endWidth, j, k, l, 0F, v1);
         poseStack.popPose();
         poseStack.popPose();
     }
 
-    private static void vertex(VertexConsumer p_229108_0_, Matrix4f p_229108_1_, Matrix3f p_229108_2_, float x, float y, float z, int p_229108_6_, int p_229108_7_, int p_229108_8_, float u, float v) {
-        p_229108_0_.addVertex(p_229108_1_, x, y, z).setColor(p_229108_6_, p_229108_7_, p_229108_8_, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(p_229108_2_, 0.0F, 1.0F, 0.0F);
+    private static void vertex(VertexConsumer p_229108_0_, Matrix4f p_229108_1_, PoseStack.Pose pose, float x, float y, float z, int p_229108_6_, int p_229108_7_, int p_229108_8_, float u, float v) {
+        p_229108_0_.addVertex(p_229108_1_, x, y, z).setColor(p_229108_6_, p_229108_7_, p_229108_8_, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     public static void renderRaysFor(LivingEntity entity,  Vec3 rayFrom, PoseStack poseStack, MultiBufferSource bufferSource, float partialTick, boolean firstPerson, int firstPersonPass) {
@@ -74,7 +73,7 @@ public class RaygunRenderHelper {
             float useRaygunAmount = RaygunItem.getUseTime(stack) / 5F;
             float ageInTicks = entity.tickCount + partialTick;
             Vec3 rayPosition = RaygunItem.getLerpedRayPosition(stack, partialTick);
-            boolean blue = stack.getEnchantmentLevel(ACEnchantmentRegistry.GAMMA_RAY.get()) > 0;
+            boolean blue = ACEnchantmentRegistry.getEnchantmentLevel(stack, ACEnchantmentRegistry.GAMMA_RAY, entity.level().registryAccess()) > 0;
             if (rayPosition != null && RaygunItem.getUseTime(stack) >= 5F) {
                 Vec3 gunPos = getGunOffset(entity, partialTick, firstPerson, entity.getMainArm() == HumanoidArm.LEFT);
                 Vec3 vec3 = rayPosition.subtract(rayFrom.add(gunPos));
@@ -94,7 +93,7 @@ public class RaygunRenderHelper {
             float useRaygunAmount = RaygunItem.getUseTime(stack) / 5F;
             float ageInTicks = entity.tickCount + partialTick;
             Vec3 rayPosition = RaygunItem.getLerpedRayPosition(stack, partialTick);
-            boolean blue = stack.getEnchantmentLevel(ACEnchantmentRegistry.GAMMA_RAY.get()) > 0;
+            boolean blue = ACEnchantmentRegistry.getEnchantmentLevel(stack, ACEnchantmentRegistry.GAMMA_RAY, entity.level().registryAccess()) > 0;
             if (rayPosition != null && RaygunItem.getUseTime(stack) >= 5F) {
                 Vec3 gunPos = getGunOffset(entity, partialTick, firstPerson, entity.getMainArm() == HumanoidArm.RIGHT);
                 Vec3 vec3 = rayPosition.subtract(rayFrom.add(gunPos));

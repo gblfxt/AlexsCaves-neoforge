@@ -11,7 +11,9 @@ public class ACMenuRegistry {
 
     public static final DeferredRegister<MenuType<?>> DEF_REG = DeferredRegister.create(Registries.MENU, AlexsCaves.MODID);
 
-    public static final DeferredHolder<MenuType<SpelunkeryTableMenu>, MenuType<SpelunkeryTableMenu>> SPELUNKERY_TABLE_MENU = DEF_REG.register("spelunkery_table_menu", () -> new MenuType<SpelunkeryTableMenu>(SpelunkeryTableMenu::new, FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<NuclearFurnaceMenu>, MenuType<NuclearFurnaceMenu>> NUCLEAR_FURNACE_MENU = DEF_REG.register("nuclear_furnace_menu", () -> new MenuType<NuclearFurnaceMenu>(NuclearFurnaceMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    @SuppressWarnings("unchecked")
+    public static final DeferredHolder<MenuType<?>, MenuType<SpelunkeryTableMenu>> SPELUNKERY_TABLE_MENU = (DeferredHolder) DEF_REG.register("spelunkery_table_menu", () -> new MenuType<>(SpelunkeryTableMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    @SuppressWarnings("unchecked")
+    public static final DeferredHolder<MenuType<?>, MenuType<NuclearFurnaceMenu>> NUCLEAR_FURNACE_MENU = (DeferredHolder) DEF_REG.register("nuclear_furnace_menu", () -> new MenuType<>(NuclearFurnaceMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
 }

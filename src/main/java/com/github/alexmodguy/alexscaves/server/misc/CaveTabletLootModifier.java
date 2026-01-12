@@ -8,18 +8,20 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
+import java.util.Arrays;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -27,12 +29,13 @@ public class CaveTabletLootModifier implements IGlobalLootModifier {
 
     private static final MapCodec<ResourceKey<Biome>> ENTRY_CODEC = ResourceKey.codec(Registries.BIOME).fieldOf("biome");
 
-    public static final Supplier<Codec<CaveTabletLootModifier>> CODEC = () ->
-            RecordCodecBuilder.create(inst ->
+    // In 1.21, IGlobalLootModifier.codec() returns MapCodec
+    public static final Supplier<MapCodec<CaveTabletLootModifier>> CODEC = () ->
+            RecordCodecBuilder.mapCodec(inst ->
                     inst.group(
                                     ENTRY_CODEC.forGetter((configuration) -> configuration.biome),
                                     Codec.BOOL.fieldOf("replace").forGetter((configuration) -> configuration.replace),
-                                    LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
+                                    IGlobalLootModifier.LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
                             )
                             .apply(inst, CaveTabletLootModifier::new));
 
@@ -47,7 +50,8 @@ public class CaveTabletLootModifier implements IGlobalLootModifier {
         this.biome = biome;
         this.replace = replace;
         this.conditions = conditionsIn;
-        this.orConditions = LootItemConditions.orConditions(conditionsIn);
+        // In 1.21, LootItemConditions.orConditions was removed - use stream-based approach
+        this.orConditions = ctx -> Arrays.stream(conditionsIn).anyMatch(condition -> condition.test(ctx));
     }
 
     @NotNull
@@ -100,12 +104,13 @@ public class CaveTabletLootModifier implements IGlobalLootModifier {
         }
         tag.putString("CaveBiome", key.location().toString());
         ItemStack stack = new ItemStack(ACItemRegistry.CAVE_TABLET.get());
-        stack.setTag(tag);
+        // In 1.21, use DataComponents instead of setTag
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
     }
 
     @Override
-    public Codec<? extends IGlobalLootModifier> codec() {
+    public MapCodec<? extends IGlobalLootModifier> codec() {
         return CODEC.get();
     }
 }

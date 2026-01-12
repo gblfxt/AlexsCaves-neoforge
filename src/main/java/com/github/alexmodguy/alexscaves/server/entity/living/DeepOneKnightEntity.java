@@ -40,7 +40,7 @@ public class DeepOneKnightEntity extends DeepOneBaseEntity {
 
     private UUID lastThrownTrident = null;
     private boolean melee = random.nextBoolean();
-    private static final EntityDimensions SWIMMING_SIZE = new EntityDimensions(1.2F, 1.3F, false);
+    private static final EntityDimensions SWIMMING_SIZE = EntityDimensions.scalable(1.2F, 1.3F);
 
     public static final ResourceLocation BARTER_LOOT = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "gameplay/deep_one_knight_barter");
 

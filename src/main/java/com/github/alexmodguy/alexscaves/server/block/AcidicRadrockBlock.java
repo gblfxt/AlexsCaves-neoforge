@@ -3,9 +3,11 @@ package com.github.alexmodguy.alexscaves.server.block;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -24,7 +26,10 @@ public class AcidicRadrockBlock extends Block {
 
     public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState state, @Nullable BlockEntity entity, ItemStack itemStack) {
         super.playerDestroy(level, player, blockPos, state, entity, itemStack);
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, itemStack) == 0 && level.random.nextInt(3) == 0) {
+        // In 1.21, check for silk touch via item enchantments directly
+        boolean hasSilkTouch = itemStack.getEnchantments().keySet().stream()
+                .anyMatch(holder -> holder.is(Enchantments.SILK_TOUCH));
+        if (!hasSilkTouch && level.random.nextInt(3) == 0) {
             level.setBlockAndUpdate(blockPos, ACBlockRegistry.ACID.get().defaultBlockState());
         }
     }

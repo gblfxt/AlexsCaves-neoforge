@@ -27,6 +27,12 @@ import org.jetbrains.annotations.Nullable;
 
 public class BeholderBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
 
+    public static final com.mojang.serialization.MapCodec<BeholderBlock> CODEC = simpleCodec(p -> new BeholderBlock());
+
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
 
     private static final VoxelShape SHAPE = ACMath.buildShape(Block.box(6, 0, 6, 10, 4, 10), Block.box(3, 2, 3, 13, 16, 13));
 

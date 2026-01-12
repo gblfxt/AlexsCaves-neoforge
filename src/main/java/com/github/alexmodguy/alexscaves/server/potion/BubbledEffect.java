@@ -18,7 +18,8 @@ public class BubbledEffect extends MobEffect {
         super(MobEffectCategory.HARMFUL, 0X21B5FF);
     }
 
-    public void applyEffectTick(LivingEntity entity, int tick) {
+    @Override
+    public boolean applyEffectTick(LivingEntity entity, int tick) {
         // MobType removed in 1.21 - using canBreatheUnderwater() instead of MobType.WATER check
         if (entity.canBreatheUnderwater()) {
             if (!entity.getType().is(ACTagRegistry.RESISTS_BUBBLED)) {
@@ -43,9 +44,11 @@ public class BubbledEffect extends MobEffect {
                 entity.hurt(entity.damageSources().drown(), 2.0F);
             }
         }
+        return true;
     }
 
-    public boolean isDurationEffectTick(int i, int j) {
+    @Override
+    public boolean shouldApplyEffectTickThisTick(int i, int j) {
         return true;
     }
 

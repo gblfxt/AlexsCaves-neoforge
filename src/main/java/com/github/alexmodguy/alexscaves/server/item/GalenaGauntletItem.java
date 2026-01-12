@@ -7,6 +7,7 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.MagneticWeaponEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -18,28 +19,42 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-
 public class GalenaGauntletItem extends Item {
     public GalenaGauntletItem() {
         super(new Item.Properties().stacksTo(1).durability(400).rarity(Rarity.UNCOMMON));
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
+    // Client extensions are now registered via RegisterClientExtensionsEvent in ClientProxy
+
+    // Helper methods for 1.21 DataComponents API
+    private static CompoundTag getTagOrEmpty(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null ? customData.copyTag() : new CompoundTag();
+    }
+
+    private static void setTag(ItemStack stack, CompoundTag tag) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    private static boolean hasTag(ItemStack stack) {
+        return stack.has(DataComponents.CUSTOM_DATA);
+    }
+
+    // Helper to get enchantment level - TODO: implement properly with 1.21 data-driven system
+    private static int getEnchantmentLevel(ItemStack stack, Object enchantmentKey) {
+        // Enchantments are data-driven in 1.21 - this is a stub
+        return 0;
     }
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
         ItemStack otherHand = interactionHand == InteractionHand.MAIN_HAND ? player.getItemInHand(InteractionHand.OFF_HAND) : player.getItemInHand(InteractionHand.MAIN_HAND);
-        boolean crystallization = itemstack.getEnchantmentLevel(ACEnchantmentRegistry.CRYSTALLIZATION.get()) > 0;
+        boolean crystallization = getEnchantmentLevel(itemstack, ACEnchantmentRegistry.CRYSTALLIZATION) > 0;
         if (otherHand.is(crystallization ? ACTagRegistry.GALENA_GAUNTLET_CRYSTALLIZATION_ITEMS : ACTagRegistry.MAGNETIC_ITEMS)) {
             if (!player.isCreative()) {
-                itemstack.hurtAndBreak(1, player, (player1) -> {
-                    player1.broadcastBreakEvent(player1.getUsedItemHand());
-                });
+                itemstack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
             }
             player.startUsingItem(interactionHand);
             return InteractionResultHolder.consume(itemstack);
@@ -66,7 +81,7 @@ public class GalenaGauntletItem extends Item {
         return UseAnim.NONE;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 
@@ -92,7 +107,7 @@ public class GalenaGauntletItem extends Item {
         AlexsCaves.PROXY.playWorldSound(living, (byte) 11);
         ItemStack otherStack = living.getItemInHand(otherHand);
         boolean otherMagneticWeaponsInUse = false;
-        boolean crystallization = stack.getEnchantmentLevel(ACEnchantmentRegistry.CRYSTALLIZATION.get()) > 0;
+        boolean crystallization = getEnchantmentLevel(stack, ACEnchantmentRegistry.CRYSTALLIZATION) > 0;
         if (otherStack.is(crystallization ? ACTagRegistry.GALENA_GAUNTLET_CRYSTALLIZATION_ITEMS : ACTagRegistry.MAGNETIC_ITEMS)) {
             for(MagneticWeaponEntity magneticWeapon : level.getEntitiesOfClass(MagneticWeaponEntity.class, living.getBoundingBox().inflate(64, 64, 64))){
                 Entity controller = magneticWeapon.getController();
@@ -120,9 +135,10 @@ public class GalenaGauntletItem extends Item {
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
         if (level.isClientSide) {
             int useTime = getUseTime(stack);
-            CompoundTag tag = stack.getOrCreateTag();
+            CompoundTag tag = getTagOrEmpty(stack);
             if (tag.getInt("PrevUseTime") != tag.getInt("UseTime")) {
                 tag.putInt("PrevUseTime", getUseTime(stack));
+                setTag(stack, tag);
             }
             if (using && useTime < 5.0F) {
                 setUseTime(stack, useTime + 1);
@@ -134,20 +150,21 @@ public class GalenaGauntletItem extends Item {
     }
 
     public static void setUseTime(ItemStack stack, int useTime) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putInt("PrevUseTime", getUseTime(stack));
         tag.putInt("UseTime", useTime);
+        setTag(stack, tag);
     }
 
     public static int getUseTime(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null ? compoundtag.getInt("UseTime") : 0;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.getInt("UseTime");
     }
 
     public static float getLerpedUseTime(ItemStack stack, float f) {
-        CompoundTag compoundtag = stack.getTag();
-        float prev = compoundtag != null ? (float) compoundtag.getInt("PrevUseTime") : 0F;
-        float current = compoundtag != null ? (float) compoundtag.getInt("UseTime") : 0F;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        float prev = (float) compoundtag.getInt("PrevUseTime");
+        float current = (float) compoundtag.getInt("UseTime");
         return prev + f * (current - prev);
     }
 

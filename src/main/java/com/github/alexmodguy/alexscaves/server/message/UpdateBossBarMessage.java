@@ -6,7 +6,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.UUID;
@@ -15,7 +14,6 @@ public class UpdateBossBarMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<UpdateBossBarMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "update_boss_bar_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateBossBarMessage> STREAM_CODEC = StreamCodec.of(UpdateBossBarMessage::write, UpdateBossBarMessage::read);
 
-
     private UUID bossBar;
     private int renderType;
 
@@ -23,7 +21,6 @@ public class UpdateBossBarMessage implements CustomPacketPayload {
         this.bossBar = bossBar;
         this.renderType = renderType;
     }
-
 
     public static UpdateBossBarMessage read(RegistryFriendlyByteBuf buf) {
         return new UpdateBossBarMessage(buf.readUUID(), buf.readInt());
@@ -34,10 +31,13 @@ public class UpdateBossBarMessage implements CustomPacketPayload {
         buf.writeInt(message.renderType);
     }
 
-    public static void handle(UpdateBossBarMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleClient(UpdateBossBarMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            if (message.renderType < 0) {
+                AlexsCaves.PROXY.removeBossBarRender(message.bossBar);
+            } else {
+                AlexsCaves.PROXY.setBossBarRender(message.bossBar, message.renderType);
+            }
         });
     }
 
@@ -45,5 +45,4 @@ public class UpdateBossBarMessage implements CustomPacketPayload {
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
-
 }

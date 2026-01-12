@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -134,7 +135,7 @@ public class DinosaurEggBlock extends Block {
                 Player closest = level.getNearestPlayer(pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, 10, EntitySelector.NO_SPECTATORS);
                 if (closest != null) {
                     if (fromType instanceof DinosaurEntity dinosaur && dinosaur.tamesFromHatching()) {
-                        dinosaur.setTame(true);
+                        dinosaur.setTame(true, true);
                         dinosaur.setOrderedToSit(true);
                         dinosaur.tame(closest);
                     }
@@ -162,7 +163,7 @@ public class DinosaurEggBlock extends Block {
             if (!(trampler instanceof LivingEntity)) {
                 return false;
             } else {
-                return trampler instanceof Player || net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(worldIn, trampler);
+                return trampler instanceof Player || worldIn.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
             }
         } else {
             return false;

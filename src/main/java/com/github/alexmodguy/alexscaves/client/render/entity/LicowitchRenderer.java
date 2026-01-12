@@ -118,7 +118,7 @@ public class LicowitchRenderer extends MobRenderer<LicowitchEntity, LicowitchMod
         @Override
         protected void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
             if (!itemStack.isEmpty() && livingEntity instanceof LicowitchEntity licowitch) {
-                float partialTicks = Minecraft.getInstance().getPartialTick();
+                float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
                 boolean crossedArms = licowitch.areArmsVisuallyCrossed(partialTicks);
 
                 boolean staff = itemStack.is(ACItemRegistry.SUGAR_STAFF.get());
@@ -168,8 +168,8 @@ public class LicowitchRenderer extends MobRenderer<LicowitchEntity, LicowitchMod
         }
     }
 
-    protected void setupRotations(LicowitchEntity licowitch, PoseStack poseStack, float f1, float f2, float f3) {
-        super.setupRotations(licowitch, poseStack, f1, f2, f3);
+    protected void setupRotations(LicowitchEntity licowitch, PoseStack poseStack, float f1, float f2, float f3, float scale) {
+        super.setupRotations(licowitch, poseStack, f1, f2, f3, scale);
 
     }
 
@@ -188,9 +188,9 @@ public class LicowitchRenderer extends MobRenderer<LicowitchEntity, LicowitchMod
                     if (vec3.length() > 0.5F) {
                         PostEffectRegistry.renderEffectForNextTick(ClientProxy.PURPLE_WITCH_SHADER);
                         VertexConsumer textureBuffer2 = bufferIn.getBuffer(RenderType.entityTranslucentCull(LicowitchRenderer.this.getTextureLocation(witch)));
-                        this.getParentModel().renderToBuffer(poseStack, textureBuffer2, packedLightIn, LivingEntityRenderer.getOverlayCoords(witch, 0.0F), 1.0F, 1.0F - progress, 1.0F, progress);
+                        this.getParentModel().renderToBuffer(poseStack, textureBuffer2, packedLightIn, LivingEntityRenderer.getOverlayCoords(witch, 0.0F), ACMath.colorFromFloat(progress, 1.0F, 1.0F - progress, 1.0F));
                         VertexConsumer witchEffectBuffer2 = bufferIn.getBuffer(ACRenderTypes.getPurpleWitch(LicowitchRenderer.this.getTextureLocation(witch)));
-                        this.getParentModel().renderToBuffer(poseStack, witchEffectBuffer2, packedLightIn, LivingEntityRenderer.getOverlayCoords(witch, 0.0F), 1.0F, 0.0F, 1.0F, progress);
+                        this.getParentModel().renderToBuffer(poseStack, witchEffectBuffer2, packedLightIn, LivingEntityRenderer.getOverlayCoords(witch, 0.0F), ACMath.colorFromFloat(progress, 1.0F, 0.0F, 1.0F));
                     }
                 }
             }

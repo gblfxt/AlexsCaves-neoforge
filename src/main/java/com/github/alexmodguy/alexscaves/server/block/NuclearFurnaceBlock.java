@@ -30,6 +30,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class NuclearFurnaceBlock extends BaseEntityBlock {
+    public static final com.mojang.serialization.MapCodec<NuclearFurnaceBlock> CODEC = simpleCodec(p -> new NuclearFurnaceBlock());
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public NuclearFurnaceBlock() {

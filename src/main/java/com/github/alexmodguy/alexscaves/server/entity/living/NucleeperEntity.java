@@ -152,9 +152,7 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
             this.level().playSound(player, this.getX(), this.getY(), this.getZ(), soundevent, this.getSoundSource(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             if (!this.level().isClientSide) {
                 this.setTriggered(true);
-                itemstack.hurtAndBreak(1, player, (p_32290_) -> {
-                    p_32290_.broadcastBreakEvent(hand);
-                });
+                itemstack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
 
             return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -279,8 +277,8 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource damageSource, int experience, boolean idk) {
-        super.dropCustomDeathLoot(damageSource, experience, idk);
+    protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean playerKill) {
+        super.dropCustomDeathLoot(serverLevel, damageSource, playerKill);
         if (damageSource.getEntity() instanceof TremorzillaEntity && damageSource.is(ACDamageTypes.TREMORZILLA_BEAM)) {
             this.spawnAtLocation(ACItemRegistry.MUSIC_DISC_FUSION_FRAGMENT.get());
         }

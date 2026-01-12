@@ -22,7 +22,7 @@ public class DarkenedAppleItem extends Item {
             int newDuration = mobEffectInstance.getDuration() + 600;
             MobEffectInstance newEffect = new MobEffectInstance(ACEffectRegistry.DARKNESS_INCARNATE, newDuration, mobEffectInstance.getAmplifier());
             livingEntity.forceAddEffect(newEffect, null);
-            ACAdvancementTriggerRegistry.EAT_DARKENED_APPLE.triggerForEntity(livingEntity);
+            ACAdvancementTriggerRegistry.EAT_DARKENED_APPLE.get().triggerForEntity(livingEntity);
         }
         return super.finishUsingItem(stack, level, livingEntity);
     }

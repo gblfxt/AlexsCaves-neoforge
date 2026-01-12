@@ -5,13 +5,13 @@
       "item": "alexscaves:ferrouslime_ball"
     },
     {
-      "tag": "forge:raw_materials/iron"
+      "tag": "c:raw_materials/iron"
     },
     {
-      "tag": "forge:gravel"
+      "tag": "c:gravel"
     },
     {
-      "tag": "forge:gravel"
+      "tag": "c:gravel"
     }
   ],
   "result": {

@@ -30,6 +30,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class GobthumperBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    public static final com.mojang.serialization.MapCodec<GobthumperBlock> CODEC = simpleCodec(p -> new GobthumperBlock());
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     private static final VoxelShape SHAPE = ACMath.buildShape(Block.box(7, 0, 7, 9, 3, 9), Block.box(6, 3, 6, 10, 11, 10));
 

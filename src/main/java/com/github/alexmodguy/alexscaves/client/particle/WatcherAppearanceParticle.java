@@ -50,7 +50,8 @@ public class WatcherAppearanceParticle extends Particle {
         MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(NeoForgeRenderTypes.getUnlitTranslucent(TEXTURE));
         this.model.positionForParticle(partialTick, age);
-        this.model.renderToBuffer(posestack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, Mth.clamp(1 - f * f, 0F, 1F));
+        int color = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(1.0F, 1.0F, 1.0F, Mth.clamp(1 - f * f, 0F, 1F));
+        this.model.renderToBuffer(posestack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY, color);
         multibuffersource$buffersource.endBatch();
         RenderSystem.setShaderFogEnd(fogBefore);
     }

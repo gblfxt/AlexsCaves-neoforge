@@ -6,6 +6,8 @@ import com.github.alexmodguy.alexscaves.server.entity.item.DinosaurSpiritEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.ExtinctionSpearEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,14 +25,20 @@ public class ExtinctionSpearItem extends SpearItem {
         super(properties, 8.0D);
     }
 
+    // In 1.21, enchantments are data-driven - need Level to access registry
+    private static int getEnchantLevel(Level level, ItemStack stack, ResourceKey<Enchantment> enchantment) {
+        if (level == null) return 0;
+        var registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        var holder = registry.getHolder(enchantment);
+        return holder.map(stack::getEnchantmentLevel).orElse(0);
+    }
+
     public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
         if (livingEntity instanceof Player player) {
-            int i = this.getUseDuration(itemStack) - i1;
+            int i = this.getUseDuration(itemStack, livingEntity) - i1;
             float f = getPowerForTime(i);
             if (f > 0.1D) {
-                itemStack.hurtAndBreak(1, livingEntity, (entity) -> {
-                    entity.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-                });
+                itemStack.hurtAndBreak(1, livingEntity, EquipmentSlot.MAINHAND);
                 ExtinctionSpearEntity spearEntity = new ExtinctionSpearEntity(level, player, itemStack);
                 spearEntity.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, f * 3.5F, 1.0F);
                 if (player.getAbilities().instabuild) {
@@ -47,9 +56,9 @@ public class ExtinctionSpearItem extends SpearItem {
     }
 
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int timeUsing) {
-        if(timeUsing == getUseDuration(stack)){
+        if(timeUsing == getUseDuration(stack, living)){
             level.playSound((Player) null, living, ACSoundRegistry.EXTINCTION_SPEAR_SUMMON.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-            int grottoHeads = 3 + stack.getEnchantmentLevel(ACEnchantmentRegistry.HERD_PHALANX.get());
+            int grottoHeads = 3 + getEnchantLevel(level, stack, ACEnchantmentRegistry.HERD_PHALANX);
             float grottoRotateBy = 360F / grottoHeads;
             for(int i = 0; i < grottoHeads; i++){
                 DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level);
@@ -81,13 +90,13 @@ public class ExtinctionSpearItem extends SpearItem {
     }
 
     public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
-        hurtEntity.setSecondsOnFire(5);
+        hurtEntity.igniteForSeconds(5);
         DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(player.level());
         Vec3 between = player.position().add(hurtEntity.position()).scale(0.5F);
         dinosaurSpirit.setPos(between.x, player.getY() + 1.0F, between.z);
         dinosaurSpirit.setDinosaurType(DinosaurSpiritEntity.DinosaurType.TREMORSAURUS);
         dinosaurSpirit.setPlayerUUID(player.getUUID());
-        dinosaurSpirit.setEnchantmentLevel(stack.getEnchantmentLevel(ACEnchantmentRegistry.CHOMPING_SPIRIT.get()));
+        dinosaurSpirit.setEnchantmentLevel(getEnchantLevel(player.level(), stack, ACEnchantmentRegistry.CHOMPING_SPIRIT));
         dinosaurSpirit.setAttackingEntityId(hurtEntity.getId());
         dinosaurSpirit.lookAt(EntityAnchorArgument.Anchor.EYES, hurtEntity.getEyePosition());
         dinosaurSpirit.setDelaySpawn(5);

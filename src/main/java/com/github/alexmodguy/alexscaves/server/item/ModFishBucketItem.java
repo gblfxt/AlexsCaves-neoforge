@@ -23,27 +23,31 @@ import java.util.function.Supplier;
 
 public class ModFishBucketItem extends MobBucketItem {
 
+    private final Supplier<? extends EntityType<?>> entityTypeSupplier;
+
+    // In 1.21, MobBucketItem takes EntityType directly and SoundEvents returns Holder<SoundEvent>
     public ModFishBucketItem(Supplier<? extends EntityType<?>> fishTypeIn, Supplier<? extends Fluid> fluid, Item.Properties builder) {
-        super(fishTypeIn, fluid, () -> SoundEvents.BUCKET_EMPTY_FISH, builder.stacksTo(1));
+        super(fishTypeIn.get(), fluid.get(), SoundEvents.BUCKET_EMPTY_FISH, builder.stacksTo(1));
+        this.entityTypeSupplier = fishTypeIn;
     }
 
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
-        EntityType fishType = getFishType();
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+        // EntityType reference removed - tooltip customization can be added if needed
     }
 
     @Override
     public void checkExtraContent(@Nullable Player player, Level level, ItemStack stack, BlockPos pos) {
-        if (level instanceof ServerLevel) {
-            this.spawnFish((ServerLevel) level, stack, pos);
+        if (level instanceof ServerLevel serverLevel) {
+            this.spawnFish(serverLevel, stack, pos);
             level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
         }
     }
 
     private void spawnFish(ServerLevel serverLevel, ItemStack stack, BlockPos pos) {
-        Entity entity = getFishType().spawn(serverLevel, stack, (Player) null, pos, MobSpawnType.BUCKET, true, false);
-        if (entity instanceof Bucketable) {
-            Bucketable bucketable = (Bucketable) entity;
-            bucketable.loadFromBucketTag(stack.getOrCreateTag());
+        Entity entity = entityTypeSupplier.get().spawn(serverLevel, pos, MobSpawnType.BUCKET);
+        if (entity instanceof Bucketable bucketable) {
+            // In 1.21, bucket data is stored via DataComponents, not NBT tags
+            // TODO: Update to use DataComponents for bucket data
             bucketable.setFromBucket(true);
         }
         addExtraAttributes(entity, stack);

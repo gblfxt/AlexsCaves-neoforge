@@ -17,6 +17,8 @@ import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Nullable;
 
 public class AmbersolBlock extends BaseEntityBlock {
+    public static final com.mojang.serialization.MapCodec<AmbersolBlock> CODEC = simpleCodec(p -> new AmbersolBlock());
+    @Override protected com.mojang.serialization.MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     public AmbersolBlock() {
         super(Properties.of().mapColor(MapColor.COLOR_YELLOW).requiresCorrectToolForDrops().strength(3F, 10.0F).randomTicks().sound(ACSoundTypes.AMBER).lightLevel((i) -> 15).emissiveRendering((state, level, pos) -> true));

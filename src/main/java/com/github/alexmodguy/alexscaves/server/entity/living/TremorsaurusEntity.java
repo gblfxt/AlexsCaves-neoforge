@@ -530,6 +530,11 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         return new Vec3(this.getX(), this.getBoundingBox().minY, this.getZ());
     }
 
+    // getPassengersRidingOffset removed in 1.21 - keeping as custom method
+    public double getPassengersRidingOffset() {
+        return this.getBbHeight() * 0.75D;
+    }
+
     public boolean hasRidingMeter() {
         return true;
     }

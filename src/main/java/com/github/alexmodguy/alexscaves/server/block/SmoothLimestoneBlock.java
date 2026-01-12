@@ -51,8 +51,8 @@ public class SmoothLimestoneBlock extends Block {
         super(properties);
     }
 
-    public InteractionResult use(BlockState state, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        ItemStack itemstack = player.getItemInHand(interactionHand);
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack itemstack, BlockState state, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (itemstack.is(Items.CHARCOAL) && level.getBlockState(blockPos).is(ACTagRegistry.TURNS_INTO_CAVE_PAINTINGS)) {
             if (!player.isCreative()) {
                 itemstack.shrink(1);
@@ -68,19 +68,17 @@ public class SmoothLimestoneBlock extends Block {
                 }
                 if(player instanceof ServerPlayer serverPlayer){
                     if(isMystery){
-                        ACAdvancementTriggerRegistry.MYSTERY_CAVE_PAINTING.triggerForEntity(serverPlayer);
+                        ACAdvancementTriggerRegistry.MYSTERY_CAVE_PAINTING.get().triggerForEntity(serverPlayer);
                     }else{
-                        ACAdvancementTriggerRegistry.CAVE_PAINTING.triggerForEntity(serverPlayer);
+                        ACAdvancementTriggerRegistry.CAVE_PAINTING.get().triggerForEntity(serverPlayer);
                     }
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, blockPos, itemstack);
                 }
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             }
-            return InteractionResult.SUCCESS;
-
+            return net.minecraft.world.ItemInteractionResult.SUCCESS;
         }
-
-        return super.use(state, level, blockPos, player, interactionHand, blockHitResult);
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     private boolean attemptPlaceMysteryCavePainting(Level level, BlockPos pos, Direction facing, boolean checkOnly){

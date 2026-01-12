@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 
 public class GobthumperBlockRenderer<T extends GobthumperBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -26,8 +27,8 @@ public class GobthumperBlockRenderer<T extends GobthumperBlockEntity> implements
         poseStack.translate(0.5F, 1.5F, 0.5F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-180));
         MODEL.setupAnim(null, 0.0F, 0.0F, gobthumper.getThumpTime(partialTicks), 0, 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE_JELLY)), combinedLightIn, combinedOverlayIn, 1.0F, 1.0F, 1.0F, 1);
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE_JELLY)), combinedLightIn, combinedOverlayIn, ACMath.colorFromFloat(1, 1.0F, 1.0F, 1.0F));
         poseStack.popPose();
 
     }

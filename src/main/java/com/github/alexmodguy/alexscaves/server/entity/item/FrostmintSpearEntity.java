@@ -34,19 +34,23 @@ public class FrostmintSpearEntity extends AbstractArrow {
     private boolean exploded;
     private static final EntityDataAccessor<Integer> OWNER_ID = SynchedEntityData.defineId(FrostmintSpearEntity.class, EntityDataSerializers.INT);
 
-    public FrostmintSpearEntity(EntityType entityType, Level level) {
+    public FrostmintSpearEntity(EntityType<? extends FrostmintSpearEntity> entityType, Level level) {
         super(entityType, level);
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
     public FrostmintSpearEntity(Level level, LivingEntity shooter, ItemStack itemStack) {
-        super(ACEntityRegistry.FROSTMINT_SPEAR.get(), shooter, level);
+        super(ACEntityRegistry.FROSTMINT_SPEAR.get(), shooter, level, itemStack, itemStack);
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
     public FrostmintSpearEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.FROSTMINT_SPEAR.get(), x, y, z, level);
+        super(ACEntityRegistry.FROSTMINT_SPEAR.get(), x, y, z, level, new ItemStack(ACItemRegistry.FROSTMINT_SPEAR.get()), new ItemStack(ACItemRegistry.FROSTMINT_SPEAR.get()));
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
-    protected ItemStack getPickupItem() {
+    @Override
+    protected ItemStack getDefaultPickupItem() {
         return new ItemStack(ACItemRegistry.FROSTMINT_SPEAR.get());
     }
 
@@ -82,9 +86,7 @@ public class FrostmintSpearEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult hitResult) {
         Entity entity = hitResult.getEntity();
         float f = 6.0F;
-        if (entity instanceof LivingEntity livingentity) {
-            f += EnchantmentHelper.getDamageBonus(this.getPickupItem(), livingentity.getMobType());
-        }
+        // EnchantmentHelper.getDamageBonus with MobType removed in 1.21
 
         Entity entity1 = this.getOwner();
         DamageSource damagesource = this.damageSources().trident(this, (Entity) (entity1 == null ? this : entity1));
@@ -96,11 +98,7 @@ public class FrostmintSpearEntity extends AbstractArrow {
             }
 
             if (entity instanceof LivingEntity livingentity1) {
-                if (entity1 instanceof LivingEntity) {
-                    EnchantmentHelper.doPostHurtEffects(livingentity1, entity1);
-                    EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity1);
-                }
-
+                // EnchantmentHelper.doPostHurtEffects and doPostDamageEffects removed in 1.21
                 this.doPostHurtEffects(livingentity1);
             }
         }

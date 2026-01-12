@@ -56,9 +56,9 @@ public class FissurePrimalMagmaBlock extends Block {
     }
 
     public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (!entity.isSteppingCarefully() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)) {
+        if (!entity.isSteppingCarefully() && entity instanceof LivingEntity && !entity.fireImmune()) {
             entity.hurt(level.damageSources().hotFloor(), 1.0F);
-            entity.setSecondsOnFire(6);
+            entity.igniteForSeconds(6);
         }
         super.stepOn(level, blockPos, blockState, entity);
     }
@@ -67,7 +67,7 @@ public class FissurePrimalMagmaBlock extends Block {
         if (!(entity instanceof LuxtructosaurusEntity)) {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.9D, 0.1D, 0.9D));
             entity.hurt(level.damageSources().hotFloor(), 1.0F);
-            entity.setSecondsOnFire(6);
+            entity.igniteForSeconds(6);
         }
     }
 

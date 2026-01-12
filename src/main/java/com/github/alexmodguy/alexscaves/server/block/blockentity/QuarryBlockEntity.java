@@ -43,8 +43,8 @@ public class QuarryBlockEntity extends BlockEntity {
             entity.checkTimer = 20 + level.random.nextInt(20);
             if (entity.searchForTorches(level, blockPos, state.getValue(QuarryBlock.FACING))) {
                 entity.hasMiningArea = true;
-                AABB aabb1 = new AABB(entity.bottomLeftTorch, entity.bottomRightTorch);
-                AABB aabb2 = new AABB(entity.topLeftTorch, entity.topRightTorch);
+                AABB aabb1 = new AABB(Vec3.atLowerCornerOf(entity.bottomLeftTorch), Vec3.atLowerCornerOf(entity.bottomRightTorch));
+                AABB aabb2 = new AABB(Vec3.atLowerCornerOf(entity.topLeftTorch), Vec3.atLowerCornerOf(entity.topRightTorch));
                 entity.miningBox = aabb1.minmax(aabb2);
                 if (!level.isClientSide) {
                     entity.lastMineablePos = entity.findMinableBlock(level, blockPos.getY() + 3).orElse(null);

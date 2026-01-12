@@ -7,15 +7,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.util.PossessesCamera;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 
 public class PossessionKeyMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<PossessionKeyMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "possession_key_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PossessionKeyMessage> STREAM_CODEC = StreamCodec.of(PossessionKeyMessage::write, PossessionKeyMessage::read);
-
 
     public int watcher;
     public int playerId;
@@ -25,10 +24,6 @@ public class PossessionKeyMessage implements CustomPacketPayload {
         this.watcher = watcher;
         this.playerId = playerId;
         this.type = type;
-    }
-
-
-    public PossessionKeyMessage() {
     }
 
     public static PossessionKeyMessage read(RegistryFriendlyByteBuf buf) {
@@ -41,10 +36,31 @@ public class PossessionKeyMessage implements CustomPacketPayload {
         buf.writeInt(message.type);
     }
 
-    public static void handle(PossessionKeyMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleServer(PossessionKeyMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = context.player();
+            if (player != null) {
+                Level level = player.level();
+                Entity watcher = level.getEntity(message.watcher);
+                Entity keyPresser = level.getEntity(message.playerId);
+                if (watcher instanceof PossessesCamera possessesCamera && keyPresser != null) {
+                    possessesCamera.onPossessionKeyPacket(keyPresser, message.type);
+                }
+            }
+        });
+    }
+
+    public static void handleClient(PossessionKeyMessage message, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = AlexsCaves.PROXY.getClientSidePlayer();
+            if (player != null) {
+                Level level = player.level();
+                Entity watcher = level.getEntity(message.watcher);
+                Entity keyPresser = level.getEntity(message.playerId);
+                if (watcher instanceof PossessesCamera possessesCamera && keyPresser != null) {
+                    possessesCamera.onPossessionKeyPacket(keyPresser, message.type);
+                }
+            }
         });
     }
 

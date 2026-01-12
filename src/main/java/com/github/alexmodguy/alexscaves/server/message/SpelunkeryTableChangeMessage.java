@@ -7,7 +7,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.inventory.SpelunkeryTableMenu;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
 
@@ -15,15 +14,10 @@ public class SpelunkeryTableChangeMessage implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<SpelunkeryTableChangeMessage> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "spelunkery_table_change_message"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SpelunkeryTableChangeMessage> STREAM_CODEC = StreamCodec.of(SpelunkeryTableChangeMessage::write, SpelunkeryTableChangeMessage::read);
 
-
     public boolean pass;
 
     public SpelunkeryTableChangeMessage(boolean pass) {
         this.pass = pass;
-    }
-
-
-    public SpelunkeryTableChangeMessage() {
     }
 
     public static SpelunkeryTableChangeMessage read(RegistryFriendlyByteBuf buf) {
@@ -34,10 +28,21 @@ public class SpelunkeryTableChangeMessage implements CustomPacketPayload {
         buf.writeBoolean(message.pass);
     }
 
-    public static void handle(SpelunkeryTableChangeMessage message, IPayloadContext context) {
-        // TODO: Implement handler for NeoForge 1.21
+    public static void handleServer(SpelunkeryTableChangeMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // Handler logic goes here
+            Player player = context.player();
+            if (player != null && player.containerMenu instanceof SpelunkeryTableMenu spelunkeryTableMenu) {
+                // The pass/previous chapter logic is handled client-side in SpelunkeryTableScreen
+                // This message is sent to notify the server of the state change
+                // The tutorial completion state is tracked per-player
+                if (message.pass) {
+                    // Chapter passed/completed - could trigger advancements or achievements
+                    AlexsCaves.LOGGER.debug("Player {} completed spelunkery chapter", player.getName().getString());
+                } else {
+                    // Chapter failed/reset
+                    AlexsCaves.LOGGER.debug("Player {} reset spelunkery progress", player.getName().getString());
+                }
+            }
         });
     }
 

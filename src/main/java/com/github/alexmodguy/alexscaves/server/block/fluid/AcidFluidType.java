@@ -31,35 +31,38 @@ public class AcidFluidType extends FluidType {
     public static final ResourceLocation FLUID_FLOWING = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "block/acid_flowing");
     public static final ResourceLocation OVERLAY = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/under_acid.png");
 
+    // Client extensions stored as field for RegisterClientExtensionsEvent
+    private final IClientFluidTypeExtensions clientExtensions = new IClientFluidTypeExtensions() {
+        @Override
+        public ResourceLocation getStillTexture() {
+            return FLUID_STILL;
+        }
+
+        @Override
+        public ResourceLocation getFlowingTexture() {
+            return FLUID_FLOWING;
+        }
+
+        @Override
+        public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
+            return OVERLAY;
+        }
+    };
+
     public AcidFluidType(Properties properties) {
         super(properties);
     }
 
-    @Override
-    public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-        consumer.accept(new IClientFluidTypeExtensions() {
-            @Override
-            public ResourceLocation getStillTexture() {
-                return FLUID_STILL;
-            }
-
-            @Override
-            public ResourceLocation getFlowingTexture() {
-                return FLUID_FLOWING;
-            }
-
-            @Override
-            public ResourceLocation getRenderOverlayTexture(Minecraft mc) {
-                return OVERLAY;
-            }
-        });
+    public IClientFluidTypeExtensions getClientExtensions() {
+        return clientExtensions;
     }
 
     public boolean move(FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {
         double d9 = entity.getY();
         float f4 = 0.8F;
         float f5 = 0.02F;
-        float f6 = (float) EnchantmentHelper.getDepthStrider(entity);
+        // EnchantmentHelper.getDepthStrider was removed in 1.21, now handled via WATER_MOVEMENT_EFFICIENCY attribute
+        float f6 = (float) entity.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.WATER_MOVEMENT_EFFICIENCY);
         double d0 = 0.08D;
         boolean flag = entity.getDeltaMovement().y <= 0.0D;
         if (f6 > 3.0F) {
@@ -79,7 +82,8 @@ public class AcidFluidType extends FluidType {
             f4 = 0.96F;
         }
 
-        f5 *= (float) entity.getAttribute(net.neoforged.neoforge.common.NeoNeoForgeMod.SWIM_SPEED.get()).getValue();
+        // In 1.21, SWIM_SPEED is a Holder<Attribute>, not DeferredHolder
+        f5 *= (float) entity.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.SWIM_SPEED).getValue();
         entity.moveRelative(f5, movementVector);
         entity.move(MoverType.SELF, entity.getDeltaMovement());
         Vec3 vec36 = entity.getDeltaMovement();

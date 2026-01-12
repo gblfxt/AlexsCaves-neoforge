@@ -29,7 +29,7 @@ public class AmbersolBlockEntity extends BlockEntity {
     @OnlyIn(Dist.CLIENT)
     public AABB getRenderBoundingBox() {
         BlockPos pos = this.getBlockPos();
-        return new AABB(pos.offset(-4, -4, -4), pos.offset(5, 5, 5));
+        return new AABB(Vec3.atLowerCornerOf(pos.offset(-4, -4, -4)), Vec3.atLowerCornerOf(pos.offset(5, 5, 5)));
     }
 
     public RandomSource getRandom() {

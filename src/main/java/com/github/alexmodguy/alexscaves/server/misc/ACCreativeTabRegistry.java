@@ -651,9 +651,11 @@ public class ACCreativeTabRegistry {
                 output.accept(ACEffectRegistry.createSplashPotion(ACEffectRegistry.LONG_SUGAR_RUSH_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.SUGAR_RUSH_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.LONG_SUGAR_RUSH_POTION.get()));
-                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(output, ACEnchantmentRegistry.SHOT_GUM);
-                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(output, ACEnchantmentRegistry.CANDY_CANE_HOOK);
-                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(output, ACEnchantmentRegistry.SUGAR_STAFF);
+                // TODO: In 1.21, enchantment categories were removed - enchanted books are handled differently
+                // These used to add enchanted books for specific item categories
+                // ACEnchantmentRegistry.addAllEnchantsToCreativeTab(output, ACEnchantmentRegistry.SHOT_GUM);
+                // ACEnchantmentRegistry.addAllEnchantsToCreativeTab(output, ACEnchantmentRegistry.CANDY_CANE_HOOK);
+                // ACEnchantmentRegistry.addAllEnchantsToCreativeTab(output, ACEnchantmentRegistry.SUGAR_STAFF);
             })
             .build());
 

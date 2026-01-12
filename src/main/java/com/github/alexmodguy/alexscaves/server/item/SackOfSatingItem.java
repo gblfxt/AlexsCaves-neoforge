@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.NuclearExplosionEntity;
 import com.github.alexmodguy.alexscaves.server.item.tooltip.SackOfSatingTooltip;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,9 +17,9 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
-import org.checkerframework.checker.units.qual.C;
 
 import java.util.Optional;
 
@@ -28,44 +29,62 @@ public class SackOfSatingItem extends Item {
         super(new Item.Properties().stacksTo(1).rarity(ACItemRegistry.RARITY_SWEET));
     }
 
+    // Helper methods for 1.21 DataComponents API
+    private static CompoundTag getTagOrEmpty(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null ? customData.copyTag() : new CompoundTag();
+    }
+
+    private static void setTag(ItemStack stack, CompoundTag tag) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    private static boolean hasTag(ItemStack stack) {
+        return stack.has(DataComponents.CUSTOM_DATA);
+    }
+
     public static int getHunger(ItemStack itemStack) {
-        CompoundTag compoundtag = itemStack.getTag();
-        return compoundtag != null ? compoundtag.getInt("HungerValue") : 0;
+        CompoundTag compoundtag = getTagOrEmpty(itemStack);
+        return compoundtag.getInt("HungerValue");
     }
 
     public static boolean isChewing(ItemStack itemStack, long gameTimeIn) {
-        CompoundTag compoundtag = itemStack.getTag();
-        return compoundtag != null && compoundtag.contains("ChewTimestamp") && gameTimeIn - compoundtag.getLong("ChewTimestamp") < 30;
+        CompoundTag compoundtag = getTagOrEmpty(itemStack);
+        return compoundtag.contains("ChewTimestamp") && gameTimeIn - compoundtag.getLong("ChewTimestamp") < 30;
     }
 
     public static boolean isExploding(ItemStack itemStack) {
-        CompoundTag compoundtag = itemStack.getTag();
-        return compoundtag != null && compoundtag.getBoolean("Exploding");
+        CompoundTag compoundtag = getTagOrEmpty(itemStack);
+        return compoundtag.getBoolean("Exploding");
     }
 
     public static long getFeedTimestamp(ItemStack itemStack) {
-        CompoundTag compoundtag = itemStack.getTag();
-        return compoundtag != null && compoundtag.contains("FeedTimestamp") ?  compoundtag.getLong("FeedTimestamp") : -1;
+        CompoundTag compoundtag = getTagOrEmpty(itemStack);
+        return compoundtag.contains("FeedTimestamp") ? compoundtag.getLong("FeedTimestamp") : -1;
     }
 
     public static void setHunger(ItemStack stack, int hunger) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putInt("HungerValue", hunger);
+        setTag(stack, tag);
     }
 
     public static void setChewTimestamp(ItemStack stack, long timestamp) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putLong("ChewTimestamp", timestamp);
+        setTag(stack, tag);
     }
 
     public static void setFeedTimestamp(ItemStack stack, long timestamp) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putLong("FeedTimestamp", timestamp);
+        setTag(stack, tag);
     }
 
     public static void setExploding(ItemStack stack, boolean exploding) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
         tag.putBoolean("Exploding", exploding);
+        setTag(stack, tag);
     }
 
 
@@ -76,16 +95,18 @@ public class SackOfSatingItem extends Item {
 
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack sackStack, ItemStack foodStack, Slot slot, ClickAction clickAction, Player player, SlotAccess slotAccess) {
-        if (clickAction != ClickAction.SECONDARY || sackStack.getTag() == null || foodStack.is(ACTagRegistry.RESTRICTED_FROM_SACK_OF_SATING)) {
+        if (clickAction != ClickAction.SECONDARY || !hasTag(sackStack) || foodStack.is(ACTagRegistry.RESTRICTED_FROM_SACK_OF_SATING)) {
             return false;
         } else {
-            if (!foodStack.isEmpty() && foodStack.getItem().isEdible()) {
+            // In 1.21, check for food properties directly on the stack
+            if (!foodStack.isEmpty() && foodStack.has(DataComponents.FOOD)) {
                 if(foodStack.is(ACTagRegistry.EXPLODES_SACK_OF_SATING)){
                     setExploding(sackStack, true);
                 }
                 int wholeHunger = calculateWholeStackHungerValue(foodStack, player);
                 setHunger(sackStack, getHunger(sackStack) + wholeHunger);
-                if(foodStack.getItem() instanceof BowlFoodItem){
+                // Check if it's a bowl-based food (like stew) - use direct item comparison since BowlFoodItem no longer exists
+                if(foodStack.getItem() == Items.MUSHROOM_STEW || foodStack.getItem() == Items.BEETROOT_SOUP || foodStack.getItem() == Items.RABBIT_STEW || foodStack.getItem() == Items.SUSPICIOUS_STEW){
                     ItemStack bowlStack = new ItemStack(Items.BOWL, foodStack.getCount());
                     if(!player.addItem(bowlStack)){
                         player.drop(bowlStack, false);
@@ -107,8 +128,8 @@ public class SackOfSatingItem extends Item {
 
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
         super.inventoryTick(stack, level, entity, i, held);
-        if(stack.getTag() == null){
-            stack.setTag(new CompoundTag());
+        if(!hasTag(stack)){
+            setTag(stack, new CompoundTag());
         }
         int hungerValue = getHunger(stack);
         long timestamp = getFeedTimestamp(stack);
@@ -138,7 +159,8 @@ public class SackOfSatingItem extends Item {
      public static int calculateWholeStackHungerValue(ItemStack foodStack, LivingEntity eater){
         FoodProperties foodProperties = foodStack.getFoodProperties(eater);
         if(foodProperties != null && !foodStack.is(ACTagRegistry.RESTRICTED_FROM_SACK_OF_SATING)){
-            return foodProperties.getNutrition() * foodStack.getCount();
+            // In 1.21, FoodProperties is a record - use nutrition() method
+            return foodProperties.nutrition() * foodStack.getCount();
         }
         return 0;
     }

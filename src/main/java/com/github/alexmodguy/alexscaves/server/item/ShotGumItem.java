@@ -4,7 +4,11 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.GumballEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -13,6 +17,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -27,14 +33,34 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
     };
     public static final int MAX_AMMO = 4;
 
+    // Shot Gum enchantments - ResourceKeys
+    public static final ResourceKey<Enchantment> TARGETED_RICOCHET = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "targeted_ricochet"));
+    public static final ResourceKey<Enchantment> TRIPLE_SPLIT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "triple_split"));
+    public static final ResourceKey<Enchantment> EXPLOSIVE_FLAVOR = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "explosive_flavor"));
+    public static final ResourceKey<Enchantment> BOUNCY_BALL = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "bouncy_ball"));
+
     public ShotGumItem() {
         super(new Item.Properties().stacksTo(1));
     }
 
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
+    // Helper methods for 1.21 DataComponents API
+    private static CompoundTag getTagOrEmpty(ItemStack stack) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData != null ? customData.copyTag() : new CompoundTag();
     }
+
+    private static void setTag(ItemStack stack, CompoundTag tag) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
+    // Helper to get enchantment level in 1.21
+    private static int getEnchantLevel(Level level, ItemStack stack, ResourceKey<Enchantment> enchantment) {
+        var registry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        var holder = registry.getHolder(enchantment);
+        return holder.map(stack::getEnchantmentLevel).orElse(0);
+    }
+
+    // Client extensions are now registered via RegisterClientExtensionsEvent in ClientProxy
 
     @Override
     public int getEnchantmentValue() {
@@ -51,57 +77,61 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
     }
 
     public static float getLerpedShootTime(ItemStack stack, float f) {
-        CompoundTag compoundtag = stack.getTag();
-        float prev = compoundtag != null ? (float) compoundtag.getInt("PrevShootTime") : 0F;
-        float current = compoundtag != null ? (float) compoundtag.getInt("ShootTime") : 0F;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        float prev = (float) compoundtag.getInt("PrevShootTime");
+        float current = (float) compoundtag.getInt("ShootTime");
         return prev + f * (current - prev);
     }
 
     public static float getLerpedCrankAngle(ItemStack stack, float f) {
-        CompoundTag compoundtag = stack.getTag();
-        float prev = compoundtag != null ? (float) compoundtag.getFloat("PrevCrankAngle") : 0F;
-        float current = compoundtag != null ? (float) compoundtag.getFloat("CrankAngle") : 0F;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        float prev = compoundtag.getFloat("PrevCrankAngle");
+        float current = compoundtag.getFloat("CrankAngle");
         return prev + f * (current - prev);
     }
 
     public static int getShootTime(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null ? compoundtag.getInt("ShootTime") : 0;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.getInt("ShootTime");
     }
 
     public static void setShootTime(ItemStack stack, int i) {
-        CompoundTag compoundtag = stack.getOrCreateTag();
+        CompoundTag compoundtag = getTagOrEmpty(stack);
         compoundtag.putInt("ShootTime", i);
+        setTag(stack, compoundtag);
     }
 
     public static float getCrankAngle(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null ? compoundtag.getFloat("CrankAngle") : 0;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.getFloat("CrankAngle");
     }
 
     public static void setCrankAngle(ItemStack stack, float angle) {
-        CompoundTag compoundtag = stack.getOrCreateTag();
+        CompoundTag compoundtag = getTagOrEmpty(stack);
         compoundtag.putFloat("CrankAngle", angle);
+        setTag(stack, compoundtag);
     }
 
     public static int getGumballsLeft(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null && compoundtag.contains("Gumballs") ? compoundtag.getInt("Gumballs") : MAX_AMMO;
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.contains("Gumballs") ? compoundtag.getInt("Gumballs") : MAX_AMMO;
     }
 
     public static void setGumballsLeft(ItemStack stack, int i) {
-        CompoundTag compoundtag = stack.getOrCreateTag();
+        CompoundTag compoundtag = getTagOrEmpty(stack);
         compoundtag.putInt("Gumballs", i);
+        setTag(stack, compoundtag);
     }
 
     public static boolean isShooting(ItemStack stack) {
-        CompoundTag compoundtag = stack.getTag();
-        return compoundtag != null && compoundtag.getBoolean("Shooting");
+        CompoundTag compoundtag = getTagOrEmpty(stack);
+        return compoundtag.getBoolean("Shooting");
     }
 
     public static void setShooting(ItemStack stack, boolean shooting) {
-        CompoundTag compoundtag = stack.getOrCreateTag();
+        CompoundTag compoundtag = getTagOrEmpty(stack);
         compoundtag.putBoolean("Shooting", shooting);
+        setTag(stack, compoundtag);
     }
 
     public static boolean hasAmmo(ItemStack stack) {
@@ -132,7 +162,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
         }
     }
 
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 
@@ -140,22 +170,28 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
         super.inventoryTick(stack, level, entity, i, held);
         boolean shooting = isShooting(stack);
         int shootTime = getShootTime(stack);
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = getTagOrEmpty(stack);
+        boolean needsUpdate = false;
         if (tag.getInt("PrevShootTime") != tag.getInt("ShootTime")) {
             tag.putInt("PrevShootTime", getShootTime(stack));
+            needsUpdate = true;
         }
         if (tag.getFloat("PrevCrankAngle") != tag.getFloat("CrankAngle")) {
             tag.putFloat("PrevCrankAngle", getCrankAngle(stack));
+            needsUpdate = true;
+        }
+        if (needsUpdate) {
+            setTag(stack, tag);
         }
 
         if(shootTime == 5 && shooting){
             level.playSound((Player) null, entity.getX(), entity.getY(), entity.getZ(), ACSoundRegistry.SHOTGUM_SHOOT.get(), entity.getSoundSource(), 1.0F, 1.0F);
             setShooting(stack, false);
             boolean leftHand = false;
-            boolean ricochetEnchant = stack.getEnchantmentLevel(ACEnchantmentRegistry.TARGETED_RICOCHET.get()) > 0;
-            boolean splitEnchant = stack.getEnchantmentLevel(ACEnchantmentRegistry.TRIPLE_SPLIT.get()) > 0;
-            boolean explosiveEnchant = stack.getEnchantmentLevel(ACEnchantmentRegistry.EXPLOSIVE_FLAVOR.get()) > 0;
-            int maximumBounces = 4 + stack.getEnchantmentLevel(ACEnchantmentRegistry.BOUNCY_BALL.get()) * 2;
+            boolean ricochetEnchant = getEnchantLevel(level, stack, TARGETED_RICOCHET) > 0;
+            boolean splitEnchant = getEnchantLevel(level, stack, TRIPLE_SPLIT) > 0;
+            boolean explosiveEnchant = getEnchantLevel(level, stack, EXPLOSIVE_FLAVOR) > 0;
+            int maximumBounces = 4 + getEnchantLevel(level, stack, BOUNCY_BALL) * 2;
             if(entity instanceof LivingEntity living){
                 boolean mainHand = living.getItemInHand(InteractionHand.MAIN_HAND) == stack;
                 boolean offHand = living.getItemInHand(InteractionHand.OFF_HAND) == stack;

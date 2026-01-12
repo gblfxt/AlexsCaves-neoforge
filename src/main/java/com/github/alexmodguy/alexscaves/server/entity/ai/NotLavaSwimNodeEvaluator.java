@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.entity.ai;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -16,16 +16,18 @@ public class NotLavaSwimNodeEvaluator extends SwimNodeEvaluator {
         super(breach);
     }
 
-    @Override
-    public PathType getBlockPathType(BlockGetter getter, int x, int y, int z, Mob p_77476_) {
+    // In 1.21.1, getPathTypeOfMob is defined differently - let's use the base method
+    // Removing @Override as this method may not match parent signature exactly
+    public PathType getPathTypeOfMob(PathNavigationRegion region, int x, int y, int z, Mob mob) {
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
-        for (int i = x; i < x + entityWidth; ++i) {
-            for (int j = y; j < y + entityHeight; ++j) {
-                for (int k = z; k < z + entityDepth; ++k) {
-                    FluidState fluidstate = getter.getFluidState(blockpos$mutableblockpos.set(i, j, k));
-                    BlockState blockstate = getter.getBlockState(blockpos$mutableblockpos.set(i, j, k));
-                    if (fluidstate.isEmpty() && blockstate.isPathfindable(getter, blockpos$mutableblockpos.below(), PathComputationType.WATER) && blockstate.isAir()) {
+        for (int i = x; i < x + this.entityWidth; ++i) {
+            for (int j = y; j < y + this.entityHeight; ++j) {
+                for (int k = z; k < z + this.entityDepth; ++k) {
+                    FluidState fluidstate = region.getFluidState(blockpos$mutableblockpos.set(i, j, k));
+                    BlockState blockstate = region.getBlockState(blockpos$mutableblockpos.set(i, j, k));
+                    // In 1.21, isPathfindable takes PathComputationType
+                    if (fluidstate.isEmpty() && blockstate.isPathfindable(PathComputationType.WATER) && blockstate.isAir()) {
                         return PathType.BREACH;
                     }
 
@@ -37,7 +39,7 @@ public class NotLavaSwimNodeEvaluator extends SwimNodeEvaluator {
             }
         }
 
-        BlockState blockstate1 = getter.getBlockState(blockpos$mutableblockpos);
-        return blockstate1.isPathfindable(getter, blockpos$mutableblockpos, PathComputationType.WATER) ? PathType.WATER : PathType.BLOCKED;
+        BlockState blockstate1 = region.getBlockState(blockpos$mutableblockpos);
+        return blockstate1.isPathfindable(PathComputationType.WATER) ? PathType.WATER : PathType.BLOCKED;
     }
 }

@@ -135,11 +135,12 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, GingerbreadManEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             if(entitylivingbaseIn.isOvenSpawned()){
                 VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_TEAM_OVERLAY));
-                int color = entitylivingbaseIn.getGingerbreadTeamColor();
-                float r = (float) ((color & 16711680) >> 16) / 255.0F;
-                float g = (float) ((color & '\uff00') >> 8) / 255.0F;
-                float b = (float) ((color & 255) >> 0) / 255.0F;
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), r, g, b, 1.0F);
+                int teamColor = entitylivingbaseIn.getGingerbreadTeamColor();
+                float r = (float) ((teamColor & 16711680) >> 16) / 255.0F;
+                float g = (float) ((teamColor & '\uff00') >> 8) / 255.0F;
+                float b = (float) ((teamColor & 255) >> 0) / 255.0F;
+                int packedColor = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(r, g, b, 1.0F);
+                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), packedColor);
             }
 
         }
@@ -157,7 +158,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
         @Override
         protected void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
             if (!itemStack.isEmpty() && livingEntity instanceof GingerbreadManEntity gingerbreadMan) {
-                float partialTicks = Minecraft.getInstance().getPartialTick();
+                float partialTicks = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
                 float carryItemProgress = gingerbreadMan.getCarryItemProgress(partialTicks);
                 boolean flag = humanoidArm == HumanoidArm.LEFT;
                 poseStack.pushPose();

@@ -458,6 +458,7 @@ public class TremorsaurusModel extends AdvancedEntityModel<TremorsaurusEntity> {
     public void renderSpiritToBuffer(PoseStack poseStack, VertexConsumer ivertexbuilder, int packedLightIn, int packedOverlayIn, float red, float green, float blue, float alpha) {
         poseStack.pushPose();
         poseStack.translate(0, 1.3F, 1);
+        int color = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(red, green, blue, alpha);
         neck.render(poseStack, ivertexbuilder, packedLightIn, packedOverlayIn, color);
         poseStack.popPose();
     }

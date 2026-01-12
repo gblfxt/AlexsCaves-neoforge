@@ -103,7 +103,7 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
     }
 
     private boolean canSmelt(ItemStack stack) {
-        return this.level.getRecipeManager().getRecipeFor(NuclearFurnaceBlockEntity.getRecipeType(), new SimpleContainer(stack), this.level).isPresent();
+        return this.level.getRecipeManager().getRecipeFor(NuclearFurnaceBlockEntity.getRecipeType(), new net.minecraft.world.item.crafting.SingleRecipeInput(stack), this.level).isPresent();
     }
 
     private boolean isFuel(ItemStack stack) {

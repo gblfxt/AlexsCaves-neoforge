@@ -50,13 +50,11 @@ public class FertilizerItem extends Item {
 
     private static boolean applyFertilizer(ItemStack itemStack, Level level, BlockPos blockPos, Player player) {
         BlockState blockstate = level.getBlockState(blockPos);
-        int hook = net.neoforged.neoforge.event.EventHooks.onApplyBonemeal(player, level, blockPos, blockstate, itemStack);
-        if (hook != 0) {
-            return hook > 0;
-        }
+        // In 1.21, EventHooks.onApplyBonemeal was removed - use direct check
         if (blockstate.getBlock() instanceof BonemealableBlock) {
             BonemealableBlock bonemealableblock = (BonemealableBlock) blockstate.getBlock();
-            if (bonemealableblock.isValidBonemealTarget(level, blockPos, blockstate, level.isClientSide)) {
+            // In 1.21, isValidBonemealTarget only takes LevelReader, BlockPos, BlockState
+            if (bonemealableblock.isValidBonemealTarget(level, blockPos, blockstate)) {
                 if (level instanceof ServerLevel) {
                     for (int boneMealAttempts = 0; boneMealAttempts < 4; boneMealAttempts++) {
                         bonemealableblock.performBonemeal((ServerLevel) level, level.random, blockPos, blockstate);

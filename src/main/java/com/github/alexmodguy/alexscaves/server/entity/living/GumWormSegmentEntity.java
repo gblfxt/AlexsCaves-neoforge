@@ -479,7 +479,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
+    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
         this.lx = x;
         this.ly = y;
         this.lz = z;
@@ -514,7 +514,8 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
         return false;
     }
     public Vec3 getRiderPosition(Entity playerOwner) {
-        float f = (float) (this.getBbHeight() + 0.25F + playerOwner.getMyRidingOffset());
+        // getMyRidingOffset removed in 1.21
+        float f = (float) (this.getBbHeight() + 0.25F);
         Vec3 offset = new Vec3(0.0F, f, 0.15F).xRot((float) -Math.toRadians(this.getXRot())).yRot((float) -Math.toRadians(this.getYRot()));
         Vec3 position = this.position().add(offset);
         double setY = surfaceY;

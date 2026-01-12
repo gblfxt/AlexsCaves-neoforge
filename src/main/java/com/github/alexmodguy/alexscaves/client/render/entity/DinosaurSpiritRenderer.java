@@ -58,7 +58,8 @@ public class DinosaurSpiritRenderer  extends EntityRenderer<DinosaurSpiritEntity
                 SUBTERRANODON_MODEL.young = false;
                 ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getRedGhost(SUBTERRANODON_TEXTURE));
                 SUBTERRANODON_MODEL.animateSpirit(entityIn, partialTicks);
-                SUBTERRANODON_MODEL.renderToBuffer(poseStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, ghostAlpha);
+                int ghostColor = com.github.alexmodguy.alexscaves.server.misc.ACMath.colorFromFloat(1.0F, 1.0F, 1.0F, ghostAlpha);
+                SUBTERRANODON_MODEL.renderToBuffer(poseStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, ghostColor);
                 SUBTERRANODON_MODEL.young = prevBaby;
                 break;
             case GROTTOCERATOPS:

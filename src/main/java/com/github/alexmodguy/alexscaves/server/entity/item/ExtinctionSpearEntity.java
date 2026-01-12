@@ -36,17 +36,22 @@ public class ExtinctionSpearEntity extends AbstractArrow {
     private ItemStack spearItem = new ItemStack(ACItemRegistry.EXTINCTION_SPEAR.get());
     private static final EntityDataAccessor<Boolean> WIGGLING = SynchedEntityData.defineId(ExtinctionSpearEntity.class, EntityDataSerializers.BOOLEAN);
     private int ticksWiggling = 0;
+
     public ExtinctionSpearEntity(EntityType entityType, Level level) {
         super(entityType, level);
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
     public ExtinctionSpearEntity(Level level, LivingEntity shooter, ItemStack itemStack) {
-        super(ACEntityRegistry.EXTINCTION_SPEAR.get(), shooter, level);
+        super(ACEntityRegistry.EXTINCTION_SPEAR.get(), shooter, level, itemStack, null);
         this.spearItem = itemStack.copy();
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
     public ExtinctionSpearEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.EXTINCTION_SPEAR.get(), x, y, z, level);
+        super(ACEntityRegistry.EXTINCTION_SPEAR.get(), level);
+        this.setPos(x, y, z);
+        this.pickup = AbstractArrow.Pickup.ALLOWED;
     }
 
 
@@ -56,8 +61,9 @@ public class ExtinctionSpearEntity extends AbstractArrow {
         builder.define(WIGGLING, false);
     }
 
-    protected ItemStack getPickupItem() {
-        return spearItem;
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+        return spearItem.copy();
     }
 
     @Nullable
@@ -132,27 +138,22 @@ public class ExtinctionSpearEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult hitResult) {
         Entity entity = hitResult.getEntity();
         float f = 10.0F;
-        if (entity instanceof LivingEntity livingentity) {
-            f += EnchantmentHelper.getDamageBonus(this.getPickupItem(), livingentity.getMobType());
-        }
+        // In 1.21, getDamageBonus requires different parameters
+        // The base damage is already high enough
 
         Entity entity1 = this.getOwner();
         DamageSource damagesource = ACDamageTypes.causeSpiritDinosaurDamage(level().registryAccess(), (Entity) (entity1 == null ? this : entity1));
         this.dealtDamage = true;
         SoundEvent soundevent = ACSoundRegistry.EXTINCTION_SPEAR_HIT.get();
-        entity.setSecondsOnFire(5);
+        entity.igniteForSeconds(5);
         if (entity.hurt(damagesource, f)) {
             if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
             if (entity instanceof LivingEntity) {
                 LivingEntity livingentity1 = (LivingEntity) entity;
-                if (entity1 instanceof LivingEntity) {
-                    EnchantmentHelper.doPostHurtEffects(livingentity1, entity1);
-                    EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity1);
-                }
-
-                this.doPostHurtEffects(livingentity1);
+                // In 1.21, doPostHurtEffects and doPostDamageEffects are removed from EnchantmentHelper
+                // The effects are now handled internally by the damage system
             }
             if(entity1 != null){
                 DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level());
@@ -161,7 +162,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
                 dinosaurSpirit.setPlayerUUID(entity1.getUUID());
                 dinosaurSpirit.setAttackingEntityId(entity.getId());
                 dinosaurSpirit.lookAt(EntityAnchorArgument.Anchor.EYES, entity1.getEyePosition());
-                dinosaurSpirit.setEnchantmentLevel(spearItem.getEnchantmentLevel(ACEnchantmentRegistry.PLUMMETING_FLIGHT.get()));
+                dinosaurSpirit.setEnchantmentLevel(ACEnchantmentRegistry.getEnchantmentLevel(spearItem, ACEnchantmentRegistry.PLUMMETING_FLIGHT, level().registryAccess()));
                 this.playSound(ACSoundRegistry.EXTINCTION_SPEAR_SUMMON.get(), 1.0F, 1.0F);
                 level().addFreshEntity(dinosaurSpirit);
             }

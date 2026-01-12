@@ -22,6 +22,8 @@ import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.ItemAbilities;
 
 public class CandyCanePoleBlock extends CrossCollisionBlock {
+    public static final com.mojang.serialization.MapCodec<CandyCanePoleBlock> CODEC = simpleCodec(p -> new CandyCanePoleBlock());
+    @Override public com.mojang.serialization.MapCodec<? extends CrossCollisionBlock> codec() { return CODEC; }
 
     public CandyCanePoleBlock() {
         super(2.0F, 2.0F, 16.0F, 16.0F, 16.0F, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY).instabreak().sound(ACSoundTypes.HARD_CANDY).dynamicShape());

@@ -88,7 +88,7 @@ public class NotorEntity extends PathfinderMob {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        this.getEntityData().define(HOLOGRAM_POS, Optional.empty());
+        builder.define(HOLOGRAM_POS, Optional.empty());
         builder.define(SHOWING_HOLOGRAM, false);
         builder.define(SCANNING_ID, -1);
         builder.define(HOLOGRAM_ENTITY_UUID, Optional.empty());

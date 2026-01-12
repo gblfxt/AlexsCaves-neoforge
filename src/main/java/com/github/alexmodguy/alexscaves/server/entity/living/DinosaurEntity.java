@@ -61,6 +61,11 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     }
 
     @Override
+    public boolean isFood(ItemStack stack) {
+        return false;
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DANCING, false);
@@ -343,7 +348,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
             if (nearbyDinosaurEntityTypes.size() >= 5) {
                 for (Player player : level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(advancementRange))) {
                     if (player.distanceTo(this) < advancementRange) {
-                        ACAdvancementTriggerRegistry.DINOSAURS_MINECART.triggerForEntity(player);
+                        ACAdvancementTriggerRegistry.DINOSAURS_MINECART.get().triggerForEntity(player);
                     }
                 }
 

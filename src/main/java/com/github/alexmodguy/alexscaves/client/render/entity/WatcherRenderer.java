@@ -36,7 +36,8 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     }
 
     public void render(WatcherEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light) {
-        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<WatcherEntity, WatcherModel>(entity, this, partialTicks, poseStack, bufferSource, light)))
+        var preEvent = new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<WatcherEntity, WatcherModel>(entity, this, partialTicks, poseStack, bufferSource, light);
+        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(preEvent).isCanceled())
             return;
         poseStack.pushPose();
         this.model.attackTime = this.getAttackAnim(entity, partialTicks);
@@ -83,7 +84,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
         }
 
         float f7 = this.getBob(entity, partialTicks);
-        this.setupRotations(entity, poseStack, f7, f, partialTicks);
+        this.setupRotations(entity, poseStack, f7, f, partialTicks, 1.0F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(entity, poseStack, partialTicks);
         poseStack.translate(0.0F, -1.501F, 0.0F);
@@ -122,8 +123,8 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
         }
         var renderNameTagEvent = new net.neoforged.neoforge.client.event.RenderNameTagEvent(entity, entity.getDisplayName(), this, poseStack, bufferSource, light, partialTicks);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(renderNameTagEvent);
-        if (renderNameTagEvent.getResult() != net.neoforged.bus.api.Event.Result.DENY && (renderNameTagEvent.getResult() == net.neoforged.bus.api.Event.Result.ALLOW || this.shouldShowName(entity))) {
-            this.renderNameTag(entity, renderNameTagEvent.getContent(), poseStack, bufferSource, light);
+        if (renderNameTagEvent.canRender() != net.neoforged.neoforge.common.util.TriState.FALSE && (renderNameTagEvent.canRender() == net.neoforged.neoforge.common.util.TriState.TRUE || this.shouldShowName(entity))) {
+            this.renderNameTag(entity, renderNameTagEvent.getContent(), poseStack, bufferSource, light, partialTicks);
         }
         poseStack.popPose();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<WatcherEntity, WatcherModel>(entity, this, partialTicks, poseStack, bufferSource, light));

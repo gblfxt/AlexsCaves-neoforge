@@ -42,38 +42,38 @@ public class ACFluidRegistry {
 
     public static void postInit() {
         FluidInteractionRegistry.addInteraction(ACID_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
-                NeoForgeMod.WATER_TYPE.get(),
+                NeoForgeMod.WATER_TYPE.value(),
                 fluidState -> Blocks.MUD.defaultBlockState()
         ));
         FluidInteractionRegistry.addInteraction(ACID_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
-                NeoForgeMod.LAVA_TYPE.get(),
+                NeoForgeMod.LAVA_TYPE.value(),
                 fluidState -> ACBlockRegistry.RADROCK.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(NeoForgeMod.WATER_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.WATER_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
                 ACID_FLUID_TYPE.get(),
                 fluidState -> Blocks.MUD.defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
                 ACID_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.RADROCK.get().defaultBlockState()
         ));
         FluidInteractionRegistry.addInteraction(PURPLE_SODA_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
-                NeoForgeMod.WATER_TYPE.get(),
+                NeoForgeMod.WATER_TYPE.value(),
                 fluidState -> ACBlockRegistry.BLUE_ROCK_CANDY.get().defaultBlockState()
         ));
         FluidInteractionRegistry.addInteraction(PURPLE_SODA_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
-                NeoForgeMod.LAVA_TYPE.get(),
+                NeoForgeMod.LAVA_TYPE.value(),
                 fluidState -> ACBlockRegistry.ORANGE_ROCK_CANDY.get().defaultBlockState()
         ));
         FluidInteractionRegistry.addInteraction(PURPLE_SODA_FLUID_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
                 ACID_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.GREEN_ROCK_CANDY.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(NeoForgeMod.WATER_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.WATER_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
                 PURPLE_SODA_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.BLUE_ROCK_CANDY.get().defaultBlockState()
         ));
-        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.get(), new FluidInteractionRegistry.InteractionInformation(
+        FluidInteractionRegistry.addInteraction(NeoForgeMod.LAVA_TYPE.value(), new FluidInteractionRegistry.InteractionInformation(
                 PURPLE_SODA_FLUID_TYPE.get(),
                 fluidState -> ACBlockRegistry.ORANGE_ROCK_CANDY.get().defaultBlockState()
         ));

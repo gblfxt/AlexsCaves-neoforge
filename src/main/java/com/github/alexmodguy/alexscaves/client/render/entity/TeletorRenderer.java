@@ -78,7 +78,7 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         if (entityIn.hasTrail()) {
             poseStack.pushPose();
             poseStack.translate(-x, -y, -z);
-            setupRotations(entityIn, poseStack, 0F, 180F, partialTicks);
+            setupRotations(entityIn, poseStack, 0F, 180F, partialTicks, 1.0F);
             Vec3 headModelPos = getModel().translateToHead(new Vec3(0, -0.4F, 0), yaw).scale(-1);
             poseStack.translate(headModelPos.x, headModelPos.y, headModelPos.z);
             renderTrail(entityIn, 0, partialTicks, poseStack, bufferIn, 0.2F, 0.2F, 0.8F, 0.8F, 240);
@@ -89,7 +89,7 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         if (weapon != null && entityIn.isAlive() && weapon.isAlive()) {
             poseStack.pushPose();
             poseStack.translate(-x, -y, -z);
-            setupRotations(entityIn, poseStack, 0F, 180F, partialTicks);
+            setupRotations(entityIn, poseStack, 0F, 180F, partialTicks, 1.0F);
             Vec3 headModelPos = getModel().translateToHead(new Vec3(0, -0.4F, 0), yaw).scale(-1);
             Vec3 fromVec1 = entityIn.getHelmetPosition(0).add(headModelPos);
             Vec3 fromVec2 = entityIn.getHelmetPosition(1).add(headModelPos);

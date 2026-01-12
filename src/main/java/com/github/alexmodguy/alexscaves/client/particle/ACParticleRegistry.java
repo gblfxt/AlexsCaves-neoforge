@@ -112,17 +112,29 @@ public class ACParticleRegistry {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SUGAR_FLAKE = DEF_REG.register("sugar_flake", () -> new SimpleParticleType(false));
 
     private static ParticleType<BlockParticleOption> createBlockParticleType(){
-        return new ParticleType<>(false, BlockParticleOption.DESERIALIZER) {
-            public Codec<BlockParticleOption> codec() {
+        return new ParticleType<>(false) {
+            @Override
+            public com.mojang.serialization.MapCodec<BlockParticleOption> codec() {
                 return BlockParticleOption.codec(this);
+            }
+
+            @Override
+            public net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, BlockParticleOption> streamCodec() {
+                return BlockParticleOption.streamCodec(this);
             }
         };
     }
 
     private static ParticleType<ItemParticleOption> createItemParticleType(){
-        return new ParticleType<>(false, ItemParticleOption.DESERIALIZER) {
-            public Codec<ItemParticleOption> codec() {
+        return new ParticleType<>(false) {
+            @Override
+            public com.mojang.serialization.MapCodec<ItemParticleOption> codec() {
                 return ItemParticleOption.codec(this);
+            }
+
+            @Override
+            public net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, ItemParticleOption> streamCodec() {
+                return ItemParticleOption.streamCodec(this);
             }
         };
     }
